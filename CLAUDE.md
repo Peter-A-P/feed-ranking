@@ -7,7 +7,12 @@ sealed before KuaiRand's randomly exposed logs are read, the rounds it takes a s
 to collapse onto a few topics in a calibrated reader simulator and what stops it, and the price
 of variety in relevance; plus an index benchmark at a million vectors and DuckDB against Spark.
 The plan is in [PLAN.md](PLAN.md); the diagrams in [docs/architecture.md](docs/architecture.md).
-Status: plan only, nothing built (2026-11-07).
+Status: approved and started 2026-11-07. Built: the evaluator, the leakage checks and MIND
+splits, the estimators, the seal and sealed loader, the verified fetch, the RunPod watchdog and
+the idle guard; nothing fetched or rented yet.
+
+Run tests on the laptop with `uv run --no-sync pytest` (after one `uv sync`); a PyPI query from
+the laptop needs `truststore` because the network inspects TLS.
 
 ## Read first
 
