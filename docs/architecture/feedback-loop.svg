@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1136" height="420" viewBox="0 0 1136 420" role="img" aria-label="Each round the ranker shows each of 50,000 sampled readers ten of that day&#x27;s real stories; the simulated reader, a calibrated click model of a different family from the ranker, examines by rank and clicks; the clicks go back into training under one of five conditions; the feed&#x27;s topic entropy, coverage and exposure are measured every round, and the whole loop is repeated under nine reader assumptions." font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#14201E"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#0E6E60"/></marker><marker id="arrow-signal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#A64C1C"/></marker><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#5C6B67"/></marker></defs>
+<rect width="1136" height="420" fill="#FFFFFF"/>
+<text x="28" y="42" font-size="16" font-weight="700" fill="#14201E">The feedback loop: a ranker retrained on the clicks its own feed earned</text>
+<path d="M 308.0 92.7 L 428.0 92.7" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 708.0 98.0 L 828.0 98.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 968.0 138.0 L 968.0 174.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 828.0 214.0 L 708.0 214.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 428.0 219.5 L 308.0 219.5" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 308.0 203.0 L 362.0 203.0 Q 368.0 203.0 368.0 197.0 L 368.0 114.7 Q 368.0 108.7 374.0 108.7 L 428.0 108.7" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 968.0 254.0 L 968.0 290.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 828.0 330.0 L 708.0 330.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 28.0 73.0 a 140.0 7 0 0 1 280.0 0 L 308.0 123.0 a 140.0 7 0 0 1 -280.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 28.0 73.0 a 140.0 7 0 0 0 280.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="168.0" y="98.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">That day&#x27;s real stories</text>
+<text x="168.0" y="114.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">MIND candidates, in date order</text>
+<rect x="428.0" y="66.0" width="280.0" height="64.0" rx="4" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<rect x="428.0" y="66.0" width="5" height="64.0" rx="2" fill="#0E6E60"/>
+<text x="568.0" y="87.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">The ranker</text>
+<text x="568.0" y="103.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">round 0 trained on the logs</text>
+<text x="568.0" y="120.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.sim.loop</text>
+<rect x="828.0" y="58.0" width="280.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
+<text x="968.0" y="79.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">The feed</text>
+<text x="968.0" y="95.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">ten stories per reader;</text>
+<text x="968.0" y="111.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">optional MMR or random slots</text>
+<text x="968.0" y="128.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.sim.conditions</text>
+<rect x="828.0" y="174.0" width="280.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<rect x="828.0" y="174.0" width="5" height="80.0" rx="2" fill="#0E6E60"/>
+<text x="968.0" y="195.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Simulated reader</text>
+<text x="968.0" y="211.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">GBDT click model, calibrated;</text>
+<text x="968.0" y="227.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">examination r^-eta; drift alpha</text>
+<text x="968.0" y="244.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.sim.reader</text>
+<path d="M 428.0 189.0 a 140.0 7 0 0 1 280.0 0 L 708.0 239.0 a 140.0 7 0 0 1 -280.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 428.0 189.0 a 140.0 7 0 0 0 280.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="568.0" y="214.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Clicks it collected</text>
+<text x="568.0" y="230.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">with known examination odds</text>
+<rect x="28.0" y="181.0" width="280.0" height="66.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
+<text x="168.0" y="202.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Retrain, one of five ways</text>
+<text x="168.0" y="218.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">naive; weighted; 5% explore;</text>
+<text x="168.0" y="234.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">both; MMR at serving only</text>
+<rect x="828.0" y="290.0" width="280.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<rect x="828.0" y="290.0" width="5" height="80.0" rx="2" fill="#A64C1C"/>
+<text x="968.0" y="311.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Measured every round</text>
+<text x="968.0" y="327.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">topic entropy, coverage,</text>
+<text x="968.0" y="343.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">exposure Gini, clicks</text>
+<text x="968.0" y="360.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.sim.collapse</text>
+<rect x="428.0" y="297.0" width="280.0" height="66.0" rx="4" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<rect x="428.0" y="297.0" width="5" height="66.0" rx="2" fill="#A64C1C"/>
+<text x="568.0" y="318.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Nine reader variants</text>
+<text x="568.0" y="334.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">eta 0.5, 1, 1.5 by alpha 0, 0.05, 0.2;</text>
+<text x="568.0" y="350.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">headline only if all nine agree</text>
+<rect x="334.6" y="82.7" width="66.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="368.0" y="94.7" font-size="12" text-anchor="middle" fill="#14201E">candidates</text>
+<rect x="746.0" y="88.0" width="44.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="768.0" y="100.0" font-size="12" text-anchor="middle" fill="#14201E">scores</text>
+<rect x="937.7" y="146.0" width="60.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="968.0" y="158.0" font-size="12" text-anchor="middle" fill="#14201E">shown list</text>
+<rect x="748.7" y="204.0" width="38.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="768.0" y="216.0" font-size="12" text-anchor="middle" fill="#14201E">clicks</text>
+<rect x="330.0" y="209.5" width="76.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="368.0" y="221.5" font-size="12" text-anchor="middle" fill="#14201E">training rows</text>
+<rect x="335.6" y="145.8" width="64.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="368.0" y="157.8" font-size="12" text-anchor="middle" fill="#14201E">next round</text>
+<rect x="932.3" y="262.0" width="71.4" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="968.0" y="274.0" font-size="12" text-anchor="middle" fill="#14201E">every round</text>
+<rect x="735.7" y="320.0" width="64.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="768.0" y="332.0" font-size="12" text-anchor="middle" fill="#14201E">per variant</text>
+<rect x="28" y="384" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<text x="62" y="396" font-size="11" fill="#5C6B67">built here</text>
+<rect x="141.9" y="384" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<text x="175.9" y="396" font-size="11" fill="#5C6B67">the measurement</text>
+<path d="M 282.8 391.0 a 13.0 7 0 0 1 26.0 0 L 308.8 393.0 a 13.0 7 0 0 1 -26.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 282.8 391.0 a 13.0 7 0 0 0 26.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="316.75" y="396" font-size="11" fill="#5C6B67">data at rest</text>
+</svg>

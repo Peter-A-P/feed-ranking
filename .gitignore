@@ -1,0 +1,72 @@
+# Private working notes, never committed
+CLAUDE.local.md
+
+# Secrets and tokens
+.env
+.env.*
+*.key
+*.pem
+gcp-*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# Data (loaders fetch and verify; nothing raw is committed, MIND may not be redistributed).
+# Manifests and split summaries are in manifests/, committed.
+/data/
+data/raw/
+data/features/
+data/embeddings/
+# Evaluation and simulator runs: scores, outcomes, per-round feeds, benchmark traces. Evidence
+# for the tables, too large to commit; the report command publishes the summaries.
+data/runs*/
+data/sim/
+data/bench/
+
+# The sealed estimates file is committed on purpose, in two steps (hash first, file at reveal);
+# nothing under sealed/ is ignored.
+
+# Models, checkpoints, indexes
+checkpoints/
+models/
+indexes/
+*.keras
+*.h5
+*.pt
+*.onnx
+*.safetensors
+*.faiss
+*.hnsw
+
+# Spark and engine state
+spark-warehouse/
+metastore_db/
+derby.log
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
+
+# Runs and caches
+runs/
+.cache/
+
+# The built site (lede site writes it; the workflow deploys it)
+site/out/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Claude Code session state (worktrees, local settings)
+.claude/

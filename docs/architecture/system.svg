@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1186" height="768" viewBox="0 0 1186 768" role="img" aria-label="MIND&#x27;s news impressions and KuaiRand&#x27;s video logs are fetched with their licences quoted and split with a leakage test; one SQL feature pipeline runs in DuckDB and Spark with a parity check; the two-tower retriever, the index and the cross-encoder re-ranker are trained on a rented GPU and scored by one evaluator with intervals over users; the reader simulator and the sealed off-policy check run on a rented CPU machine; the gate, the report and the static site follow." font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#14201E"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#0E6E60"/></marker><marker id="arrow-signal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#A64C1C"/></marker><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#5C6B67"/></marker></defs>
+<rect width="1186" height="768" fill="#FFFFFF"/>
+<text x="28" y="42" font-size="16" font-weight="700" fill="#14201E">The system: two public logs in, one evaluator, three measurements out</text>
+<path d="M 173.0 138.0 L 173.0 174.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 173.0 254.0 L 173.0 290.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 173.0 370.0 L 173.0 414.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 318.0 446.0 L 448.0 446.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 593.0 406.0 L 593.0 362.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 593.0 486.0 L 593.0 522.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 738.0 446.0 L 868.0 446.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 1013.0 406.0 L 1013.0 363.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 738.0 562.0 L 868.0 562.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 448.0 562.0 L 179.0 562.0 Q 173.0 562.0 173.0 568.0 L 173.0 646.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 593.0 602.0 L 593.0 638.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 1013.0 602.0 L 1013.0 672.0 Q 1013.0 678.0 1007.0 678.0 L 738.0 678.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 318.0 678.0 L 448.0 678.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="28.0" y="58.0" width="290.0" height="80.0" rx="4" fill="#F2F4F3" stroke="#5C6B67" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="173.0" y="79.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Public logs, never committed</text>
+<text x="173.0" y="95.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">MIND news impressions;</text>
+<text x="173.0" y="111.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">KuaiRand ordinary and random</text>
+<text x="173.0" y="128.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">docs/data.md</text>
+<rect x="28.0" y="174.0" width="290.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<rect x="28.0" y="174.0" width="5" height="80.0" rx="2" fill="#0E6E60"/>
+<text x="173.0" y="195.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Fetch and split</text>
+<text x="173.0" y="211.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">checksums, licences quoted;</text>
+<text x="173.0" y="227.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">leakage test on every build</text>
+<text x="173.0" y="244.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.data</text>
+<rect x="28.0" y="290.0" width="290.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
+<text x="173.0" y="311.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">One feature pipeline</text>
+<text x="173.0" y="327.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">pipeline.sql in DuckDB and Spark;</text>
+<text x="173.0" y="343.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">outputs hash equal</text>
+<text x="173.0" y="360.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.features</text>
+<path d="M 28.0 421.0 a 145.0 7 0 0 1 290.0 0 L 318.0 471.0 a 145.0 7 0 0 1 -290.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 28.0 421.0 a 145.0 7 0 0 0 290.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="173.0" y="446.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">data/features</text>
+<text x="173.0" y="462.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">histories, pairs, a manifest</text>
+<rect x="448.0" y="406.0" width="290.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<rect x="448.0" y="406.0" width="5" height="80.0" rx="2" fill="#0E6E60"/>
+<text x="593.0" y="427.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">The ranking stack</text>
+<text x="593.0" y="443.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">two-tower (Keras 3), FAISS index,</text>
+<text x="593.0" y="459.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">cross-encoder; NRMS as anchor</text>
+<text x="593.0" y="476.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.models, lede.index</text>
+<rect x="448.0" y="298.0" width="290.0" height="64.0" rx="4" fill="#F2F4F3" stroke="#5C6B67" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="593.0" y="326.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">A rented spot GPU</text>
+<text x="593.0" y="342.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">24 GB class</text>
+<rect x="448.0" y="522.0" width="290.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<rect x="448.0" y="522.0" width="5" height="80.0" rx="2" fill="#A64C1C"/>
+<text x="593.0" y="543.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">One evaluator</text>
+<text x="593.0" y="559.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">AUC, MRR, nDCG, recall; diversity;</text>
+<text x="593.0" y="575.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">bootstrap over users; paired deltas</text>
+<text x="593.0" y="592.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.eval</text>
+<rect x="868.0" y="297.0" width="290.0" height="66.0" rx="4" fill="#F2F4F3" stroke="#5C6B67" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="1013.0" y="318.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">A rented CPU machine</text>
+<text x="1013.0" y="334.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">simulator, index and engine</text>
+<text x="1013.0" y="350.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">benchmarks; named in every table</text>
+<rect x="868.0" y="406.0" width="290.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<rect x="868.0" y="406.0" width="5" height="80.0" rx="2" fill="#A64C1C"/>
+<text x="1013.0" y="427.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Reader simulator</text>
+<text x="1013.0" y="443.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">five conditions, nine reader variants,</text>
+<text x="1013.0" y="459.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">thirty rounds</text>
+<text x="1013.0" y="476.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.sim</text>
+<rect x="868.0" y="522.0" width="290.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<rect x="868.0" y="522.0" width="5" height="80.0" rx="2" fill="#A64C1C"/>
+<text x="1013.0" y="543.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Sealed off-policy check</text>
+<text x="1013.0" y="559.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">estimates hashed and committed,</text>
+<text x="1013.0" y="575.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">then the random logs read</text>
+<text x="1013.0" y="592.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.eval.sealed</text>
+<rect x="28.0" y="646.0" width="290.0" height="64.0" rx="4" fill="#F2F4F3" stroke="#5C6B67" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="173.0" y="674.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">The 03 gate</text>
+<text x="173.0" y="690.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">paired comparisons</text>
+<rect x="448.0" y="638.0" width="290.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
+<text x="593.0" y="659.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Report and site</text>
+<text x="593.0" y="675.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">tables, collapse curves, frontier;</text>
+<text x="593.0" y="691.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">feed.peterparker.ca</text>
+<text x="593.0" y="708.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.report, lede.site</text>
+<rect x="122.7" y="146.0" width="100.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="173.0" y="158.0" font-size="12" text-anchor="middle" fill="#14201E">zip and CSV files</text>
+<rect x="145.7" y="262.0" width="54.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="173.0" y="274.0" font-size="12" text-anchor="middle" fill="#14201E">split logs</text>
+<rect x="132.6" y="382.0" width="80.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="173.0" y="394.0" font-size="12" text-anchor="middle" fill="#14201E">feature tables</text>
+<rect x="344.7" y="436.0" width="76.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="383.0" y="448.0" font-size="12" text-anchor="middle" fill="#14201E">training pairs</text>
+<rect x="556.0" y="374.0" width="74.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="593.0" y="386.0" font-size="12" text-anchor="middle" fill="#14201E">training runs</text>
+<rect x="571.0" y="494.0" width="44.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="593.0" y="506.0" font-size="12" text-anchor="middle" fill="#14201E">scores</text>
+<rect x="751.6" y="436.0" width="102.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="803.0" y="448.0" font-size="12" text-anchor="middle" fill="#14201E">a ranker to retrain</text>
+<rect x="990.7" y="374.5" width="44.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="1013.0" y="386.5" font-size="12" text-anchor="middle" fill="#14201E">rounds</text>
+<rect x="757.7" y="552.0" width="90.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="803.0" y="564.0" font-size="12" text-anchor="middle" fill="#14201E">rankers&#x27; scores</text>
+<rect x="261.8" y="552.0" width="97.4" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="310.5" y="564.0" font-size="12" text-anchor="middle" fill="#14201E">paired outcomes</text>
+<rect x="536.6" y="610.0" width="112.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="593.0" y="622.0" font-size="12" text-anchor="middle" fill="#14201E">tables with intervals</text>
+<rect x="844.2" y="668.0" width="62.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="875.5" y="680.0" font-size="12" text-anchor="middle" fill="#14201E">error table</text>
+<rect x="358.0" y="668.0" width="50.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="383.0" y="680.0" font-size="12" text-anchor="middle" fill="#14201E">verdicts</text>
+<rect x="28" y="732" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<text x="62" y="744" font-size="11" fill="#5C6B67">built here</text>
+<rect x="141.9" y="732" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<text x="175.9" y="744" font-size="11" fill="#5C6B67">the measurements</text>
+<rect x="288.14" y="732" width="26" height="16" rx="3" fill="#F2F4F3" stroke="#5C6B67" stroke-dasharray="4 3"/>
+<text x="322.14" y="744" font-size="11" fill="#5C6B67">data, hardware or reused</text>
+<path d="M 477.5 739.0 a 13.0 7 0 0 1 26.0 0 L 503.5 741.0 a 13.0 7 0 0 1 -26.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 477.5 739.0 a 13.0 7 0 0 0 26.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="511.5" y="744" font-size="11" fill="#5C6B67">data at rest</text>
+</svg>

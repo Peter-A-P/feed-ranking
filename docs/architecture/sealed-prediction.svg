@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="572" viewBox="0 0 1536 572" role="img" aria-label="Five rankers are trained on KuaiRand&#x27;s ordinary logs; each one&#x27;s metric is estimated four ways from those logs alone and the estimates file is hashed and committed; the random-exposure loader refuses until that commit exists and the file matches its hash; then the true metric on randomly exposed items is computed and compared, giving each estimator&#x27;s error and how well it orders the rankers." font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#14201E"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#0E6E60"/></marker><marker id="arrow-signal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#A64C1C"/></marker><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#5C6B67"/></marker></defs>
+<rect width="1536" height="572" fill="#FFFFFF"/>
+<text x="28" y="42" font-size="16" font-weight="700" fill="#14201E">The sealed prediction: estimates committed before the truth can be read</text>
+<path d="M 308.0 98.0 L 428.0 98.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 708.0 98.0 L 828.0 98.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 1108.0 98.0 L 1228.0 98.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 1368.0 138.0 L 1368.0 186.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 308.0 226.0 L 1228.0 226.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 1368.0 266.0 L 1368.0 322.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 1368.0 386.0 L 1368.0 442.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 28.0 73.0 a 140.0 7 0 0 1 280.0 0 L 308.0 123.0 a 140.0 7 0 0 1 -280.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 28.0 73.0 a 140.0 7 0 0 0 280.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="168.0" y="98.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">KuaiRand ordinary logs</text>
+<text x="168.0" y="114.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">shown by the platform&#x27;s own policy</text>
+<rect x="428.0" y="58.0" width="280.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<rect x="428.0" y="58.0" width="5" height="80.0" rx="2" fill="#0E6E60"/>
+<text x="568.0" y="79.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Five rankers</text>
+<text x="568.0" y="95.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">popularity, MF, two-tower,</text>
+<text x="568.0" y="111.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">weighted two-tower, GBDT</text>
+<text x="568.0" y="128.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.models</text>
+<rect x="828.0" y="58.0" width="280.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<rect x="828.0" y="58.0" width="5" height="80.0" rx="2" fill="#0E6E60"/>
+<text x="968.0" y="79.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Four estimates each</text>
+<text x="968.0" y="95.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">naive, IPS clipped, SNIPS,</text>
+<text x="968.0" y="111.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">doubly robust; diagnostic first</text>
+<text x="968.0" y="128.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.eval.ope</text>
+<rect x="1228.0" y="58.0" width="280.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<rect x="1228.0" y="58.0" width="5" height="80.0" rx="2" fill="#A64C1C"/>
+<text x="1368.0" y="79.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">The seal</text>
+<text x="1368.0" y="95.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">estimates.json hashed;</text>
+<text x="1368.0" y="111.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">sealed/SEALED committed</text>
+<text x="1368.0" y="128.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede ope seal</text>
+<path d="M 28.0 201.0 a 140.0 7 0 0 1 280.0 0 L 308.0 251.0 a 140.0 7 0 0 1 -280.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 28.0 201.0 a 140.0 7 0 0 0 280.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="168.0" y="226.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">KuaiRand random exposure</text>
+<text x="168.0" y="242.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">videos inserted at random</text>
+<rect x="1228.0" y="186.0" width="280.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<rect x="1228.0" y="186.0" width="5" height="80.0" rx="2" fill="#0E6E60"/>
+<text x="1368.0" y="207.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">The sealed loader</text>
+<text x="1368.0" y="223.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">refuses without the commit</text>
+<text x="1368.0" y="239.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">or on a hash mismatch</text>
+<text x="1368.0" y="256.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede.data.random</text>
+<rect x="1228.0" y="322.0" width="280.0" height="64.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
+<text x="1368.0" y="350.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">True metric per ranker</text>
+<text x="1368.0" y="366.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">on randomly exposed items</text>
+<rect x="1228.0" y="442.0" width="280.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<rect x="1228.0" y="442.0" width="5" height="80.0" rx="2" fill="#A64C1C"/>
+<text x="1368.0" y="463.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">The error table</text>
+<text x="1368.0" y="479.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">absolute error per estimator;</text>
+<text x="1368.0" y="495.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Kendall&#x27;s tau of the ordering</text>
+<text x="1368.0" y="512.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">lede ope reveal</text>
+<rect x="352.3" y="88.0" width="31.3" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="368.0" y="100.0" font-size="12" text-anchor="middle" fill="#14201E">train</text>
+<rect x="741.3" y="88.0" width="53.3" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="768.0" y="100.0" font-size="12" text-anchor="middle" fill="#14201E">rankings</text>
+<rect x="1130.0" y="88.0" width="76.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="1168.0" y="100.0" font-size="12" text-anchor="middle" fill="#14201E">20 estimates</text>
+<rect x="1324.0" y="152.0" width="88.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="1368.0" y="164.0" font-size="12" text-anchor="middle" fill="#14201E">commit exists?</text>
+<rect x="725.6" y="216.0" width="84.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="768.0" y="228.0" font-size="12" text-anchor="middle" fill="#14201E">read only after</text>
+<rect x="1351.3" y="284.0" width="33.3" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="1368.0" y="296.0" font-size="12" text-anchor="middle" fill="#14201E">rows</text>
+<rect x="1352.0" y="404.0" width="32.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="1368.0" y="416.0" font-size="12" text-anchor="middle" fill="#14201E">truth</text>
+<rect x="28" y="536" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<text x="62" y="548" font-size="11" fill="#5C6B67">built here</text>
+<rect x="141.9" y="536" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<text x="175.9" y="548" font-size="11" fill="#5C6B67">the seal and the result</text>
+<path d="M 325.9 543.0 a 13.0 7 0 0 1 26.0 0 L 351.9 545.0 a 13.0 7 0 0 1 -26.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 325.9 543.0 a 13.0 7 0 0 0 26.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="359.87" y="548" font-size="11" fill="#5C6B67">data at rest</text>
+</svg>
