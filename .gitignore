@@ -35,9 +35,9 @@ data/bench/
 # nothing under sealed/ is ignored.
 
 # Models, checkpoints, indexes
-checkpoints/
-models/
-indexes/
+/checkpoints/
+/models/
+/indexes/
 *.keras
 *.h5
 *.pt
@@ -56,7 +56,7 @@ derby.log
 *.sqlite3
 
 # Runs and caches
-runs/
+/runs/
 .cache/
 
 # The built site (lede site writes it; the workflow deploys it)

@@ -1,0 +1,4 @@
+# The sealed estimates and their hash are compared byte for byte; no line-ending conversion.
+sealed/** -text
+# Manifests carry checksums of files outside the repository; keep them byte-identical too.
+manifests/** -text

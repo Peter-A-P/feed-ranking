@@ -1,0 +1,131 @@
+[project]
+name = "lede"
+version = "0.0.1"
+description = "Which Story First: a news-feed ranking stack on MIND, measured for what the offline score hides."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+# 3.12 is the newest Python every part of the stack ships wheels for and has been exercised on
+# longest: TensorFlow 2.21 (the newest, 2026-03-06) has 3.13 wheels, but its own GCS filesystem
+# plugin stops at 3.12 on Linux, and Microsoft's NRMS reference code was never run past 3.11
+# (see docs/models.md). Checked against PyPI on 2026-11-07.
+requires-python = ">=3.12,<3.13"
+authors = [{ name = "Peter Parker" }]
+dependencies = [
+  # Manifests, the seal record and run summaries are pydantic models. 2.x is the current line;
+  # 3 would be a rewrite of the validation API they lean on.
+  "pydantic>=2,<3",
+  # The metric arithmetic, the bootstrap and the estimators. 2.x is the line with the Generator
+  # API the fixed seeds use and NEP 50 promotion rules; 2.5.4 resolved 2026-11-07.
+  "numpy>=2,<3",
+  # Kendall's tau and the sparse matrices behind matrix factorisation. Stable across 1.x.
+  "scipy>=1.14,<2",
+  # MIND's TSV parsers and the split tables. 2.x is the line with copy-on-write by default,
+  # which the split code assumes; 3 changes string dtypes again.
+  "pandas>=2.2,<3",
+  # Every intermediate table is parquet. pyarrow takes a major every few months and has removed
+  # APIs in them, so the range is the one major installed and tested (26.0.1, 2026-11-07).
+  "pyarrow>=26,<27",
+  # The feature pipeline's first engine. 1.x has a stable on-disk format and SQL dialect; the
+  # version is printed beside every engine timing in docs/engines.md.
+  "duckdb>=1.3,<2",
+  # Command line. 0.x is the only line typer has.
+  "typer>=0.15,<1",
+]
+
+[project.optional-dependencies]
+# The two-tower and the KuaiRand two-towers. Linux only (no TensorFlow GPU on Windows since
+# 2.10, and the plan runs every TensorFlow job on a rented Linux machine). TensorFlow 2.21 is
+# the newest release and requires Keras 3.12 or later; Keras 3 is the line the plain-layer
+# two-tower is written for, and TensorFlow Recommenders (Keras 2 only) is not used.
+tf = [
+  "tensorflow>=2.21,<3; sys_platform == 'linux'",
+  "keras>=3.12,<4",
+]
+# The index benchmark. faiss-cpu 1.x is the line with the HNSW and IVF-PQ parameters the
+# benchmark sets; numba 0.x compiles the from-scratch HNSW's inner loops; h5py reads
+# ann-benchmarks' GloVe-100 file, held below 3.15 because TensorFlow 2.21 requires it.
+index = [
+  "faiss-cpu>=1.9,<2",
+  "numba>=0.61,<1",
+  "h5py>=3.12,<3.15",
+]
+# The second engine, local mode on the rented machine only (it needs Java and is never run on
+# the laptop). 4.x is the line on Python 3.12 with the DataFrame API the parity check uses.
+spark = [
+  "pyspark>=4,<5",
+]
+# The simulated reader (a gradient-boosted click model, isotonic calibration) and the KuaiRand
+# gradient-boosted ranker. xgboost 3.x is the line whose default tree method the reader was
+# written against; scikit-learn 1.x supplies the isotonic calibration and the AUC check.
+gbdt = [
+  "xgboost>=3,<4",
+  "scikit-learn>=1.6,<2",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8,<10",
+  "mypy>=1,<2",
+  "ruff>=0.13,<1",
+  "pandas-stubs>=2.2,<3",
+  "scipy-stubs>=1.14",
+]
+
+[project.scripts]
+lede = "lede.cli:main"
+
+[build-system]
+requires = ["hatchling>=1,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["lede"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# ruff formats Python blocks inside Markdown by default; the plan and docs keep their layout.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "N", "RUF"]
+ignore = [
+  # Line length is handled by the formatter.
+  "E501",
+  # SealBroken and Leakage read as the conditions they describe; an Error suffix adds nothing a
+  # reader of the traceback needs.
+  "N818",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer declares a command's options as its argument defaults; that is the library's interface
+# rather than the mistake B008 usually catches.
+"lede/cli.py" = ["B008"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["lede", "tests"]
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+
+# These ship annotations that are incomplete rather than absent; their modules are held as Any,
+# which keeps strict mode on this project's own code.
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*", "duckdb", "duckdb.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+# Optional extras, absent where CI runs mypy.
+[[tool.mypy.overrides]]
+module = [
+  "tensorflow", "tensorflow.*", "keras", "keras.*", "faiss", "faiss.*", "numba", "numba.*",
+  "h5py", "h5py.*", "pyspark", "pyspark.*", "xgboost", "xgboost.*", "sklearn", "sklearn.*",
+]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
