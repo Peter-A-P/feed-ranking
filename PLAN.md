@@ -1,6 +1,6 @@
 # Plan: Which Story First (working title)
 
-**Written:** 2026-11-07. **Status:** plan only, nothing built. **Build:** four weeks of
+**Written:** 2026-11-07. **Status:** approved 2026-11-07; week 1 started (the laptop half). **Build:** four weeks of
 evenings and weekends plus one of slack, starting when this plan is approved, alongside the
 serving project; the weeks in section 6 are relative, not
 dated. **Package:** `lede`. **Repository:** `feed-ranking`.
@@ -79,7 +79,9 @@ embeddings. Re-ranking is a cross-encoder (a small pretrained text encoder over 
 recent history titles and the candidate) fine-tuned on the training week. The NRMS reference
 model from Microsoft's recommenders repository is rerun here as the anchor: if it does not land
 near its published validation numbers, the evaluator is wrong, and nothing else is reported
-until it does. Nothing here is a new architecture; the point is the measurement around it.
+until it does. (Found 2026-11-07: `recommenders` 1.2.1 requires TensorFlow below 2.16, which is
+Keras 2, so the NRMS run uses its own pinned environment and writes scores in the common format
+for the one evaluator; see `docs/models.md`.) Nothing here is a new architecture; the point is the measurement around it.
 
 TensorFlow Recommenders is not used. Its layers are written for Keras 2 and run under Keras 3
 only through the legacy shim (`TF_USE_LEGACY_KERAS=1`), which forum reports say still fails in
@@ -200,10 +202,10 @@ site shows story categories and counts from the simulator, never MIND's titles o
 
 | Source | Size | What it gives | Access and terms |
 |---|---|---|---|
-| MIND-large (Wu et al., ACL 2020; Microsoft, hosted in Azure Open Datasets, blob container `mind201910small`) | About 15.8 million impressions, 1 million users, 161,013 stories with title, abstract, category, subcategory and entities; train is the fifth week, validation its last day, test the sixth week | The ranking table, retrieval, the index's in-domain point, the price of variety, the reader simulator | Microsoft Research License Terms: free for non-commercial research, accepted before download; no redistribution; article bodies are not included. Checked 2026-11-07: the Azure Open Datasets page still lists the container. **The impression order is shuffled (no display position) and the test week is unlabelled**, both from the dataset's own documentation, checked 2026-11-07. Terms quoted in `docs/data.md` before the first fetch; numbers and code published, never the data |
+| MIND-large (Wu et al., ACL 2020; Microsoft; linked from msnews.github.io to a gated Hugging Face repository, `yjw1029/MIND`, since the Azure Open Datasets blob container `mind201910small` refuses public access, found 2026-11-07) | About 15.8 million impressions, 1 million users, 161,013 stories with title, abstract, category, subcategory and entities; train is the fifth week, validation its last day, test the sixth week | The ranking table, retrieval, the index's in-domain point, the price of variety, the reader simulator | Microsoft Research License Terms: free for non-commercial research, accepted before download; no redistribution; article bodies are not included. Checked 2026-11-07: the Azure Open Datasets page still lists the container, but every file in it answers 409 ("Public access is not permitted on this storage account"); the download is the Hugging Face repository msnews.github.io now links, gated behind accepting the terms and a Hugging Face token. **The impression order is shuffled (no display position) and the test week is unlabelled**, both from the dataset's own documentation, checked 2026-11-07. Terms quoted in `docs/data.md` before the first fetch; numbers and code published, never the data |
 | MIND-small | 50,000 users, the same structure | Development and unit-scale runs only; no headline number | As above |
 | KuaiRand-Pure (Gao et al., CIKM 2022; Zenodo record 10439422, GitHub `chongminggao/KuaiRand`) | 27,285 users, 7,583 videos, about 1.4 million ordinary interactions and about 1.2 million randomly exposed ones; 184 MB of logs | The sealed prediction against randomised truth | Licence stated twice and differently, both checked 2026-11-07: the GitHub repository says CC BY-SA 4.0, the Zenodo record CC BY 4.0. Both permit research use and published results with attribution; ShareAlike binds only redistributed derivatives, and nothing here redistributes the data. Quoted in `docs/data.md`; the stricter one is followed |
-| GloVe-100-angular from ann-benchmarks | 1,183,514 vectors of 100 dimensions, 10,000 queries with exact neighbours | The million-item index benchmark, comparable with the published plots | GloVe is released under the Open Data Commons Public Domain Dedication and License (from memory; to be quoted from the source in week 1 before use) |
+| GloVe-100-angular from ann-benchmarks | 1,183,514 vectors of 100 dimensions, 10,000 queries with exact neighbours | The million-item index benchmark, comparable with the published plots | GloVe is released under the Open Data Commons Public Domain Dedication and License (confirmed 2026-11-07 and quoted in `docs/data.md`; ann-benchmarks builds the set from the GloVe Twitter vectors and serves it over plain http, so its SHA-256 is recorded on first fetch) |
 | Open Bandit Dataset (ZOZO, 2020) | About 26 million rounds, 80 items, three positions, uniform-random and Thompson-sampling policies | **Fallback only**, if KuaiRand fails a check in week 1: it holds positions and a uniform-random policy, so the sealed prediction can run on it | CC BY 4.0 (the paper's statement, checked 2026-11-07). It is the bandit project's main dataset, so using it here is coordinated rather than duplicated |
 
 **Rejected on 2026-11-07:** Yahoo! R6 and R3 (Webscope), because Webscope is limited to
@@ -215,7 +217,8 @@ an estimator comparison with useful intervals.
 Nothing raw is committed; loaders verify recorded checksums and write `data/` with a manifest.
 The data directory is configurable and defaults outside OneDrive on Windows. MIND is fetched on
 the rented machine, not through the laptop's network, which inspects TLS. The licence
-acceptance for MIND is a step the reader takes, and the README says so in one line.
+acceptance for MIND is a step the reader takes (on the Hugging Face dataset page, with a token in
+`HF_TOKEN`), and the README says so in one line.
 
 ## 4. Methods and architecture
 
@@ -349,7 +352,7 @@ takes away, with the collapse figure.
 | **The simulator, not the ranker, produced the collapse** (the main honesty risk) | The reader is a different model family from the ranker, fitted and calibrated on real clicks, with its AUC and calibration error published; nine reader variants including readers who never change; a claim enters the headline only if it holds in all nine; the full grid and every exception in `docs/simulator.md`; the README states in its first line on the subject that this is a simulation fitted to logs, not an observation of readers |
 | MIND has no positions, no propensities and an unlabelled test week (confirmed 2026-11-07) | No off-policy number is computed on MIND; the headline split is the labelled validation day with a carved validation slice for every earlier choice; stated in the README beside the ranking table |
 | KuaiRand's licence is stated twice, differently | Both permit research use and published results; the stricter (CC BY-SA 4.0) is followed; nothing is redistributed; if a week-1 read of the files' own terms says otherwise, the sealed prediction moves to the Open Bandit Dataset, coordinated with the bandit project |
-| MIND's download moves or closes | The Azure Open Datasets page lists the container as of 2026-11-07; the fetch is the first thing done in week 1; if it fails, the contact address on the page is written to and MIND-small from the same page carries a reduced table, said so |
+| MIND's download moves or closes | **It moved** (found 2026-11-07): the Azure container refuses public access and msnews.github.io links a gated Hugging Face repository instead, which the fetch uses with the reader's token. The fetch is still the first thing done in week 1; if the Hugging Face files fail their size check or close too, the contact address on msnews.github.io is written to and MIND-small carries a reduced table, said so |
 | TensorFlow Recommenders does not work with Keras 3 | Not used; plain Keras 3 layers, `keras-rs` only if stable at the pin; recorded in `docs/models.md` |
 | TensorFlow GPU on Windows | Not attempted; every TensorFlow run is on Linux |
 | Spark on Windows and under OneDrive | Spark runs only on the rented Linux machine; the data directory defaults outside OneDrive; the laptop runs unit tests on CPU only, one repository at a time with `uv run --no-sync` |

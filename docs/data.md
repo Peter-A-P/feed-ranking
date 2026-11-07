@@ -1,0 +1,145 @@
+# Data
+
+Every dataset here is fetched by `lede data fetch <name>` on a rented Linux machine and verified
+before use. Nothing raw is committed. `manifests/checksums.json` holds each file's SHA-256 from
+its first fetch, so any later fetch, by anyone, is checked against it. The licences below were
+read and quoted on 2026-11-07, before the first fetch.
+
+| Name | Dataset | Bytes (as listed) | Published checksum | Licence |
+|---|---|---:|---|---|
+| `mind-large-train`, `mind-large-dev`, `mind-large-test` | MIND-large | 530,197,363 / 103,456,953 / 604,624,665 | none | Microsoft Research License Terms |
+| `mind-small-train`, `mind-small-dev` | MIND-small (development only) | 52,953,372 / 30,946,172 | none | Microsoft Research License Terms |
+| `kuairand-pure` | KuaiRand-Pure | 47,432,272 | MD5 `0820331067a3784d9691136f772b35a7` | CC BY-SA 4.0 (GitHub) and CC BY 4.0 (Zenodo); the stricter is followed |
+| `glove-100` | GloVe-100-angular from ann-benchmarks | 485,413,888 | none | Vectors: ODC Public Domain Dedication and License 1.0 |
+| `obd` | Open Bandit Dataset (fallback only) | 412,931,917 | none | CC BY 4.0 |
+
+## MIND
+
+**Source.** https://msnews.github.io/ links the five archives from a Hugging Face repository,
+`https://huggingface.co/datasets/yjw1029/MIND/resolve/main/<file>.zip`. That repository is
+gated: a reader logs in to Hugging Face, accepts the terms on the dataset page, and supplies a
+token in `HF_TOKEN`. The fetch sends the token to huggingface.co only and drops it on the
+redirect to the storage host. **The Azure Open Datasets container `mind201910small`, which the
+plan named, answers "409 Public access is not permitted on this storage account" for every file
+as of 2026-11-07**, so it is not used.
+
+**Licence.** "MICROSOFT RESEARCH LICENSE TERMS", from
+https://github.com/msnews/MIND/blob/master/MSR%20License_Data.pdf:
+
+> "1) USE RIGHTS. Subject to the terms of this agreement, you have the right to use and modify
+> the Dataset: a) for non-commercial, non-revenue generating, research purposes. Examples of
+> non-commercial uses are teaching, academic research, public demonstrations and personal
+> experimentation; b) for analyzing and testing purposes; and c) to publish (or present papers
+> or articles) on your results from using such Dataset, provided that no material portion of
+> the Dataset is included in any such publication or presentation."
+
+> "2) SCOPE OF LICENSE. The Dataset is licensed, not sold. Microsoft reserves all other rights.
+> Unless applicable law gives you more rights despite this limitation, you will not (and have no
+> right to): a) distribute the Dataset; b) alter any copyright, trademark or patent notice in
+> the Dataset; c) use Microsoft's trademarks in a way that suggests your derivative works or
+> modifications come from or are endorsed by Microsoft; or d) include the Dataset in malicious,
+> deceptive or unlawful programs."
+
+The format notes (https://github.com/msnews/msnews.github.io/blob/master/assets/doc/introduction.md)
+add: "The datasets are intended for non-commercial research purposes only to promote
+advancement in the field of artificial intelligence and related areas, and is made available
+free of charge without extending any license or other intellectual property rights. ... Upon
+violation of any of these terms, your rights to use the dataset will end automatically."
+
+**What this repository does under it.** It is non-commercial research and publishes results,
+which 1(a) and 1(c) allow. It distributes nothing from MIND: no file, no title, no abstract, no
+per-impression record. The README, the site and `manifests/` carry counts, categories and
+metrics only, which is not "a material portion of the Dataset". The licence asks for no
+attribution; the site asks for the paper to be cited, and the README cites it: Wu et al., "MIND:
+A Large-scale Dataset for News Recommendation", ACL 2020.
+
+**Reader's step.** Accepting the licence is a step each reader takes on the Hugging Face page;
+the fetch refuses without a token.
+
+**Format, from the format notes and the paper.** `behaviors.tsv` has five tab-separated columns:
+impression id, user id, time ("MM/DD/YYYY HH:MM:SS AM/PM"), history ("The news click history (ID
+list of clicked news) of this user before this impression. The clicked news articles are
+ordered by time.") and impressions ("The orders of news in a impressions have been shuffled.").
+`news.tsv` has eight columns (the notes say seven and list eight): news id, category,
+subcategory, title, abstract, URL (expired), title entities, abstract entities. Impression ids
+restart at 1 in each file.
+
+**What the history column covers.** The paper: "For samples in training set, we used the click
+behaviors in the first four weeks to construct the news click history. For samples in test set,
+the time period for news click history extraction is the first five weeks." So a training-week
+history holds no clicks from the training week itself. This is an inference from that passage;
+week 1 checks it on the files. It matters for the leakage test: MIND's own history cannot leak,
+and anything this project builds from in-window clicks carries a click time that is checked
+against its impression (`lede/data/leakage.py`).
+
+**Splits.** Fit on the training file before its last calendar day; tune on that last day; the
+headline on the dev file (the validation day). The test week is unlabelled and unused.
+
+## KuaiRand-Pure
+
+**Source.** https://zenodo.org/records/10439422/files/KuaiRand-Pure.tar.gz, MD5
+`0820331067a3784d9691136f772b35a7` (the README and the Zenodo API agree), 47,432,272 bytes.
+
+**Licence, stated two ways.**
+
+- The GitHub repository (https://github.com/chongminggao/KuaiRand): the README's badge reads
+  "LICENSE: CC BY-SA 4.0" and links to its `LICENSE` file, whose first line is "Attribution-
+  ShareAlike 4.0 International".
+- The Zenodo record that serves the file: "Creative Commons Attribution 4.0 International", with
+  the note "Creative Commons Attribution license allows re-distribution and re-use of a licensed
+  work on the condition that the creator is appropriately credited."
+
+Both allow research use and published results with attribution. The stricter, CC BY-SA 4.0, is
+followed. ShareAlike binds redistributed adaptations, and nothing from KuaiRand is
+redistributed. Attribution: Gao et al., "KuaiRand: An Unbiased Sequential Recommendation Dataset
+with Randomly Exposed Videos", CIKM 2022, doi 10.1145/3511808.3557624.
+
+**Files.** `log_standard_4_08_to_4_21_pure.csv`, `log_standard_4_22_to_5_08_pure.csv`,
+`log_random_4_22_to_5_08_pure.csv`, `user_features_pure.csv`, `video_features_basic_pure.csv`,
+`video_features_statistic_pure.csv`. The README gives 27,285 users, 7,551 items and 1,436,609
+interactions under the fifteen ordinary policies, and 27,285 users, 7,583 items and 1,186,059
+interactions under the random policy; week 1 checks those counts on the files and against the
+paper.
+
+**The random log is extracted apart.** The fetch writes
+`log_random_4_22_to_5_08_pure.csv` to `kuairand/random/` and everything else to
+`kuairand/pure/`. Only `lede/data/random.py` names that directory, and it opens the file only
+after the seal check passes (PLAN.md section 2.3). The fetch verifies the archive's MD5 and
+SHA-256 as bytes; it does not parse the random log.
+
+## GloVe-100-angular
+
+**Source.** http://ann-benchmarks.com/glove-100-angular.hdf5 (plain http, as ann-benchmarks
+publishes it; the recorded SHA-256 is what makes a later fetch trustworthy). 485,413,888 bytes by
+the server's Content-Length on 2026-11-07 (the ann-benchmarks table says 463 MB). 1,183,514
+train vectors of 100 dimensions, 10,000 queries, 100 exact neighbours each, angular distance;
+HDF5 keys `train`, `test`, `neighbors`, `distances`.
+
+**Provenance.** ann-benchmarks builds it from the GloVe Twitter vectors
+(`glove.twitter.27B.zip`, "Twitter (2B tweets, 27B tokens, 1.2M vocab, uncased, 25d, 50d, 100d,
+& 200d vectors, 1.42 GB download)").
+
+**Licence.** The GloVe project page, read from the Wayback Machine's 2025-06-01 copy because
+nlp.stanford.edu refused connections on 2026-11-07: "Pre-trained word vectors. This data is made
+available under the Public Domain Dedication and License v1.0 whose full text can be found at:
+http://www.opendatacommons.org/licenses/pddl/1.0/." The current GloVe repository README
+(https://github.com/stanfordnlp/GloVe) agrees: "Pre-trained word vectors are made available
+under the Public Domain Dedication and License." The ann-benchmarks code is MIT ("MIT License /
+Copyright (c) 2018 Erik Bernhardsson"); none of it is copied here.
+
+## Open Bandit Dataset (fallback only)
+
+Used only if KuaiRand fails a week 1 check. **Source:**
+https://research.zozo.com/data_release/open_bandit_dataset.zip, 412,931,917 bytes (Content-
+Length, 2026-11-07). **Licence**, from the paper (https://arxiv.org/abs/2008.07146, v5): "The
+dataset is licensed under CC BY 4.0." and, in its appendix D, "Open Bandit Dataset is published
+under CC BY 4.0. license, which means everyone can use this dataset for non-commercial research
+purposes." The second sentence is narrower than CC BY 4.0 itself, which does not restrict
+commercial use; this project is non-commercial either way. The data page asks for the paper to
+be cited (Saito et al., 2020). The `zr-obp` code is Apache 2.0 and is not the data's licence.
+
+## Not yet confirmed
+
+- MIND's SHA-256 values: no source publishes them; the first fetch records them.
+- The KuaiRand counts against the paper, and every count above against the files (week 1).
+- Whether the Open Bandit Dataset archive carries its own licence file.
