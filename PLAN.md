@@ -1,8 +1,8 @@
 # Plan: Which Story First (working title)
 
 **Written:** 2026-11-07. **Status:** plan only, nothing built. **Build:** four weeks of
-evenings and weekends plus one of slack, starting when this plan is approved (after the
-serving project, or alongside it if Peter says so); the weeks in section 6 are relative, not
+evenings and weekends plus one of slack, starting when this plan is approved, alongside the
+serving project; the weeks in section 6 are relative, not
 dated. **Package:** `lede`. **Repository:** `feed-ranking`.
 **Fed by:** 01 (the off-policy machinery: inverse propensity weighting, the doubly robust
 estimator, the propensity diagnostic, and the habit of checking an estimate against a
@@ -209,7 +209,7 @@ site shows story categories and counts from the simulator, never MIND's titles o
 **Rejected on 2026-11-07:** Yahoo! R6 and R3 (Webscope), because Webscope is limited to
 faculty and university researchers who sign its data-sharing agreement, which Peter is not;
 Baidu-ULTR, because no licence was found on any of its pages, it is search rather than a feed,
-and at 1.2 billion sessions it is out of scale for the budget; Coat, too small (290 users) for
+and at 1.2 billion sessions it is out of scale for this project; Coat, too small (290 users) for
 an estimator comparison with useful intervals.
 
 Nothing raw is committed; loaders verify recorded checksums and write `data/` with a manifest.
@@ -327,12 +327,11 @@ The site is on the Azure Static Web Apps free tier. CA$ at 1.35.
 | Demo site | Azure Static Web Apps free tier | 0 | 0 |
 | **Total** | | **29** | **39** |
 
-Estimated **CA$39**, budgeted **CA$20 to 60**, outside the plan's CA$2,110 as 13 to 17 are,
-drawing on the monthly allowance directly. The range is wide on purpose: the last four projects
-ran 1.6 to 6 times over their first estimates, mostly in rented compute and idle time. A hard
-stop at CA$60: if the run-rate says it will be passed, the BigQuery column, then the sixteen-times
-engine point, then the third seed on the off-centre variants go, in that order. Actuals go to
-STATUS in the plan repository next to this estimate.
+Estimated **CA$39**, expected range **CA$20 to 60**. The range is wide on purpose: rented
+compute and idle time are where estimates like this one usually run over. A hard stop at CA$60:
+if the run-rate says it will be passed, the BigQuery column, then the sixteen-times engine
+point, then the third seed on the off-centre variants go, in that order. Actual spend is
+recorded next to this estimate when the bills arrive, never by editing the estimate.
 
 ## 8. Handover and reuse
 
@@ -417,5 +416,4 @@ before the card goes on peterparker.ca, as 16 and 17 were; candidates to weigh t
 form that names the finding (the feed that narrows itself) once the collapse result is in, since
 a name should not promise a result the plan has not measured. Repository `feed-ranking`,
 package `lede` (the opening of a news story, and what a feed decides), demo
-`feed.peterparker.ca` (proposed; the subdomain table in the plan repository is updated when it
-is approved).
+`feed.peterparker.ca`.
