@@ -6,7 +6,8 @@ scores each candidate as 1/rank and averages AUC, MRR, nDCG@5 and nDCG@10 over i
 The repository carries no licence file, so the script is not copied here: it is downloaded at
 that commit and refused unless its SHA-256 matches the one recorded on 2026-11-08.
 
-The comparison feeds both scorers the same strict order: this evaluator's order (score
+Its `scoring` function is called directly, at full precision. The comparison feeds both scorers
+the same strict order: this evaluator's order (score
 descending, the later candidate first among ties) written as ranks. Agreement is required to
 the fourth decimal on every metric. A ranker's own scores can hold ties, which the official
 script cannot see once they are ranks; the difference that makes is reported beside the parity
@@ -31,8 +32,7 @@ OFFICIAL_URL = (
     "57536bbdbc9b421060e46d74cd191eacc32b7fb0/evaluate.py"
 )
 OFFICIAL_SHA256 = "c6195008ed19ba7e68145069cffbdbcc0582ff0e983e2a5966095274043cc2ca"
-NAMES = {"AUC": "auc", "MRR": "mrr", "nDCG@5": "ndcg@5", "nDCG@10": "ndcg@10"}
-TOLERANCE = 5e-5  # both print to four decimals; agreement to the fourth decimal
+TOLERANCE = 1e-9  # full precision on both sides; the plan asks for the fourth decimal
 
 
 class ParityFailed(AssertionError):
@@ -85,13 +85,35 @@ def write_official_inputs(s: Scored, root: Path) -> None:
             pred.write(f"{imp} {json.dumps(r[a:b].tolist(), separators=(',', ':'))}\n")
 
 
+_CALL = """
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("mind_official", sys.argv[1])
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+with open(sys.argv[2]) as truth, open(sys.argv[3]) as pred:
+    auc, mrr, n5, n10 = mod.scoring(truth, pred)
+print(json.dumps({"auc": float(auc), "mrr": float(mrr), "ndcg@5": float(n5), "ndcg@10": float(n10)}))
+"""
+
+
 def run_official(script: Path, root: Path) -> dict[str, float]:
-    out = root / "out"
-    subprocess.run([sys.executable, str(script), str(root), str(out)], check=True)
-    scores: dict[str, float] = {}
-    for line in (out / "scores.txt").read_text().splitlines():
-        name, value = line.split(":")
-        scores[NAMES[name]] = float(value)
+    """The official `scoring` function on the two files, at full precision: its command line
+    prints four decimals, which would hide any difference below 5e-5. Run in a subprocess, so
+    nothing of it is imported into this package."""
+    done = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            _CALL,
+            str(script),
+            str(root / "ref" / "truth.txt"),
+            str(root / "res" / "prediction.txt"),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    scores: dict[str, float] = json.loads(done.stdout)
     return scores
 
 
@@ -108,11 +130,11 @@ def compare(s: Scored, script: Path, root: Path, n_boot: int = 200) -> dict[str,
         "official_sha256": OFFICIAL_SHA256,
         "impressions": len(s),
         "skipped_by_this_evaluator": skipped,
-        "official_four_decimals": official,
+        "official": official,
         "this_evaluator_same_order": ours,
         "absolute_difference": diffs,
         "tolerance": TOLERANCE,
-        "agree": all(d <= TOLERANCE + 1e-12 for d in diffs.values()),
+        "agree": all(d <= TOLERANCE for d in diffs.values()),
         "this_evaluator_on_the_rankers_own_scores_with_ties": {m: own[m].point for m in METRICS},
     }
     if not result["agree"]:
