@@ -104,14 +104,14 @@ def environment() -> dict[str, Any]:
         text=True,
         check=False,
     ).stdout.strip()
-    freeze = subprocess.run(
-        [sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True, check=False
-    ).stdout
+    from importlib.metadata import distributions
+
+    packages = sorted(f"{d.metadata['Name']}=={d.version}" for d in distributions())
     return {
         "python": platform.python_version(),
         "tensorflow": tf.__version__,
         "gpu": gpu,
-        "packages": [ln for ln in freeze.splitlines() if ln and not ln.startswith("#")],
+        "packages": packages,
     }
 
 

@@ -101,3 +101,20 @@ own pinned environment on the rented GPU (recommenders 1.2.1 with the TensorFlow
 on the newest Python it supports), recorded here when it runs, and writes its scores to the same
 format every other ranker writes, so the one evaluator scores it. Porting NRMS to Keras 3 was
 rejected: the point of the anchor is that it is not this project's code.
+
+**The run** (`nrms/run_nrms.py`, `deploy/runpod/nrms-queue.sh`). recommenders 1.2.1 with
+TensorFlow 2.15.1 on Python 3.11 (`nrms/requirements.txt`; recommenders installed without its
+dependencies, which are for its other models). The utilities recommenders used to ship with MIND
+(word dictionary, embedding matrix, user index) went with the Azure blob, so they are built as
+its own `mind_utils` notebook builds them: training-file title words through its tokeniser,
+GloVe 6B 300-d vectors (fetched from Stanford's Hugging Face mirror, SHA-256 recorded), training
+users. The hyperparameters are its `nrms_MIND` quick start's: 5 epochs, batch 32, seed 42, title
+length 30, history 50, four negatives per click, 20 heads of 20 dimensions, learning rate 1e-4.
+None is chosen here. Unlike recommenders' `fit`, the validation day is not scored after each
+epoch; it is scored once at the end, and `lede rank external` scores the same predictions with
+this project's evaluator, beside recommenders' own metrics on them.
+
+**What it should land near.** The MIND paper (Wu et al., ACL 2020, Table 3) reports NRMS on
+MIND-large's **test** set, mean of ten runs: AUC 67.76, MRR 33.05, nDCG@5 35.94, nDCG@10 41.63.
+Those labels are not public, so this run is on the validation day, one seed; it should land
+within about a point of those, and the paper's own validation numbers are not published.

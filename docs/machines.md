@@ -56,8 +56,27 @@ bash deploy/aws/setup.sh                        # after a commit the machine nee
 bash deploy/aws/teardown.sh                     # at the end; disk and all
 ```
 
-## The GPU pod (RunPod)
+## The GPU pod (RunPod, `deploy/runpod/`)
 
-Launched in week 2. `lede ops watchdog` deletes this project's pods (names starting `lede-`)
-after thirty idle minutes or eight hours; with `--self` it runs on the pod and deletes the pod if
-the watcher itself fails. RunPod is prepaid credit, so the balance loaded is its own hard cap.
+One community-cloud pod at a time, with a public IP (without one, SSH goes through a proxy that
+copies no files; 06 learned it). `bash deploy/runpod/pod-run.sh` rents the cheapest card in
+supply from its list, ships `git archive HEAD`, runs `pod-setup.sh` and a queue, copies the
+results back on every poll, and deletes the pod on every exit path it controls. Ported from 17.
+
+**Prices** read from RunPod's API on 2026-11-08, US$ an hour, community cloud, on demand: RTX
+A5000 (24 GB) 0.16, RTX 3090 (24 GB) 0.22, RTX 4090 (24 GB) 0.34, RTX A6000 (48 GB) 0.33, A40
+(48 GB) 0.35. All are of a generation TensorFlow 2.15's CUDA 12.2 build supports (NRMS's
+environment), which is why no Blackwell card is listed.
+
+**Spend controls.** `lede ops watchdog --self` starts first on the pod, before anything is
+installed, with the image's own Python: it deletes the pod after thirty idle minutes (GPU at or
+under 5 percent and CPU at or under 10), after eight hours, or if the watchdog itself fails for
+any reason but the network. From the laptop, `lede ops watchdog` is a second line over every pod
+named `lede-...`; it never touches another project's pods on the shared account. RunPod is
+prepaid credit with automatic reload off, so the balance is its own hard cap: US$3.73 on
+2026-11-08, before the first pod.
+
+**Secrets.** The pod's `.env` holds only the RunPod key and the pod's own id. The Hugging Face
+token is copied from the AWS machine's `~/.lede.env` into the pod's through the launcher's pipe
+(the AWS machine is started for the copy and stopped after it); it is never written on the
+laptop and never printed. Pods are deleted, not stopped, so nothing outlives the run.
