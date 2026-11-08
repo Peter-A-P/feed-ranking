@@ -351,6 +351,17 @@ def ops_pod_up(
     typer.echo(json.dumps({"id": pod_id, "host": ssh.host, "port": ssh.port, "cost_per_hr": cost}))
 
 
+@ops_app.command("pod-status")
+def ops_pod_status(pod_id: str = typer.Argument(..., help="The pod to ask RunPod about")) -> None:
+    """GONE, or the pod's status, uptime and GPU use, as RunPod's API reports them."""
+    from lede import env
+    from lede.ops.pod import Pods
+    from lede.ops.watchdog import key_from_env
+
+    env.load()
+    typer.echo(Pods(key_from_env()).status(pod_id))
+
+
 @ops_app.command("pod-down")
 def ops_pod_down(
     pod_id: str = typer.Argument("", help="The pod to terminate"),

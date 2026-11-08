@@ -75,3 +75,15 @@ def test_a_public_key_goes_with_the_pod() -> None:
     assert 'env: [{key: "PUBLIC_KEY", value: "ssh-ed25519 AAAA k"}]' in m
     assert m.count("{") == m.count("}")
     assert "env:" not in PodSpec("lede-x", "NVIDIA RTX A5000").mutation()
+
+
+def test_the_status_line_says_gone_or_how_the_pod_is() -> None:
+    from lede.ops.pod import status_line
+
+    assert status_line(None) == "GONE"
+    pod = {
+        "desiredStatus": "RUNNING",
+        "runtime": {"uptimeInSeconds": 5400, "gpus": [{"gpuUtilPercent": 93}]},
+    }
+    assert status_line(pod) == "RUNNING up 1.5 h gpu 93%"
+    assert status_line({"desiredStatus": "EXITED", "runtime": None}) == "EXITED up 0.0 h gpu 0%"

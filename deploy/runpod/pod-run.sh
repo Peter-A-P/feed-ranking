@@ -26,7 +26,19 @@ LOGS="$DATA/pod-logs"
 mkdir -p "$LOGS"
 
 sweep() { uv run --no-sync lede ops pod-down --name "$NAME" || echo "SWEEP FAILED: check the console"; }
-trap 'echo "exit: sweeping pods named $NAME"; sweep' EXIT
+# Before the queue starts, every exit sweeps. Once it runs, an exit that is not the end leaves the
+# pod to its own watchdog, which deletes it when idle: on 2026-11-08 this script swept a training
+# pod it could not reach over SSH for twenty minutes, and the run was lost.
+STARTED=""
+FINISHED=""
+on_exit() {
+  if [ -z "$STARTED" ] || [ -n "$FINISHED" ]; then
+    echo "exit: sweeping pods named $NAME"; sweep
+  else
+    echo "exit: leaving pod $id to its own watchdog ($(uv run --no-sync lede ops pod-status "$id" 2>/dev/null))"
+  fi
+}
+trap on_exit EXIT
 info=""
 IFS=, read -ra cards <<< "$GPUS"
 for GPU in "${cards[@]}"; do
@@ -71,6 +83,7 @@ start() {
   echo "the queue left no log line within a minute"; return 1
 }
 retry start
+STARTED=1
 
 # The log and, once there, the results come back on every poll, so whatever finished is here even
 # if the pod is lost.
@@ -80,12 +93,19 @@ pull() {
     scp -q -i "$POD_KEY" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_lede_pod" -P "$port" "root@$host:/root/results.tar" "$LOGS/$NAME.tar" 2>/dev/null
   fi
 }
-misses=0
+# When SSH fails, RunPod's API says whether the pod is still there; only a pod that is gone or
+# no longer running ends the wait. An unreachable pod that is still working is waited for.
 until "${SSH[@]}" "grep -q ALLDONE /root/run.log" 2>/dev/null; do
-  if "${SSH[@]}" true 2>/dev/null; then misses=0; pull || true; else misses=$((misses + 1)); fi
-  if [ "$misses" -ge 10 ]; then echo "pod unreachable for 10 polls; giving up"; exit 1; fi
+  if "${SSH[@]}" true 2>/dev/null; then
+    pull || true
+  else
+    st=$(uv run --no-sync lede ops pod-status "$id" 2>/dev/null || echo "UNKNOWN (API failed)")
+    echo "$(date -u +%FT%TZ) no SSH; RunPod says: $st"
+    case "$st" in GONE*|EXITED*|TERMINATED*) echo "the pod is gone"; FINISHED=1; exit 1 ;; esac
+  fi
   sleep 120
 done
+FINISHED=1
 retry pull
 grep -E "^(ok|FAIL)|ALLDONE|Error" "$LOGS/$NAME.log" | tail -5 || true
 if [ -f "$LOGS/$NAME.tar" ]; then

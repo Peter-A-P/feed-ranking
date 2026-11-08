@@ -79,8 +79,22 @@ class Ssh:
 def pod_query(pod_id: str) -> str:
     return (
         f"query {{ pod(input: {{podId: {json.dumps(pod_id)}}}) {{ id desiredStatus costPerHr "
-        "machine { gpuDisplayName } runtime { uptimeInSeconds ports { ip isIpPublic "
-        "privatePort publicPort type } } } }"
+        "machine { gpuDisplayName } runtime { uptimeInSeconds gpus { gpuUtilPercent } "
+        "ports { ip isIpPublic privatePort publicPort type } } } }"
+    )
+
+
+def status_line(pod: dict[str, Any] | None) -> str:
+    """One line on what RunPod says of a pod: GONE, or its status, uptime and GPU use. The
+    launcher asks this when SSH fails, and deletes nothing on it: on 2026-11-08 a training pod
+    was unreachable over SSH for twenty minutes and the launcher's old rule deleted it."""
+    if not pod:
+        return "GONE"
+    rt = pod.get("runtime") or {}
+    gpus = [float(g.get("gpuUtilPercent") or 0) for g in (rt.get("gpus") or [])]
+    return (
+        f"{pod.get('desiredStatus') or 'UNKNOWN'} up {float(rt.get('uptimeInSeconds') or 0) / 3600:.1f} h "
+        f"gpu {max(gpus, default=0.0):.0f}%"
     )
 
 
@@ -97,6 +111,9 @@ class Pods(RunPod):
         if not pod:
             raise RuntimeError(f"no {spec.gpu_type} available in {spec.cloud} cloud")
         return str(pod["id"]), float(pod.get("costPerHr") or 0.0)
+
+    def status(self, pod_id: str) -> str:
+        return status_line(self._graphql(pod_query(pod_id))["data"]["pod"])
 
     def ssh(self, pod_id: str) -> Ssh | None:
         pod = self._graphql(pod_query(pod_id))["data"]["pod"]
