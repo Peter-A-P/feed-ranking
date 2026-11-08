@@ -32,6 +32,7 @@ from pydantic import BaseModel
 from lede.data.random import RANDOM_LOG
 
 HF = "https://huggingface.co/datasets/yjw1029/MIND/resolve/main"
+GLOVE_6B_FILE = "glove.6B.300d.txt"
 
 
 @dataclass(frozen=True)
@@ -48,7 +49,8 @@ class Source:
 
 
 # Sizes from the sources' own listings, 2026-11-07: Hugging Face's API for MIND, Zenodo for
-# KuaiRand (with its MD5), the servers' Content-Length for GloVe-100 and the Open Bandit Dataset.
+# KuaiRand (with its MD5), the servers' Content-Length for GloVe-100 and the Open Bandit Dataset;
+# GloVe-6B's from Hugging Face's Content-Length, 2026-11-08.
 SOURCES: dict[str, Source] = {
     s.name: s
     for s in [
@@ -65,6 +67,13 @@ SOURCES: dict[str, Source] = {
         ),
         # Served over plain http by ann-benchmarks; the recorded SHA-256 is what makes it safe.
         Source("glove-100", "http://ann-benchmarks.com/glove-100-angular.hdf5", 485_413_888),
+        # NRMS's word vectors, as recommenders 1.2.1 builds them (its MIND utilities, which shipped
+        # them prebuilt, went with the Azure blob): Stanford's own mirror on Hugging Face, public.
+        Source(
+            "glove-6b",
+            "https://huggingface.co/stanfordnlp/glove/resolve/main/glove.6B.zip",
+            862_182_753,
+        ),
         Source(
             "obd",
             "https://research.zozo.com/data_release/open_bandit_dataset.zip",
@@ -215,6 +224,17 @@ def extract(source: Source, archive: Path, data: Path) -> Path:
             if not all(_safe_member(n) for n in z.namelist()):
                 raise FetchRefused(f"{archive} holds a path outside its directory")
             z.extractall(out)
+        return out
+    if source.name == "glove-6b":
+        # Only the 300-dimensional file, the one NRMS reads (data/glove/glove.6B.300d.txt).
+        out = data / "glove"
+        out.mkdir(parents=True, exist_ok=True)
+        with (
+            zipfile.ZipFile(archive) as z,
+            z.open(GLOVE_6B_FILE) as src,
+            (out / GLOVE_6B_FILE).open("wb") as dst,
+        ):
+            shutil.copyfileobj(src, dst)
         return out
     return archive  # GloVe-100 is read in place
 

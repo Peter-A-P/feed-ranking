@@ -287,6 +287,50 @@ def ops_watchdog(
     )
 
 
+@ops_app.command("pod-up")
+def ops_pod_up(
+    name: str = typer.Option(..., help="Must start with lede- (the watchdog's prefix)"),
+    gpu: str = typer.Option("NVIDIA RTX A5000", help="A RunPod gpuTypes id"),
+    cloud: str = "COMMUNITY",
+) -> None:
+    """Rent one pod with a public IP, wait for its SSH port, print id, host, port and price."""
+    from lede import env
+    from lede.ops.pod import Pods, PodSpec
+    from lede.ops.watchdog import key_from_env
+
+    env.load()
+    pods = Pods(key_from_env())
+    pod_id, cost = pods.deploy(PodSpec(name, gpu, cloud=cloud))
+    try:
+        ssh = pods.wait_ssh(pod_id)
+    except BaseException:
+        pods.delete(pod_id)  # a pod that never came up is not left running
+        raise
+    typer.echo(json.dumps({"id": pod_id, "host": ssh.host, "port": ssh.port, "cost_per_hr": cost}))
+
+
+@ops_app.command("pod-down")
+def ops_pod_down(
+    pod_id: str = typer.Argument("", help="The pod to terminate"),
+    name: str = typer.Option("", help="Instead: terminate every pod with this exact name"),
+) -> None:
+    """Terminate a pod, or every pod with a name (the launcher's sweep on every exit)."""
+    from lede import env
+    from lede.ops.watchdog import PREFIX, RunPod, key_from_env
+
+    env.load()
+    api = RunPod(key_from_env())
+    if name:
+        if not name.startswith(PREFIX):
+            raise typer.BadParameter(f"only this project's pods ({PREFIX}...) are swept")
+        ids = [s.pod_id for s in api.pods(0.0, include_starting=True) if s.name == name]
+    else:
+        ids = [pod_id] if pod_id else []
+    for i in ids:
+        api.delete(i)
+        typer.echo(f"terminated {i}")
+
+
 @ops_app.command("idle-guard")
 def ops_idle_guard(
     idle_minutes: float = 30.0,
