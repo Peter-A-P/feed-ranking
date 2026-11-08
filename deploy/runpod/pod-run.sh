@@ -18,7 +18,9 @@ NAME="${NAME:-lede-nrms-1}"
 CLOUD="${CLOUD:-COMMUNITY}"
 GPUS="${GPUS:-NVIDIA RTX A5000,NVIDIA GeForce RTX 3090,NVIDIA RTX A6000,NVIDIA A40,NVIDIA GeForce RTX 4090}"
 QUEUE="${QUEUE:-deploy/runpod/nrms-queue.sh}"
-KEY="${KEY:-$HOME/.ssh/runpod_smallprint}"
+# Not KEY: deploy/aws/common.sh reads KEY for the AWS machine's key (found 2026-11-08, when the
+# token copy below tried the pod's key on the AWS machine).
+POD_KEY="${POD_KEY:-$HOME/.ssh/runpod_smallprint}"
 DATA="${LEDE_DATA:-C:/data/lede}"
 LOGS="$DATA/pod-logs"
 mkdir -p "$LOGS"
@@ -38,7 +40,7 @@ done
 read -r id host port cost < <(python -c "import json,sys; d=json.loads(sys.argv[1]); print(d['id'], d['host'], d['port'], d['cost_per_hr'])" "$info")
 echo "pod $id ($GPU, US\$$cost/h) at $host:$port, $(date -u +%FT%TZ)"
 
-SSH=(ssh -i "$KEY" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$HOME/.ssh/known_hosts_lede_pod" -o ServerAliveInterval=30 -o ConnectTimeout=30 -p "$port" "root@$host")
+SSH=(ssh -i "$POD_KEY" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$HOME/.ssh/known_hosts_lede_pod" -o ServerAliveInterval=30 -o ConnectTimeout=30 -p "$port" "root@$host")
 # A fresh pod's sshd sometimes resets the first connections (17, 2026-11-02): each step retries.
 retry() { for i in 1 2 3 4 5 6; do "$@" && return 0; echo "retry $i: $1"; sleep 20; done; return 1; }
 for i in $(seq 1 20); do "${SSH[@]}" true 2>/dev/null && break; sleep 15; done
@@ -50,9 +52,12 @@ push_env() {
   } | "${SSH[@]}" "umask 077 && cat > /root/lede/.env"
 }
 push_hf_token() {
-  bash deploy/aws/provision.sh start >/dev/null
-  (. deploy/aws/common.sh; on 'cat ~/.lede.env') | "${SSH[@]}" "umask 077 && cat > /root/.lede.env && grep -c '^HF_TOKEN=hf_' /root/.lede.env >/dev/null"
+  bash deploy/aws/provision.sh start >/dev/null || return 1
+  local ok=0
+  (. deploy/aws/common.sh; on 'cat ~/.lede.env') |
+    "${SSH[@]}" "umask 077 && cat > /root/.lede.env && grep -q '^HF_TOKEN=hf_' /root/.lede.env" || ok=1
   bash deploy/aws/provision.sh stop >/dev/null
+  return "$ok"  # the copy's status, not the stop's
 }
 retry push_code
 retry push_env
@@ -70,9 +75,9 @@ retry start
 # The log and, once there, the results come back on every poll, so whatever finished is here even
 # if the pod is lost.
 pull() {
-  scp -q -i "$KEY" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_lede_pod" -P "$port" "root@$host:/root/run.log" "$LOGS/$NAME.log" 2>/dev/null
+  scp -q -i "$POD_KEY" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_lede_pod" -P "$port" "root@$host:/root/run.log" "$LOGS/$NAME.log" 2>/dev/null
   if "${SSH[@]}" "test -f /root/results.tar" 2>/dev/null; then
-    scp -q -i "$KEY" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_lede_pod" -P "$port" "root@$host:/root/results.tar" "$LOGS/$NAME.tar" 2>/dev/null
+    scp -q -i "$POD_KEY" -o UserKnownHostsFile="$HOME/.ssh/known_hosts_lede_pod" -P "$port" "root@$host:/root/results.tar" "$LOGS/$NAME.tar" 2>/dev/null
   fi
 }
 misses=0
