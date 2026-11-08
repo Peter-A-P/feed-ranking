@@ -41,6 +41,13 @@ m6i.4xlarge: all four tables are the same (8,584,442 candidates, 2,037,630 histo
 user and category rows, 20,288 stories). The Spark unit test on the hand-built fixture passes on
 the same machine (it is skipped on the laptop, which has no Java).
 
+## MIND-large in DuckDB
+
+`lede features run --engine duckdb --size large`, 2026-11-08: 97,592,931 candidates, 13,742,917
+history rows, 4,229,994 user and category rows and 27,046 stories shown before the cutoff. The
+row counts and digests are in `manifests/results/features-mind-large-duckdb.json`; the tables
+themselves stay on the machine (nothing from MIND is committed).
+
 ## The benchmark
 
 Wall time and peak memory at one, four and sixteen times MIND-large (PLAN.md section 2.7) are

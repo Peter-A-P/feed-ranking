@@ -1,0 +1,47 @@
+{
+  "cutoff": 1573776000,
+  "half_life_h": 24.0,
+  "tables": {
+    "candidates": {
+      "columns": [
+        "split",
+        "impression_id",
+        "user_id",
+        "t",
+        "position",
+        "news_id",
+        "label"
+      ],
+      "rows": 97592931,
+      "hash": "2872042202530090474"
+    },
+    "user_history": {
+      "columns": [
+        "user_id",
+        "position",
+        "news_id"
+      ],
+      "rows": 13742917,
+      "hash": "2958881847412087992"
+    },
+    "user_category_clicks": {
+      "columns": [
+        "user_id",
+        "category",
+        "clicks"
+      ],
+      "rows": 4229994,
+      "hash": "1573722834551100769"
+    },
+    "story_popularity": {
+      "columns": [
+        "news_id",
+        "shown",
+        "clicks",
+        "decayed_clicks"
+      ],
+      "rows": 27046,
+      "hash": "4167812870165273643"
+    }
+  }
+}
