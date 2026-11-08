@@ -8,7 +8,8 @@ NAME=lede-cpu
 TAG="Key=project,Value=lede"
 KEY=${KEY:-$HOME/.ssh/lede_cpu}
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-REPO=$(cd "$HERE/../.." && pwd)
+# A Windows-form path in Git Bash: with MSYS_NO_PATHCONV set, git.exe cannot read /c/...
+REPO=$(cd "$HERE/../.." && { pwd -W 2>/dev/null || pwd; })
 
 # The instance's id and public address, looked up by tag every time: the address changes
 # whenever the instance stops and starts.
