@@ -3,23 +3,32 @@ minutes or has run past its lifetime. Runs on the machine itself, as a systemd s
 dropped laptop connection cannot leave it billing (the lesson 16 and 17 paid for).
 
 Idle means whole-machine CPU busy at or under a threshold on every sample across the window.
-Busy is read from /proc/stat between two samples. Powering off is `shutdown -h now`; the
+Busy is read from /proc/stat between two samples. The threshold is half of one core's share of
+the machine by default (3.1% on 16 vCPUs): a fixed 10% would call a machine with one core
+flat out idle on anything over ten vCPUs, and power off a long single-threaded step. Powering off is `shutdown -h now`; the
 instance is launched with its shutdown behaviour set, so the machine stops billing for compute.
 """
 
 from __future__ import annotations
 
+import os
 import subprocess
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+
+
+def half_a_core_pct(cpus: int | None = None) -> float:
+    """Whole-machine busy percentage that half of one core amounts to."""
+    n = cpus if cpus is not None else (os.cpu_count() or 1)
+    return 50.0 / max(n, 1)
 
 
 @dataclass(frozen=True)
 class IdlePolicy:
     idle_minutes: float = 30.0
-    busy_idle_pct: float = 10.0
+    busy_idle_pct: float = field(default_factory=half_a_core_pct)
     max_hours: float = 12.0
 
 

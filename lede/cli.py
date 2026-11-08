@@ -101,11 +101,19 @@ def ops_watchdog(
 
 
 @ops_app.command("idle-guard")
-def ops_idle_guard(idle_minutes: float = 30.0, max_hours: float = 12.0) -> None:
+def ops_idle_guard(
+    idle_minutes: float = 30.0,
+    max_hours: float = 12.0,
+    busy_pct: float | None = typer.Option(
+        None, help="Idle at or under this whole-machine CPU percentage; default half a core."
+    ),
+) -> None:
     """Power this machine off when idle or past its lifetime. Run on the rented machine."""
-    from lede.ops.idle import IdlePolicy, guard
+    from lede.ops.idle import IdlePolicy, guard, half_a_core_pct
 
-    guard(IdlePolicy(idle_minutes=idle_minutes, max_hours=max_hours))
+    threshold = busy_pct if busy_pct is not None else half_a_core_pct()
+    print(f"idle guard: {idle_minutes} min at or under {threshold:.2f}% CPU, {max_hours} h cap")
+    guard(IdlePolicy(idle_minutes=idle_minutes, busy_idle_pct=threshold, max_hours=max_hours))
 
 
 def main() -> None:

@@ -7,7 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from lede.ops.idle import IdlePolicy, IdleTracker, busy_pct, guard, read_cpu_times
+from lede.ops.idle import (
+    IdlePolicy,
+    IdleTracker,
+    busy_pct,
+    guard,
+    half_a_core_pct,
+    read_cpu_times,
+)
 
 P = IdlePolicy(idle_minutes=30, busy_idle_pct=10, max_hours=12)
 
@@ -63,3 +70,13 @@ def test_the_guard_acts_once_and_stops() -> None:
     )
     assert reason is not None and acted == [True]
     assert now[0] == 31 * 60  # first idle sample at minute 1, thirty minutes later
+
+
+def test_one_busy_core_on_sixteen_is_not_idle_by_default() -> None:
+    """One core flat out on a 16-vCPU machine is 6.25% busy; the default threshold must sit
+    below that, or a single-threaded step would be powered off half an hour in."""
+    threshold = half_a_core_pct(16)
+    assert threshold == pytest.approx(3.125)
+    t = IdleTracker(IdlePolicy(busy_idle_pct=threshold), started_at=0)
+    t.observe(0, 100 / 16)
+    assert t.observe(60 * 60, 100 / 16) is None
