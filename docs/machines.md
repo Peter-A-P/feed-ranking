@@ -8,14 +8,17 @@ a laptop that might lose its connection: 16 lost about US$15 to machines left ru
 
 ## The CPU machine (AWS, `deploy/aws/`)
 
-One spot instance named `lede-cpu` in ca-central-1, 16 vCPU and 64 GB, m8i-flex.4xlarge,
-Ubuntu 24.04, a 64 GB gp3 disk. Prices read 2026-11-07: US$0.26 to 0.30 an hour.
+One spot instance named `lede-cpu` in ca-central-1, 16 vCPU and 64 GB, Ubuntu 24.04, a 64 GB
+gp3 disk. The launch takes the cheapest offer under the cap among m8i-flex, m7i, m8i and m6i
+(all Intel, 4xlarge). Since 2026-11-08 it is an **m6i.4xlarge in ca-central-1d at US$0.28 an
+hour**, and every timing in the README names the type it ran on; timings are compared only
+within one type.
 
-**Why one type.** The first machine (2026-11-08) took the cheaper offer, an m6a.4xlarge in
-ca-central-1b at US$0.29, and was interrupted twice in its first hour, both times "no Spot
-capacity available that matches your request"; a persistent request waits for capacity in the
-same zone, so it was terminated and the data fetched again on an m8i-flex.4xlarge, the type 15
-found under 5 percent interruption here. One type also keeps every timing on one machine.
+**Why not the first machine.** It took the cheaper offer, an m6a.4xlarge in ca-central-1b at
+US$0.29, and was interrupted twice in its first hour, both times "no Spot capacity available
+that matches your request". A persistent request waits for capacity in the same zone, so it was
+terminated and the data fetched again. m8i-flex, which 15 found under 5 percent interruption
+here, had no capacity in any of the three zones an hour later.
 
 **Spend controls, in the order they bite.**
 

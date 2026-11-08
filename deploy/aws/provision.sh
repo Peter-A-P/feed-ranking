@@ -39,11 +39,11 @@ elif [ "$MODE" != launch ]; then
   exit 2
 fi
 
-# m8i-flex only by default: the first machine, an m6a.4xlarge in ca-central-1b, was interrupted
-# twice in its first hour on 2026-11-08 ("no Spot capacity available"); AWS's spot advisor put
-# m8i-flex in ca-central-1 under 5 percent interruption when 15 checked. One type also keeps
-# every timing on one machine. TYPES="m8i-flex.4xlarge m6a.4xlarge" widens it.
-TYPES=${TYPES:-m8i-flex.4xlarge}
+# Intel 16-vCPU, 64 GB types, cheapest offer first. Not m6a: the first machine, an m6a.4xlarge in
+# ca-central-1b, was interrupted twice in its first hour on 2026-11-08 ("no Spot capacity
+# available"). m8i-flex had no capacity in any zone an hour later; the m6i.4xlarge in
+# ca-central-1d took. Timings are compared only within one type, and each names it.
+TYPES=${TYPES:-m8i-flex.4xlarge m7i.4xlarge m8i.4xlarge m6i.4xlarge}
 MAX_PRICE_USD=${MAX_PRICE_USD:-0.36}
 VOLUME_GB=${VOLUME_GB:-64}
 MY_IP=${MY_IP:-$(curl -s https://checkip.amazonaws.com | tr -d '[:space:]')}
@@ -69,13 +69,20 @@ aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 
   --cidr "$MY_IP/32" >/dev/null 2>&1 || true
 
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+# The budget counts every type this script may ever launch, not only this launch's TYPES, and is
+# brought up to date on every run: on 2026-11-08 a launch fell back to m6i.4xlarge while the
+# budget, made by the first launch, counted m6a and m8i-flex only.
+BUDGET_TYPES="m8i-flex.4xlarge m6a.4xlarge m6i.4xlarge m7i.4xlarge m8i.4xlarge $TYPES"
 # shellcheck disable=SC2086
-USAGE=$(python -c "import json,sys; print(json.dumps(['CAN1-SpotUsage:'+t for t in sys.argv[1:]] + ['CAN1-EBS:VolumeUsage.gp3']))" $TYPES)
+USAGE=$(python -c "import json,sys; print(json.dumps(sorted({'CAN1-SpotUsage:'+t for t in sys.argv[1:]}) + ['CAN1-EBS:VolumeUsage.gp3']))" $BUDGET_TYPES)
 ALERTS=$(python -c "import json,sys; print(json.dumps([{'Notification':{'NotificationType':'ACTUAL','ComparisonOperator':'GREATER_THAN','Threshold':t,'ThresholdType':'PERCENTAGE'},'Subscribers':[{'SubscriptionType':'EMAIL','Address':sys.argv[1]}]} for t in (50,80,100)]))" "$EMAIL")
-aws budgets describe-budget --account-id "$ACCOUNT" --budget-name "$NAME" >/dev/null 2>&1 \
-  || aws budgets create-budget --account-id "$ACCOUNT" \
-    --budget "{\"BudgetName\":\"$NAME\",\"BudgetLimit\":{\"Amount\":\"32\",\"Unit\":\"USD\"},\"TimeUnit\":\"MONTHLY\",\"BudgetType\":\"COST\",\"CostFilters\":{\"UsageType\":$USAGE}}" \
+BUDGET="{\"BudgetName\":\"$NAME\",\"BudgetLimit\":{\"Amount\":\"32\",\"Unit\":\"USD\"},\"TimeUnit\":\"MONTHLY\",\"BudgetType\":\"COST\",\"CostFilters\":{\"UsageType\":$USAGE}}"
+if aws budgets describe-budget --account-id "$ACCOUNT" --budget-name "$NAME" >/dev/null 2>&1; then
+  aws budgets update-budget --account-id "$ACCOUNT" --new-budget "$BUDGET"
+else
+  aws budgets create-budget --account-id "$ACCOUNT" --budget "$BUDGET" \
     --notifications-with-subscribers "$ALERTS"
+fi
 
 ID=$(instance_id)
 if [ "$ID" != "None" ]; then
