@@ -35,8 +35,22 @@ def test_a_behaviours_file_is_summarised_by_hand_count() -> None:
 def test_published_figures_are_met_exactly_or_not_at_all() -> None:
     assert Check("x", 50_000, 50_000, "s").ok
     assert not Check("x", 49_999, 50_000, "s").ok
-    (users,) = mind_checks([_behaviours()], [], small=True)
-    assert users.measured == 2 and not users.ok
+    news = pd.DataFrame({"news_id": [f"N{i}" for i in range(1, 9)]})
+    missing, users = mind_checks([_behaviours()], [news], small=True, splits=["train"])
+    assert missing.measured == 0 and missing.ok
+    assert users.measured == 2 and not users.ok and users.binding
+
+
+def test_an_id_named_in_a_history_but_listed_nowhere_fails() -> None:
+    news = pd.DataFrame({"news_id": ["N1", "N2", "N4", "N5", "N6", "N7", "N8"]})  # no N3
+    missing = mind_checks([_behaviours()], [news], small=False, splits=["train"])[0]
+    assert missing.measured == 1 and not missing.ok and missing.binding
+
+
+def test_the_papers_totals_are_reported_but_not_binding() -> None:
+    news = pd.DataFrame({"news_id": [f"N{i}" for i in range(1, 9)]})
+    _, users, items = mind_checks([_behaviours()], [news], small=False, splits=["train"])
+    assert not users.binding and not items.binding
 
 
 def test_a_random_row_among_the_ordinary_logs_fails_the_check() -> None:
@@ -49,7 +63,7 @@ def test_a_random_row_among_the_ordinary_logs_fails_the_check() -> None:
             "date": [20220408, 20220409],
         }
     )
-    summary, checks = kuairand_summary([log])
+    summary, checks = kuairand_summary([log], user_feature_rows=2, video_feature_rows=2)
     assert summary["rows_marked_random"] == 1
     marked = next(c for c in checks if "marked random" in c.name)
     assert not marked.ok

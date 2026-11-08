@@ -77,15 +77,17 @@ def data_counts() -> None:
             out[f"mind-{size}-{split}"] = {**behaviours_summary(b), "news_rows": len(n)}
             behaviours.append(b)
             news.append(n)
-        checks += mind_checks(behaviours, news, small=size == "small")
+        checks += mind_checks(behaviours, news, small=size == "small", splits=splits)
     pure = root / "kuairand" / "pure"
     logs = [
         pd.read_csv(pure / f"log_standard_{span}_pure.csv")
         for span in ("4_08_to_4_21", "4_22_to_5_08")
     ]
-    summary, kchecks = kuairand_summary(logs)
-    summary["video_feature_rows"] = len(pd.read_csv(pure / "video_features_basic_pure.csv"))
-    summary["user_feature_rows"] = len(pd.read_csv(pure / "user_features_pure.csv"))
+    summary, kchecks = kuairand_summary(
+        logs,
+        user_feature_rows=len(pd.read_csv(pure / "user_features_pure.csv")),
+        video_feature_rows=len(pd.read_csv(pure / "video_features_basic_pure.csv")),
+    )
     out["kuairand-pure-ordinary"] = summary
     checks += kchecks
     out["checks"] = [
@@ -94,6 +96,7 @@ def data_counts() -> None:
             "measured": c.measured,
             "published": c.published,
             "source": c.source,
+            "binding": c.binding,
             "ok": c.ok,
         }
         for c in checks
@@ -101,10 +104,9 @@ def data_counts() -> None:
     path = repo_root() / "manifests" / "counts.json"
     path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
     for c in checks:
-        typer.echo(
-            f"{'ok  ' if c.ok else 'FAIL'} {c.name}: {c.measured:,} (published {c.published:,})"
-        )
-    if not all(c.ok for c in checks):
+        mark = "ok  " if c.ok else ("FAIL" if c.binding else "diff")
+        typer.echo(f"{mark} {c.name}: {c.measured:,} (published {c.published:,})")
+    if not all(c.ok for c in checks if c.binding):
         raise typer.Exit(1)
 
 

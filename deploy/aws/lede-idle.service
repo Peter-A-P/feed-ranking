@@ -4,6 +4,8 @@ After=network-online.target
 
 [Service]
 User=ubuntu
+# Unbuffered, so the reason it powers off is in the journal before the machine goes down.
+Environment=PYTHONUNBUFFERED=1
 ExecStart=/home/ubuntu/lede/.venv/bin/lede ops idle-guard --idle-minutes 30 --max-hours 12
 Restart=always
 RestartSec=30
