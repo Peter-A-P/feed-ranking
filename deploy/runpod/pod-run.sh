@@ -78,7 +78,7 @@ retry push_hf_token
 # it, and the start counts only once the log has a line in it (17 lost an hour and a half to an
 # empty log taken for a running queue).
 start() {
-  "${SSH[@]}" "cd /root/lede && test -s /root/run.log || { setsid nohup bash -c 'bash deploy/runpod/pod-setup.sh && bash $QUEUE; echo ALLDONE \$?' > /root/run.log 2>&1 < /dev/null & disown; }" &&
+  "${SSH[@]}" "cd /root/lede && test -s /root/run.log || { setsid nohup bash -c 'MAX_HOURS=${MAX_HOURS:-11} bash deploy/runpod/pod-setup.sh && bash $QUEUE; echo ALLDONE \$?' > /root/run.log 2>&1 < /dev/null & disown; }" &&
     for _ in 1 2 3 4 5 6; do sleep 10; "${SSH[@]}" "test -s /root/run.log" && return 0; done
   echo "the queue left no log line within a minute"; return 1
 }
