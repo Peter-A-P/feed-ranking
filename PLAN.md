@@ -312,8 +312,9 @@ Prices as of 2026-11-07, from what 15, 16 and 17 recorded: RunPod RTX 3090 and 4
 US$0.27 to 0.50 an hour (17, 2026-10-31); AWS m6a.8xlarge spot at about US$0.50 an hour (15,
 2026-10-17), so the m6a.4xlarge this needs at about US$0.25 (read again 2026-11-07 in
 ca-central-1: m8i-flex.4xlarge US$0.26 to 0.30, m6a.4xlarge US$0.29 to 0.35, so about US$2 more
-over the 40 CPU hours, inside the reserve; `deploy/aws/provision.sh` takes the cheaper of the two
-under a US$0.36 cap and every timing names the type); BigQuery free to 1 TiB of query and
+over the 40 CPU hours, inside the reserve; `deploy/aws/provision.sh` launches m8i-flex.4xlarge
+under a US$0.36 cap, after the m6a pool was interrupted twice in an hour on 2026-11-08, and
+every timing names the type); BigQuery free to 1 TiB of query and
 10 GiB of storage a month, US$6.25 a TiB after (checked 2026-11-07). No model vendor is called.
 The site is on the Azure Static Web Apps free tier. CA$ at 1.35.
 

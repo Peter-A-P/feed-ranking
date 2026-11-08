@@ -39,7 +39,11 @@ elif [ "$MODE" != launch ]; then
   exit 2
 fi
 
-TYPES=${TYPES:-m8i-flex.4xlarge m6a.4xlarge}
+# m8i-flex only by default: the first machine, an m6a.4xlarge in ca-central-1b, was interrupted
+# twice in its first hour on 2026-11-08 ("no Spot capacity available"); AWS's spot advisor put
+# m8i-flex in ca-central-1 under 5 percent interruption when 15 checked. One type also keeps
+# every timing on one machine. TYPES="m8i-flex.4xlarge m6a.4xlarge" widens it.
+TYPES=${TYPES:-m8i-flex.4xlarge}
 MAX_PRICE_USD=${MAX_PRICE_USD:-0.36}
 VOLUME_GB=${VOLUME_GB:-64}
 MY_IP=${MY_IP:-$(curl -s https://checkip.amazonaws.com | tr -d '[:space:]')}

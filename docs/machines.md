@@ -8,9 +8,14 @@ a laptop that might lose its connection: 16 lost about US$15 to machines left ru
 
 ## The CPU machine (AWS, `deploy/aws/`)
 
-One spot instance named `lede-cpu` in ca-central-1, 16 vCPU and 64 GB (m8i-flex.4xlarge or
-m6a.4xlarge, whichever is cheaper under the cap when it launches), Ubuntu 24.04, a 64 GB gp3
-disk. Prices read 2026-11-07: US$0.26 to 0.35 an hour.
+One spot instance named `lede-cpu` in ca-central-1, 16 vCPU and 64 GB, m8i-flex.4xlarge,
+Ubuntu 24.04, a 64 GB gp3 disk. Prices read 2026-11-07: US$0.26 to 0.30 an hour.
+
+**Why one type.** The first machine (2026-11-08) took the cheaper offer, an m6a.4xlarge in
+ca-central-1b at US$0.29, and was interrupted twice in its first hour, both times "no Spot
+capacity available that matches your request"; a persistent request waits for capacity in the
+same zone, so it was terminated and the data fetched again on an m8i-flex.4xlarge, the type 15
+found under 5 percent interruption here. One type also keeps every timing on one machine.
 
 **Spend controls, in the order they bite.**
 
