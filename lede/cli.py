@@ -330,6 +330,9 @@ def ops_pod_up(
     name: str = typer.Option(..., help="Must start with lede- (the watchdog's prefix)"),
     gpu: str = typer.Option("NVIDIA RTX A5000", help="A RunPod gpuTypes id"),
     cloud: str = "COMMUNITY",
+    public_key_file: Path = typer.Option(
+        Path.home() / ".ssh" / "runpod_smallprint.pub", help="The key the pod lets in"
+    ),
 ) -> None:
     """Rent one pod with a public IP, wait for its SSH port, print id, host, port and price."""
     from lede import env
@@ -338,7 +341,8 @@ def ops_pod_up(
 
     env.load()
     pods = Pods(key_from_env())
-    pod_id, cost = pods.deploy(PodSpec(name, gpu, cloud=cloud))
+    key = public_key_file.read_text(encoding="utf-8") if public_key_file.is_file() else ""
+    pod_id, cost = pods.deploy(PodSpec(name, gpu, cloud=cloud, public_key=key))
     try:
         ssh = pods.wait_ssh(pod_id)
     except BaseException:

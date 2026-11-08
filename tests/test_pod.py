@@ -68,3 +68,10 @@ def test_a_sweep_sees_pods_that_are_still_starting() -> None:
     payload = {"data": {"myself": {"pods": [{"id": "s", "name": "lede-x", "runtime": None}]}}}
     assert parse(payload, 0.0) == []
     assert [p.pod_id for p in parse(payload, 0.0, include_starting=True)] == ["s"]
+
+
+def test_a_public_key_goes_with_the_pod() -> None:
+    m = PodSpec("lede-x", "NVIDIA RTX A5000", public_key="ssh-ed25519 AAAA k" + chr(10)).mutation()
+    assert 'env: [{key: "PUBLIC_KEY", value: "ssh-ed25519 AAAA k"}]' in m
+    assert m.count("{") == m.count("}")
+    assert "env:" not in PodSpec("lede-x", "NVIDIA RTX A5000").mutation()

@@ -38,7 +38,7 @@ done
 read -r id host port cost < <(python -c "import json,sys; d=json.loads(sys.argv[1]); print(d['id'], d['host'], d['port'], d['cost_per_hr'])" "$info")
 echo "pod $id ($GPU, US\$$cost/h) at $host:$port, $(date -u +%FT%TZ)"
 
-SSH=(ssh -i "$KEY" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$HOME/.ssh/known_hosts_lede_pod" -o ServerAliveInterval=30 -o ConnectTimeout=30 -p "$port" "root@$host")
+SSH=(ssh -i "$KEY" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$HOME/.ssh/known_hosts_lede_pod" -o ServerAliveInterval=30 -o ConnectTimeout=30 -p "$port" "root@$host")
 # A fresh pod's sshd sometimes resets the first connections (17, 2026-11-02): each step retries.
 retry() { for i in 1 2 3 4 5 6; do "$@" && return 0; echo "retry $i: $1"; sleep 20; done; return 1; }
 for i in $(seq 1 20); do "${SSH[@]}" true 2>/dev/null && break; sleep 15; done

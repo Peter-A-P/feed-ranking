@@ -31,6 +31,7 @@ class PodSpec:
     min_vcpu: int = 8
     min_memory_gb: int = 48
     image: str = IMAGE
+    public_key: str = ""  # set as PUBLIC_KEY, which the RunPod images write to authorized_keys
 
     def __post_init__(self) -> None:
         if not self.name.startswith(PREFIX):
@@ -53,6 +54,12 @@ class PodSpec:
             "supportPublicIp": "true",
             "startSsh": "true",
         }
+        if self.public_key:
+            # On 2026-11-08 a pod refused the account's registered key for seven minutes; the
+            # key passed with the pod itself does not depend on the account setting reaching it.
+            fields["env"] = (
+                '[{key: "PUBLIC_KEY", value: ' + json.dumps(self.public_key.strip()) + "}]"
+            )
         body = ", ".join(f"{k}: {v}" for k, v in fields.items())
         return (
             f"mutation {{ podFindAndDeployOnDemand(input: {{{body}}}) "
