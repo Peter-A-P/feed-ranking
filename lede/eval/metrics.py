@@ -132,6 +132,16 @@ METRICS: dict[str, Callable[[F64, F64], float]] = {
 }
 
 
+def metric_fn(name: str) -> Callable[[F64, F64], float]:
+    """The named metric; `ndcg@k` for any k."""
+    if name in METRICS:
+        return METRICS[name]
+    if name.startswith("ndcg@"):
+        k = int(name.removeprefix("ndcg@"))
+        return lambda y, s: ndcg(y, s, k)
+    raise KeyError(f"unknown metric {name}")
+
+
 @dataclass(frozen=True)
 class PerImpression:
     """Per-impression values for each metric; scoreable marks impressions that count."""
@@ -146,6 +156,66 @@ class PerImpression:
 
 
 def per_impression(scored: Scored, metrics: list[str] | None = None) -> PerImpression:
+    """Every impression at once, in sorted flat arrays; equal to `per_impression_reference`
+    (tests/test_metrics.py checks it on random impressions with ties). The candidate order is
+    the reference's: score descending, and among equal scores the later candidate first."""
+    names = metrics or list(METRICS)
+    n = len(scored)
+    sizes = np.diff(scored.offsets)
+    imp = np.repeat(np.arange(n, dtype=np.int64), sizes)
+    idx = np.arange(len(scored.labels), dtype=np.int64)
+    y_all = scored.labels
+    s_all = scored.scores
+    n_pos = np.bincount(imp, weights=(y_all > 0).astype(np.float64), minlength=n)
+    scoreable = (n_pos > 0) & (n_pos < sizes)
+    out = {m: np.full(n, np.nan) for m in names}
+
+    # Ranked order: by impression, then score descending, then position descending.
+    order = np.lexsort((-idx, -s_all, imp))
+    y = y_all[order]
+    rank = idx - np.repeat(scored.offsets[:-1], sizes) + 1  # 1-based, valid in sorted layout
+    rank_f = rank.astype(np.float64)
+
+    def per(values: F64) -> F64:
+        return np.bincount(imp, weights=values, minlength=n)
+
+    for m in names:
+        if m == "mrr":
+            with np.errstate(invalid="ignore", divide="ignore"):
+                v = per(y / rank_f) / per(y)
+        elif m.startswith("ndcg@"):
+            k = int(m.removeprefix("ndcg@"))
+            disc = np.where(rank <= k, 1.0 / np.log2(rank_f + 1.0), 0.0)
+            ideal_y = y_all[np.lexsort((-y_all, imp))]
+            best = per((2.0**ideal_y - 1.0) * disc)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                v = per((2.0**y - 1.0) * disc) / best
+        elif m == "auc":
+            # Midranks of scores ascending within each impression; ties share their mean rank.
+            asc = np.lexsort((s_all, imp))
+            s_sorted = s_all[asc]
+            imp_sorted = imp[asc]
+            new_run = np.ones(len(asc), dtype=bool)
+            new_run[1:] = (s_sorted[1:] != s_sorted[:-1]) | (imp_sorted[1:] != imp_sorted[:-1])
+            run = np.cumsum(new_run) - 1
+            run_start = np.flatnonzero(new_run)
+            run_len = np.diff(np.append(run_start, len(asc)))
+            mid = (rank_f[run_start] + rank_f[run_start + run_len - 1]) / 2.0
+            ranks_asc = mid[run]
+            pos_sorted = (y_all[asc] > 0).astype(np.float64)
+            sum_pos_ranks = np.bincount(imp_sorted, weights=ranks_asc * pos_sorted, minlength=n)
+            n_neg = sizes - n_pos
+            with np.errstate(invalid="ignore", divide="ignore"):
+                v = (sum_pos_ranks - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)
+        else:
+            raise KeyError(f"unknown metric {m}")
+        out[m] = np.where(scoreable, v, np.nan)
+    return PerImpression(out, scoreable, scored.user_ids)
+
+
+def per_impression_reference(scored: Scored, metrics: list[str] | None = None) -> PerImpression:
+    """One impression at a time through the functions above: slow, and the definition the fast
+    path is tested against."""
     names = metrics or list(METRICS)
     n = len(scored)
     out = {m: np.full(n, np.nan) for m in names}
@@ -159,7 +229,7 @@ def per_impression(scored: Scored, metrics: list[str] | None = None) -> PerImpre
             continue
         scoreable[i] = True
         for m in names:
-            out[m][i] = METRICS[m](y, s)
+            out[m][i] = metric_fn(m)(y, s)
     return PerImpression(out, scoreable, scored.user_ids)
 
 

@@ -16,6 +16,7 @@ from lede.eval.metrics import (
     ndcg,
     paired_delta,
     per_impression,
+    per_impression_reference,
 )
 
 L3 = math.log2(3)
@@ -132,3 +133,25 @@ def test_offsets_that_do_not_cover_the_candidates_are_refused() -> None:
             np.array([1.0, 0.0]),
             np.array([0.5, 0.4]),
         )
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_the_fast_path_equals_the_reference_on_random_impressions_with_ties(seed: int) -> None:
+    """Scores drawn from five values, so ties are everywhere; sizes from 1 to 40; labels
+    including impressions with no click and with every candidate clicked."""
+    rng = np.random.default_rng(seed)
+    sizes = rng.integers(1, 41, 300)
+    labels = [list(rng.random(k) < rng.choice([0.0, 0.1, 0.5, 1.0])) for k in sizes]
+    scores = [list(rng.integers(0, 5, k) / 4) for k in sizes]
+    s = Scored.from_lists(
+        list(range(300)),
+        list(rng.integers(0, 50, 300)),
+        [[float(v) for v in x] for x in labels],
+        scores,
+    )
+    names = ["auc", "mrr", "ndcg@5", "ndcg@10", "ndcg@3"]
+    fast = per_impression(s, names)
+    ref = per_impression_reference(s, names)
+    assert np.array_equal(fast.scoreable, ref.scoreable)
+    for m in names:
+        np.testing.assert_allclose(fast.values[m], ref.values[m], rtol=0, atol=1e-12)
