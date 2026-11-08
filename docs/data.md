@@ -67,8 +67,12 @@ restart at 1 in each file.
 **What the history column covers.** The paper: "For samples in training set, we used the click
 behaviors in the first four weeks to construct the news click history. For samples in test set,
 the time period for news click history extraction is the first five weeks." So a training-week
-history holds no clicks from the training week itself. This is an inference from that passage;
-week 1 checks it on the files. It matters for the leakage test: MIND's own history cannot leak,
+history holds no clicks from the training week itself. **Checked on the files 2026-11-08** (`lede
+data counts`, a binding check): every user has one history across all of their impressions,
+0 of 711,222 MIND-large training users have two, and all 216,778 users in both the training and
+validation files have the same one in both. A history that never grows cannot hold a click from
+the logging window. It also means the validation day's histories do not include the training
+week's clicks; a model that wants them builds them from the training impressions, with times. It matters for the leakage test: MIND's own history cannot leak,
 and anything this project builds from in-window clicks carries a click time that is checked
 against its impression (`lede/data/leakage.py`).
 
@@ -138,8 +142,34 @@ purposes." The second sentence is narrower than CC BY 4.0 itself, which does not
 commercial use; this project is non-commercial either way. The data page asks for the paper to
 be cited (Saito et al., 2020). The `zr-obp` code is Apache 2.0 and is not the data's licence.
 
+## Counts as fetched (2026-11-08)
+
+`lede data counts` counts every file and writes `manifests/counts.json`; the SHA-256 of every
+archive is in `manifests/checksums.json` from the first fetch. Each archive matched its published
+size, and KuaiRand its published MD5.
+
+| File | Impressions | Users | Clicks | News rows | Days |
+|---|---:|---:|---:|---:|---|
+| MIND-large train | 2,232,748 | 711,222 | 3,383,656 | 101,527 | 2019-11-09 to 11-14 |
+| MIND-large dev | 376,471 | 255,990 | 574,845 | 72,023 | 2019-11-15 |
+| MIND-large test (unlabelled, counted only) | 2,370,727 | 702,005 | | 120,961 | 2019-11-16 to 11-22 |
+| MIND-small train | 156,965 | 50,000 | 236,344 | 51,282 | 2019-11-09 to 11-14 |
+| MIND-small dev | 73,152 | 50,000 | 111,383 | 42,416 | 2019-11-15 |
+
+**The MIND paper's totals are not the release's.** Table 1 of the paper gives 1,000,000 users
+and 161,013 news. The three released MIND-large files hold 876,956 users and 130,379 news, and
+every news id named in any history or impression is listed in a news file, so nothing is
+missing from what was downloaded; the paper counts the collection the release was sampled from.
+Reported in `counts.json`, not treated as a failed fetch. MIND-small's figure ("randomly
+sampling 50,000 users") holds per file: 50,000 in each, 94,057 across the two.
+
+**KuaiRand-Pure, ordinary logs** (the random-exposure log is not opened before the seal):
+1,141,112 and 295,497 rows, 1,436,609 in all, as the README gives; 7,551 videos, as given;
+27,285 users in the user table, as given, of whom 27,077 appear in the ordinary logs; 660,342
+clicks; no row carries `is_rand`.
+
 ## Not yet confirmed
 
-- MIND's SHA-256 values: no source publishes them; the first fetch records them.
-- The KuaiRand counts against the paper, and every count above against the files (week 1).
+- The KuaiRand random-exposure counts (1,186,059 interactions, 7,583 items): read after the
+  reveal, by the sealed loader.
 - Whether the Open Bandit Dataset archive carries its own licence file.

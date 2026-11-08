@@ -10,6 +10,10 @@ Binding checks (the fetch is wrong if one fails):
 - MIND-small: msnews.github.io, "release a small version of the MIND dataset by randomly
   sampling 50,000 users". Each of its two behaviour files has 50,000 users.
 - MIND, both sizes: every news id in a history or an impression is listed in a news file.
+- MIND, both sizes: each user has one history across all their impressions in the training and
+  validation files. Checked 2026-11-08 (0 of 711,222 training users have two; all 216,778 users
+  in both files have the same one): a history that never grows cannot hold a click from the
+  logging window, so MIND's own history column cannot leak.
 - KuaiRand-Pure, from its README (github.com/chongminggao/KuaiRand): 1,436,609 interactions and
   7,551 items under the ordinary policies, and 27,285 users (the user feature table).
 - KuaiRand's ordinary logs hold no row with `is_rand` set.
@@ -95,13 +99,26 @@ def mind_checks(
     referenced: set[str] = set()
     for b in behaviours:
         referenced |= referenced_news(b)
+    # The test week's histories cover five weeks, not four (the paper), so the test file is left
+    # out of the fixed-history check.
+    histories = pd.concat(
+        [b[["user_id", "history"]] for s, b in zip(splits, behaviours, strict=True) if s != "test"],
+        ignore_index=True,
+    )
+    changing = int((histories.groupby("user_id")["history"].nunique() > 1).sum())
     checks = [
+        Check(
+            f"mind-{size} users whose history changes, training and validation files",
+            changing,
+            0,
+            "a fixed pre-window history (the paper, section 3; docs/data.md)",
+        ),
         Check(
             f"mind-{size} news ids referenced but not listed",
             len(referenced - listed),
             0,
             "a news file must list every id the behaviours name",
-        )
+        ),
     ]
     if small:
         checks += [
