@@ -321,7 +321,7 @@ The site is on the Azure Static Web Apps free tier. CA$ at 1.35.
 | Item | Basis | US$ | CA$ |
 |---|---|---:|---:|
 | Two-tower training | Four configurations by three seeds on MIND-large, about 35 minutes a run on the 24 GB class: about 7 GPU hours | 3 | 4 |
-| NRMS reference run | One run, about 2 GPU hours | 1 | 1 |
+| NRMS reference run | One run, about 2 GPU hours (measured 2026-11-08: about 8, at US$0.22 an hour on an RTX 3090, so about US$2; the extra US$1 comes out of the GPU development line) | 1 | 1 |
 | Cross-encoder | Fine-tune on the training week and score every validation candidate (about 14 million pairs): about 6 GPU hours | 2 | 3 |
 | Embeddings and KuaiRand rankers | About 2 GPU hours | 1 | 1 |
 | GPU development and reruns | About 5 hours | 2 | 3 |
