@@ -1,0 +1,102 @@
+{
+  "duckdb": {
+    "cutoff": 1573776001,
+    "half_life_h": 24.0,
+    "tables": {
+      "candidates": {
+        "columns": [
+          "split",
+          "impression_id",
+          "user_id",
+          "t",
+          "position",
+          "news_id",
+          "label"
+        ],
+        "rows": 8584442,
+        "hash": "5745259210676827000"
+      },
+      "user_history": {
+        "columns": [
+          "user_id",
+          "position",
+          "news_id"
+        ],
+        "rows": 2037630,
+        "hash": "10348997696972375527"
+      },
+      "user_category_clicks": {
+        "columns": [
+          "user_id",
+          "category",
+          "clicks"
+        ],
+        "rows": 564799,
+        "hash": "11885991781732774776"
+      },
+      "story_popularity": {
+        "columns": [
+          "news_id",
+          "shown",
+          "clicks",
+          "decayed_clicks"
+        ],
+        "rows": 20288,
+        "hash": "74878046105539377"
+      }
+    }
+  },
+  "spark": {
+    "cutoff": 1573776001,
+    "half_life_h": 24.0,
+    "tables": {
+      "candidates": {
+        "columns": [
+          "split",
+          "impression_id",
+          "user_id",
+          "t",
+          "position",
+          "news_id",
+          "label"
+        ],
+        "rows": 8584442,
+        "hash": "5745259210676827000"
+      },
+      "user_history": {
+        "columns": [
+          "user_id",
+          "position",
+          "news_id"
+        ],
+        "rows": 2037630,
+        "hash": "10348997696972375527"
+      },
+      "user_category_clicks": {
+        "columns": [
+          "user_id",
+          "category",
+          "clicks"
+        ],
+        "rows": 564799,
+        "hash": "11885991781732774776"
+      },
+      "story_popularity": {
+        "columns": [
+          "news_id",
+          "shown",
+          "clicks",
+          "decayed_clicks"
+        ],
+        "rows": 20288,
+        "hash": "74878046105539377"
+      }
+    }
+  },
+  "same": {
+    "candidates": true,
+    "user_history": true,
+    "user_category_clicks": true,
+    "story_popularity": true
+  }
+}

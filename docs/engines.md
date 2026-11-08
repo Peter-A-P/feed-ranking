@@ -35,6 +35,12 @@ DuckDB reads and hashes both outputs, so the same function runs on each side. Do
 rounded to six decimals before hashing, because the engines add in different orders. The
 result goes to `manifests/results/features-parity-mind-small.json`.
 
+**Run 2026-11-08** on MIND-small (train and dev files, cutoff at the validation day's first
+impression, half-life 24 hours), DuckDB 1.5.6 against PySpark 4.3.0 in local mode on the
+m6i.4xlarge: all four tables are the same (8,584,442 candidates, 2,037,630 history rows, 564,799
+user and category rows, 20,288 stories). The Spark unit test on the hand-built fixture passes on
+the same machine (it is skipped on the laptop, which has no Java).
+
 ## The benchmark
 
 Wall time and peak memory at one, four and sixteen times MIND-large (PLAN.md section 2.7) are
