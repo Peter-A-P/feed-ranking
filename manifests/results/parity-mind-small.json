@@ -1,0 +1,98 @@
+{
+  "popularity": {
+    "official_script": "https://raw.githubusercontent.com/msnews/MIND/57536bbdbc9b421060e46d74cd191eacc32b7fb0/evaluate.py",
+    "official_sha256": "c6195008ed19ba7e68145069cffbdbcc0582ff0e983e2a5966095274043cc2ca",
+    "impressions": 73152,
+    "skipped_by_this_evaluator": 0,
+    "official": {
+      "auc": 0.5315389968346504,
+      "mrr": 0.23765407948460524,
+      "ndcg@5": 0.24528979846735374,
+      "ndcg@10": 0.30925338246753986
+    },
+    "this_evaluator_same_order": {
+      "auc": 0.5315389968346504,
+      "mrr": 0.23765407948460524,
+      "ndcg@5": 0.24528979846735374,
+      "ndcg@10": 0.30925338246753986
+    },
+    "absolute_difference": {
+      "auc": 0.0,
+      "mrr": 0.0,
+      "ndcg@5": 0.0,
+      "ndcg@10": 0.0
+    },
+    "tolerance": 1e-09,
+    "agree": true,
+    "this_evaluator_on_the_rankers_own_scores_with_ties": {
+      "auc": 0.531751528369352,
+      "mrr": 0.23765407948460524,
+      "ndcg@5": 0.24528979846735374,
+      "ndcg@10": 0.30925338246753986
+    }
+  },
+  "recency": {
+    "official_script": "https://raw.githubusercontent.com/msnews/MIND/57536bbdbc9b421060e46d74cd191eacc32b7fb0/evaluate.py",
+    "official_sha256": "c6195008ed19ba7e68145069cffbdbcc0582ff0e983e2a5966095274043cc2ca",
+    "impressions": 73152,
+    "skipped_by_this_evaluator": 0,
+    "official": {
+      "auc": 0.5386072063034488,
+      "mrr": 0.23889697165417267,
+      "ndcg@5": 0.25038894996741445,
+      "ndcg@10": 0.31454896840739227
+    },
+    "this_evaluator_same_order": {
+      "auc": 0.5386072063034488,
+      "mrr": 0.23889697165417267,
+      "ndcg@5": 0.25038894996741445,
+      "ndcg@10": 0.31454896840739227
+    },
+    "absolute_difference": {
+      "auc": 0.0,
+      "mrr": 0.0,
+      "ndcg@5": 0.0,
+      "ndcg@10": 0.0
+    },
+    "tolerance": 1e-09,
+    "agree": true,
+    "this_evaluator_on_the_rankers_own_scores_with_ties": {
+      "auc": 0.5388155706027747,
+      "mrr": 0.23889697165417267,
+      "ndcg@5": 0.25038894996741445,
+      "ndcg@10": 0.31454896840739227
+    }
+  },
+  "category": {
+    "official_script": "https://raw.githubusercontent.com/msnews/MIND/57536bbdbc9b421060e46d74cd191eacc32b7fb0/evaluate.py",
+    "official_sha256": "c6195008ed19ba7e68145069cffbdbcc0582ff0e983e2a5966095274043cc2ca",
+    "impressions": 73152,
+    "skipped_by_this_evaluator": 0,
+    "official": {
+      "auc": 0.600821368345922,
+      "mrr": 0.27275619097951853,
+      "ndcg@5": 0.29366215168310617,
+      "ndcg@10": 0.3556654789970778
+    },
+    "this_evaluator_same_order": {
+      "auc": 0.600821368345922,
+      "mrr": 0.27275619097951853,
+      "ndcg@5": 0.29366215168310617,
+      "ndcg@10": 0.3556654789970778
+    },
+    "absolute_difference": {
+      "auc": 0.0,
+      "mrr": 0.0,
+      "ndcg@5": 0.0,
+      "ndcg@10": 0.0
+    },
+    "tolerance": 1e-09,
+    "agree": true,
+    "this_evaluator_on_the_rankers_own_scores_with_ties": {
+      "auc": 0.6011659319913772,
+      "mrr": 0.27275619097951853,
+      "ndcg@5": 0.29366215168310617,
+      "ndcg@10": 0.3556654789970778
+    }
+  }
+}
