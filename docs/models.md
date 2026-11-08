@@ -44,6 +44,47 @@ rank in AUC (midrank) and so differs from a strict order in the fourth decimal (
 here); MRR and nDCG use the strict order and are unchanged. The share of tied candidates is
 reported beside every baseline.
 
+## The baselines
+
+Defined in `lede/models/baselines.py`: popularity (clicks in the training week), recency-weighted
+popularity (each click weighted 2^(-age / half-life)), and the category prior (the category's
+click-through rate times the reader's smoothed share of it in their history). Each one's single
+hyperparameter is chosen by nDCG@10 on the tuning day (the training week's last day, fitted on
+the days before it), then the validation day is scored once with the whole training week as the
+window. Run 2026-11-08 by `lede rank baselines`; results with 1,000-draw bootstrap intervals over
+users in `manifests/results/baselines-mind-large.json` and `-small.json`.
+
+On MIND-large's validation day (376,471 impressions, 255,990 users, none skipped):
+
+| Ranker | AUC | MRR | nDCG@10 | nDCG@10 against popularity |
+|---|---|---|---|---|
+| Popularity | 0.5385 [0.5377, 0.5393] | 0.2338 [0.2329, 0.2347] | 0.3079 [0.3068, 0.3089] | |
+| Recency, half-life 3 h | 0.5493 [0.5484, 0.5501] | 0.2423 [0.2414, 0.2432] | 0.3198 [0.3187, 0.3208] | +0.0119 |
+| Category prior, a = 1 | 0.6010 [0.6000, 0.6021] | 0.2724 [0.2714, 0.2735] | 0.3549 [0.3538, 0.3561] | +0.0471 |
+
+The README's tables are filled from the JSON by the report command; this table is a record of
+the run.
+
+**Both choices sit at the edge of their grid.** The shortest half-life (3 hours) and the
+smallest smoothing (1) won on the tuning day, and the tuning-day score was still rising toward
+that edge (nDCG@10 0.2895 at 3 h against 0.2891 at 6 h; 0.3110 at a = 1 against 0.3079 at
+3). The grids were fixed before the run, and they are not widened now: the validation-day
+numbers have been seen, and choosing again after seeing them would tune on the headline split.
+A shorter half-life or less smoothing might do slightly better; the rankers in week 2 are
+compared against these baselines as they stand.
+
+**Ties.** Most candidates tie with another in their impression: 55 percent under popularity
+(stories new on the validation day all have zero clicks), 33 percent under recency, and 92
+percent under the category prior (every story in one category gets the same score for one
+reader). Tied candidates get the mean rank in AUC and a fixed order in MRR and nDCG, as
+described under the evaluator above, and the fraction is in each result file.
+
+**Memory.** The first MIND-large run expanded every candidate into pandas strings. It used 61 GB
+and swapped until the idle guard powered the machine off. The window counts and the candidate
+lists are now built in DuckDB, and the run peaks at 55 GB on the m6i.4xlarge, most of it
+MIND-large's behaviours file read into pandas. Week 2 moves the rest onto the feature pipeline's
+tables.
+
 ## The two-tower: plain Keras 3
 
 TensorFlow Recommenders is not used (PLAN.md section 2.2: its layers are Keras 2). Keras
