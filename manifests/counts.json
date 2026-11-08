@@ -1,0 +1,185 @@
+{
+  "mind-small-train": {
+    "impressions": 156965,
+    "users": 50000,
+    "candidates": 5843444,
+    "labelled_candidates": 5843444,
+    "clicks": 236344,
+    "impressions_without_a_click": 0,
+    "impressions_all_clicked": 0,
+    "empty_histories": 3238,
+    "first_time": "2019-11-09 00:00:19",
+    "last_time": "2019-11-14 23:59:13",
+    "calendar_days": 6,
+    "news_rows": 51282
+  },
+  "mind-small-dev": {
+    "impressions": 73152,
+    "users": 50000,
+    "candidates": 2740998,
+    "labelled_candidates": 2740998,
+    "clicks": 111383,
+    "impressions_without_a_click": 0,
+    "impressions_all_clicked": 0,
+    "empty_histories": 2214,
+    "first_time": "2019-11-15 00:00:01",
+    "last_time": "2019-11-15 23:58:03",
+    "calendar_days": 1,
+    "news_rows": 42416
+  },
+  "mind-large-train": {
+    "impressions": 2232748,
+    "users": 711222,
+    "candidates": 83507374,
+    "labelled_candidates": 83507374,
+    "clicks": 3383656,
+    "impressions_without_a_click": 0,
+    "impressions_all_clicked": 0,
+    "empty_histories": 46065,
+    "first_time": "2019-11-09 00:00:00",
+    "last_time": "2019-11-14 23:59:59",
+    "calendar_days": 6,
+    "news_rows": 101527
+  },
+  "mind-large-dev": {
+    "impressions": 376471,
+    "users": 255990,
+    "candidates": 14085557,
+    "labelled_candidates": 14085557,
+    "clicks": 574845,
+    "impressions_without_a_click": 0,
+    "impressions_all_clicked": 0,
+    "empty_histories": 11270,
+    "first_time": "2019-11-15 00:00:00",
+    "last_time": "2019-11-15 23:59:43",
+    "calendar_days": 1,
+    "news_rows": 72023
+  },
+  "mind-large-test": {
+    "impressions": 2370727,
+    "users": 702005,
+    "candidates": 93115001,
+    "labelled_candidates": 0,
+    "clicks": 0,
+    "impressions_without_a_click": 0,
+    "impressions_all_clicked": 0,
+    "empty_histories": 29108,
+    "first_time": "2019-11-16 00:00:05",
+    "last_time": "2019-11-22 23:59:58",
+    "calendar_days": 7,
+    "news_rows": 120961
+  },
+  "kuairand-pure-ordinary": {
+    "rows": 1436609,
+    "rows_per_file": [
+      1141112,
+      295497
+    ],
+    "users_in_ordinary_logs": 27077,
+    "videos_in_ordinary_logs": 7551,
+    "clicks": 660342,
+    "rows_marked_random": 0,
+    "first_date": 20220409,
+    "last_date": 20220508,
+    "user_feature_rows": 27285,
+    "video_feature_rows": 7583
+  },
+  "checks": [
+    {
+      "name": "mind-small users whose history changes, training and validation files",
+      "measured": 0,
+      "published": 0,
+      "source": "a fixed pre-window history (the paper, section 3; docs/data.md)",
+      "binding": true,
+      "ok": true
+    },
+    {
+      "name": "mind-small news ids referenced but not listed",
+      "measured": 0,
+      "published": 0,
+      "source": "a news file must list every id the behaviours name",
+      "binding": true,
+      "ok": true
+    },
+    {
+      "name": "mind-small-train users",
+      "measured": 50000,
+      "published": 50000,
+      "source": "msnews.github.io: a small version sampling 50,000 users",
+      "binding": true,
+      "ok": true
+    },
+    {
+      "name": "mind-small-dev users",
+      "measured": 50000,
+      "published": 50000,
+      "source": "msnews.github.io: a small version sampling 50,000 users",
+      "binding": true,
+      "ok": true
+    },
+    {
+      "name": "mind-large users whose history changes, training and validation files",
+      "measured": 0,
+      "published": 0,
+      "source": "a fixed pre-window history (the paper, section 3; docs/data.md)",
+      "binding": true,
+      "ok": true
+    },
+    {
+      "name": "mind-large news ids referenced but not listed",
+      "measured": 0,
+      "published": 0,
+      "source": "a news file must list every id the behaviours name",
+      "binding": true,
+      "ok": true
+    },
+    {
+      "name": "mind-large users, all files",
+      "measured": 876956,
+      "published": 1000000,
+      "source": "Wu et al., MIND, ACL 2020, Table 1",
+      "binding": false,
+      "ok": false
+    },
+    {
+      "name": "mind-large news, all files",
+      "measured": 130379,
+      "published": 161013,
+      "source": "Wu et al., MIND, ACL 2020, Table 1",
+      "binding": false,
+      "ok": false
+    },
+    {
+      "name": "kuairand ordinary-log interactions",
+      "measured": 1436609,
+      "published": 1436609,
+      "source": "github.com/chongminggao/KuaiRand README, KuaiRand-Pure row",
+      "binding": true,
+      "ok": true
+    },
+    {
+      "name": "kuairand ordinary-log items",
+      "measured": 7551,
+      "published": 7551,
+      "source": "github.com/chongminggao/KuaiRand README, KuaiRand-Pure row",
+      "binding": true,
+      "ok": true
+    },
+    {
+      "name": "kuairand users (user feature table)",
+      "measured": 27285,
+      "published": 27285,
+      "source": "github.com/chongminggao/KuaiRand README, KuaiRand-Pure row",
+      "binding": true,
+      "ok": true
+    },
+    {
+      "name": "kuairand ordinary-log rows marked random",
+      "measured": 0,
+      "published": 0,
+      "source": "the seal (PLAN.md 2.3)",
+      "binding": true,
+      "ok": true
+    }
+  ]
+}

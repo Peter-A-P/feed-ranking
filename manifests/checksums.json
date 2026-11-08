@@ -1,0 +1,45 @@
+{
+  "glove-100": {
+    "url": "http://ann-benchmarks.com/glove-100-angular.hdf5",
+    "bytes": 485413888,
+    "sha256": "544af1d5e84e112cd4749571dcfd8ca109818a572f850af75a3a09e093a953c4",
+    "first_fetched": "2026-11-08"
+  },
+  "kuairand-pure": {
+    "url": "https://zenodo.org/records/10439422/files/KuaiRand-Pure.tar.gz",
+    "bytes": 47432272,
+    "sha256": "c814bf6f3624c0cfae83c57de3df26b2ed206e5c57bab4c4dcbfabbabe20cbf0",
+    "md5": "0820331067a3784d9691136f772b35a7",
+    "first_fetched": "2026-11-08"
+  },
+  "mind-large-dev": {
+    "url": "https://huggingface.co/datasets/yjw1029/MIND/resolve/main/MINDlarge_dev.zip",
+    "bytes": 103456953,
+    "sha256": "a9ce423cf21b1040e8bafb03ee7283cf5cb170b727e3c49fc054ca0b754e66c8",
+    "first_fetched": "2026-11-08"
+  },
+  "mind-large-test": {
+    "url": "https://huggingface.co/datasets/yjw1029/MIND/resolve/main/MINDlarge_test.zip",
+    "bytes": 604624665,
+    "sha256": "bad558abb96ebdce67a89b60e626da49e7489a82f79e5994dd2cc000b9b693e6",
+    "first_fetched": "2026-11-08"
+  },
+  "mind-large-train": {
+    "url": "https://huggingface.co/datasets/yjw1029/MIND/resolve/main/MINDlarge_train.zip",
+    "bytes": 530197363,
+    "sha256": "120dbabba3c889b47f55070bdfe37ba1384c1aa5a3db20fac468d6c695e46840",
+    "first_fetched": "2026-11-08"
+  },
+  "mind-small-dev": {
+    "url": "https://huggingface.co/datasets/yjw1029/MIND/resolve/main/MINDsmall_dev.zip",
+    "bytes": 30946172,
+    "sha256": "b315cde1c9b9d45008b5a7c4b2e1f87647659f09f74892ae3899c0005d5d6155",
+    "first_fetched": "2026-11-08"
+  },
+  "mind-small-train": {
+    "url": "https://huggingface.co/datasets/yjw1029/MIND/resolve/main/MINDsmall_train.zip",
+    "bytes": 52953372,
+    "sha256": "a966e5138ad103376e9817e02395719bf1c62ec56e6e98c30d46fbb991a7fafa",
+    "first_fetched": "2026-11-08"
+  }
+}
