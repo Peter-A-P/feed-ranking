@@ -180,6 +180,44 @@ def rank_baselines(size: str = typer.Option("large"), n_boot: int = 1000) -> Non
     typer.echo(f"choices: {summary['choices']}")
 
 
+@rank_app.command("external")
+def rank_external(
+    name: str = typer.Option(..., help="The ranker's name in the results file, such as nrms"),
+    scores: Path = typer.Option(..., help="Parquet of impression_id, position, score"),
+    size: str = typer.Option("large"),
+    n_boot: int = 1000,
+    run_record: Path | None = typer.Option(None, help="The run's own JSON, kept beside"),
+) -> None:
+    """Score a ranker made outside this package on the validation day, with intervals."""
+    import pandas as pd
+
+    from lede.data.mind import read_behaviors, read_news
+    from lede.eval.metrics import evaluate
+    from lede.models.baselines import candidates
+    from lede.models.external import line_up
+    from lede.models.run_baselines import _interval, tied_fraction
+
+    root = data_dir() / "mind"
+    dev = read_behaviors(root / f"{size}-dev" / "behaviors.tsv")
+    news = pd.concat(
+        [read_news(root / f"{size}-{s}" / "news.tsv") for s in ("train", "dev")]
+    ).drop_duplicates("news_id")
+    s = line_up(candidates(dev, news.set_index("news_id")["category"]), pd.read_parquet(scores))
+    metrics, skipped = evaluate(s, n_boot=n_boot)
+    out: dict[str, object] = {
+        "dataset": f"mind-{size}, validation day",
+        "ranker": name,
+        **{m: _interval(v) for m, v in metrics.items()},
+        "skipped_impressions": skipped,
+        "tied_candidates_fraction": tied_fraction(s),
+    }
+    if run_record is not None:
+        out["run"] = json.loads(run_record.read_text(encoding="utf-8"))
+    _write_json(repo_root() / "manifests" / "results" / f"{name}-mind-{size}.json", out)
+    for m, v in metrics.items():
+        typer.echo(f"{m:<8} {v.point:.4f} [{v.low:.4f}, {v.high:.4f}]")
+
+
 @eval_app.command("parity")
 def eval_parity(size: str = typer.Option("small")) -> None:
     """The evaluator against MIND's official scorer, on each baseline's validation-day scores."""

@@ -1,0 +1,14 @@
+# The NRMS reference run's own environment, Python 3.11, on the rented GPU only (docs/models.md).
+# recommenders 1.2.1 requires TensorFlow below 2.16 (Keras 2), so it cannot share this project's
+# environment. recommenders itself is installed with --no-deps: its full dependency list
+# (cornac, scikit-surprise, lightgbm, notebook...) is for its other models, and NRMS imports only
+# what is listed here. The resolved versions are written to nrms-run.json by the run itself.
+tensorflow[and-cuda]==2.15.1  # the last release below 2.16; its CUDA 12.2 wheels come with it
+numpy>=1.26,<2  # TensorFlow 2.15 is built against NumPy 1.x
+pandas>=2.1,<3  # writes the scores; recommenders requires >2.0,<3
+pyarrow>=14,<19  # pandas' Parquet writer
+scikit-learn>=1.3,<1.6  # recommenders' cal_metric (roc_auc_score)
+pyyaml>=6,<7  # imported by recommenders' newsrec utilities
+tqdm>=4.66,<5  # imported by recommenders' base model
+requests>=2.31,<3  # imported by recommenders' download utilities
+retrying>=1.3.4,<2  # imported by recommenders' download utilities
