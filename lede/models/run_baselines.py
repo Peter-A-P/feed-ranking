@@ -73,8 +73,9 @@ def run(train: pd.DataFrame, dev: pd.DataFrame, category: pd.Series) -> Baseline
     }
     h = float(max(tuning_h, key=lambda k: tuning_h[k]))
     a = float(max(tuning_a, key=lambda k: tuning_a[k]))
+    del w_fit, c_tune, hist_tune, sp  # MIND-large holds both windows only if this is kept
 
-    w_all = Window.from_behaviours(train, sp.test_start)
+    w_all = Window.from_behaviours(train, dev["time"].min())
     c_test = candidates(dev, category)
     test = {
         k: c_test.with_scores(v) for k, v in _scores(c_test, w_all, dev, category, h, a).items()

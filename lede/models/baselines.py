@@ -23,27 +23,33 @@ import duckdb
 import numpy as np
 import pandas as pd
 
-from lede.data.mind import explode_impressions
 from lede.eval.metrics import Scored
 
 HALF_LIVES_H = (3.0, 6.0, 12.0, 24.0, 48.0, 96.0)
 SMOOTHING = (1.0, 3.0, 10.0, 30.0, 100.0)
 
 
-def window_events(b: pd.DataFrame) -> pd.DataFrame:
-    """Every candidate of a labelled behaviours frame: news_id, time, label. Order is not kept;
-    this feeds aggregates only."""
+_WORDS = "unnest(string_split(impressions, ' ')) AS t(c)"
+
+
+def window_tables(b: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
+    """(clicks: news_id, time, one row per click; shown: news_id -> times shown), counted in
+    DuckDB. MIND-large's training week has about 83 million candidates, so they are never
+    expanded into Python strings: on 2026-11-08 the pandas version of this step used 61 GB and
+    swapped until the idle guard powered the machine off."""
     con = duckdb.connect()
-    con.register("b", b[["time", "impressions"]])
-    out: pd.DataFrame = con.execute(
-        """
-        SELECT split_part(c, '-', 1) AS news_id, time,
-               CAST(split_part(c, '-', 2) AS TINYINT) AS label
-        FROM b, unnest(string_split(impressions, ' ')) AS t(c)
-        """
-    ).df()
-    con.close()
-    return out
+    try:
+        con.register("b", b[["time", "impressions"]])
+        clicks: pd.DataFrame = con.execute(
+            f"SELECT split_part(c, '-', 1) AS news_id, time FROM b, {_WORDS} "
+            "WHERE split_part(c, '-', 2) = '1'"
+        ).df()
+        shown: pd.DataFrame = con.execute(
+            f"SELECT split_part(c, '-', 1) AS news_id, count(*) AS n FROM b, {_WORDS} GROUP BY 1"
+        ).df()
+    finally:
+        con.close()
+    return clicks, shown.set_index("news_id")["n"]
 
 
 @dataclass(frozen=True)
@@ -58,12 +64,8 @@ class Window:
     def from_behaviours(cls, b: pd.DataFrame, cutoff: pd.Timestamp) -> Window:
         if (b["time"] >= cutoff).any():
             raise ValueError("the window holds an impression at or after its cutoff")
-        ev = window_events(b)
-        return cls(
-            clicks=ev.loc[ev["label"] == 1, ["news_id", "time"]].reset_index(drop=True),
-            shown=ev.groupby("news_id").size(),
-            cutoff=cutoff,
-        )
+        clicks, shown = window_tables(b)
+        return cls(clicks=clicks, shown=shown, cutoff=cutoff)
 
 
 def popularity(window: Window) -> pd.Series:
@@ -103,10 +105,47 @@ def user_number(user_ids: pd.Series) -> np.ndarray:
 
 
 def candidates(b: pd.DataFrame, category: pd.Series) -> Candidates:
-    rows = explode_impressions(b)
+    """Every candidate in file order (impressions as given, then position in the list), with
+    its category, expanded in DuckDB rather than through pandas' explode (see window_tables)."""
+    con = duckdb.connect()
+    try:
+        con.register(
+            "b",
+            pd.DataFrame(
+                {
+                    "r": np.arange(len(b)),
+                    "impression_id": b["impression_id"].to_numpy(np.int64),
+                    "user_id": b["user_id"].astype(str).to_numpy(),
+                    "impressions": b["impressions"].astype(str).to_numpy(),
+                }
+            ),
+        )
+        con.register(
+            "cat",
+            pd.DataFrame({"news_id": category.index.astype(str), "category": category.astype(str)}),
+        )
+        rows: pd.DataFrame = con.execute(
+            """
+            SELECT x.impression_id, x.user_id, x.news_id, x.label,
+                   coalesce(cat.category, '') AS category
+            FROM (
+                SELECT b.r, b.impression_id, b.user_id, u.pos,
+                       split_part(u.c, '-', 1) AS news_id,
+                       coalesce(TRY_CAST(split_part(u.c, '-', 2) AS TINYINT), -1) AS label
+                FROM b CROSS JOIN LATERAL (
+                    SELECT unnest(string_split(b.impressions, ' ')) AS c,
+                           generate_subscripts(string_split(b.impressions, ' '), 1) AS pos
+                ) u
+            ) x
+            LEFT JOIN (SELECT DISTINCT ON (news_id) news_id, category FROM cat) cat
+              ON x.news_id = cat.news_id
+            ORDER BY x.r, x.pos
+            """
+        ).df()
+    finally:
+        con.close()
     if (rows["label"] < 0).any():
         raise ValueError("unlabelled candidates cannot be scored")
-    rows["category"] = rows["news_id"].map(category).fillna("")
     sizes = rows.groupby("impression_id", sort=False).size()
     first = rows.drop_duplicates("impression_id")
     offsets = np.concatenate([[0], np.cumsum(sizes.to_numpy())]).astype(np.int64)
@@ -117,7 +156,7 @@ def candidates(b: pd.DataFrame, category: pd.Series) -> Candidates:
         rows["label"].to_numpy(np.float64),
         np.zeros(len(rows)),
     )
-    return Candidates(rows[["impression_id", "user_id", "news_id", "label", "category"]], frame)
+    return Candidates(rows, frame)
 
 
 def history_categories(b: pd.DataFrame, category: pd.Series) -> pd.DataFrame:
