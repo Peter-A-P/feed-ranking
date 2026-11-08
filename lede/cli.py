@@ -5,18 +5,26 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import typer
 
 from lede.paths import data_dir, repo_root
 
+if TYPE_CHECKING:
+    import pandas as pd
+
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 data_app = typer.Typer(no_args_is_help=True, help="Fetch, verify and split the datasets.")
 ope_app = typer.Typer(no_args_is_help=True, help="Off-policy estimates and the seal.")
 ops_app = typer.Typer(no_args_is_help=True, help="Rented-machine guards.")
+rank_app = typer.Typer(no_args_is_help=True, help="Rankers on MIND.")
+eval_app = typer.Typer(no_args_is_help=True, help="The evaluator and its checks.")
 app.add_typer(data_app, name="data")
 app.add_typer(ope_app, name="ope")
 app.add_typer(ops_app, name="ops")
+app.add_typer(rank_app, name="rank")
+app.add_typer(eval_app, name="eval")
 
 MANIFEST = Path("manifests") / "checksums.json"
 
@@ -118,6 +126,73 @@ def data_random() -> None:
     frame, seal = load_random_exposure(data_dir(), repo_root())
     typer.echo(f"seal {seal.sha256[:12]} committed {seal.committed_at} in {seal.commit[:12]}")
     typer.echo(f"random-exposure log: {len(frame)} rows")
+
+
+def _mind(size: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series]:
+    import pandas as pd
+
+    from lede.data.mind import read_behaviors, read_news
+
+    root = data_dir() / "mind"
+    train = read_behaviors(root / f"{size}-train" / "behaviors.tsv")
+    dev = read_behaviors(root / f"{size}-dev" / "behaviors.tsv")
+    news = pd.concat(
+        [read_news(root / f"{size}-{s}" / "news.tsv") for s in ("train", "dev")]
+    ).drop_duplicates("news_id")
+    return train, dev, news.set_index("news_id")["category"]
+
+
+def _write_json(path: Path, obj: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+@rank_app.command("baselines")
+def rank_baselines(size: str = typer.Option("large"), n_boot: int = 1000) -> None:
+    """Tune the three baselines on the tuning day, score the validation day, write results."""
+    import pandas as pd
+
+    from lede.models.run_baselines import run, summarise
+
+    train, dev, category = _mind(size)
+    r = run(train, dev, category)
+    out = data_dir() / "runs" / f"baselines-mind-{size}"
+    out.mkdir(parents=True, exist_ok=True)
+    for name, s in r.test.items():
+        pd.DataFrame(
+            {
+                "impression_id": r.candidates.rows["impression_id"].to_numpy(),
+                "news_id": r.candidates.rows["news_id"].to_numpy(),
+                "score": s.scores,
+            }
+        ).to_parquet(out / f"{name}.parquet", index=False)
+    summary = summarise(r, n_boot=n_boot)
+    summary["dataset"] = f"mind-{size}, validation day"
+    _write_json(repo_root() / "manifests" / "results" / f"baselines-mind-{size}.json", summary)
+    for name, e in summary["rankers"].items():
+        cells = "  ".join(
+            f"{m} {e[m]['point']:.4f} [{e[m]['low']:.4f}, {e[m]['high']:.4f}]"
+            for m in ("auc", "mrr", "ndcg@5", "ndcg@10")
+        )
+        typer.echo(f"{name:<11} {cells}")
+    typer.echo(f"choices: {summary['choices']}")
+
+
+@eval_app.command("parity")
+def eval_parity(size: str = typer.Option("small")) -> None:
+    """The evaluator against MIND's official scorer, on each baseline's validation-day scores."""
+    from lede.eval.parity import compare, official_script
+    from lede.models.run_baselines import run
+
+    train, dev, category = _mind(size)
+    r = run(train, dev, category)
+    script = official_script(data_dir() / "ref" / "evaluate.py")
+    results = {}
+    for name, s in r.test.items():
+        results[name] = compare(s, script, data_dir() / "parity" / f"mind-{size}-{name}")
+        d = results[name]["absolute_difference"]
+        typer.echo(f"{name}: agree, largest difference {max(d.values()):.2e}")  # type: ignore[attr-defined]
+    _write_json(repo_root() / "manifests" / "results" / f"parity-mind-{size}.json", results)
 
 
 @ope_app.command("seal")
