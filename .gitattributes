@@ -2,3 +2,6 @@
 sealed/** -text
 # Manifests carry checksums of files outside the repository; keep them byte-identical too.
 manifests/** -text
+# Shell scripts, units and cloud-init run on Linux (and in Git Bash): LF in every checkout.
+*.sh text eol=lf
+deploy/** text eol=lf
