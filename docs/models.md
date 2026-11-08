@@ -118,3 +118,14 @@ this project's evaluator, beside recommenders' own metrics on them.
 MIND-large's **test** set, mean of ten runs: AUC 67.76, MRR 33.05, nDCG@5 35.94, nDCG@10 41.63.
 Those labels are not public, so this run is on the validation day, one seed; it should land
 within about a point of those, and the paper's own validation numbers are not published.
+
+**How long it takes** (2026-11-08, RTX 3090, community cloud, US$0.22 an hour). The plan
+budgeted about 2 GPU hours; the run takes about 8. MIND-large's training file gives about 106,000
+batches of 32 an epoch, and recommenders' training runs at about 20 batches a second with the
+GPU at 93 percent, so an epoch is about 90 minutes and the five epochs about 7.5 hours. The
+pod's watchdog was restarted with an 11-hour cap in place of 8 so the run is not cut off near
+the end; the idle rule and the prepaid balance are unchanged. About US$2 in all, inside the
+plan's GPU reserve. The smoke run on MIND-small (one epoch cut at 500 batches) went through the
+whole path first, and recommenders' own AUC on its scores, 0.5507, matched this project's
+evaluator's.
+

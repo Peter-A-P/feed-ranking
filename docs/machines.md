@@ -70,7 +70,8 @@ environment), which is why no Blackwell card is listed.
 
 **Spend controls.** `lede ops watchdog --self` starts first on the pod, before anything is
 installed, with the image's own Python: it deletes the pod after thirty idle minutes (GPU at or
-under 5 percent and CPU at or under 10), after eight hours, or if the watchdog itself fails for
+under 5 percent and CPU at or under 10), after eleven hours (eight until NRMS on MIND-large
+turned out to need about eight on its own), or if the watchdog itself fails for
 any reason but the network. From the laptop, `lede ops watchdog` is a second line over every pod
 named `lede-...`; it never touches another project's pods on the shared account. RunPod is
 prepaid credit with automatic reload off, so the balance is its own hard cap: US$3.73 on

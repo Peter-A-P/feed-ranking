@@ -2,7 +2,8 @@
 # On a rented pod, from the unpacked repository, with /root/lede/.env (RUNPOD_API_KEY,
 # RUNPOD_POD_ID) and /root/.lede.env (HF_TOKEN) beside it. Order matters (17's, kept):
 #   1. the watchdog, before anything else, with the image's own Python (it needs only the
-#      standard library), so a pod whose setup hangs or fails still deletes itself;
+#      standard library), so a pod whose setup hangs or fails still deletes itself; its cap is
+#      11 hours because NRMS on MIND-large takes about 8 (docs/models.md);
 #   2. the card: the driver, then TensorFlow seeing the GPU and running a matrix multiply, which
 #      a bad host fails (06 rented two such hosts);
 #   3. the two environments (this project's, and NRMS's own) and the data, each file checked
@@ -15,7 +16,7 @@ set -a; . ./.env; . /root/.lede.env; set +a
 nohup python3 -c "
 import os, time
 from lede.ops import watchdog as wd
-wd.watch(wd.RunPod(wd.key_from_env()), wd.Policy(idle_minutes=30, max_hours=${MAX_HOURS:-8}),
+wd.watch(wd.RunPod(wd.key_from_env()), wd.Policy(idle_minutes=30, max_hours=${MAX_HOURS:-11}),
          self_id=os.environ['RUNPOD_POD_ID'], clock=time.time)
 " > /root/watchdog.log 2>&1 &
 echo "watchdog pid $!"
