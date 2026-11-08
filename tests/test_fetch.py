@@ -119,3 +119,17 @@ def test_mind_needs_the_token_and_the_others_do_not() -> None:
     assert {n for n, s in SOURCES.items() if s.needs_hf_token} == {
         n for n in SOURCES if n.startswith("mind-")
     }
+
+
+def test_mind_files_land_flat_whatever_folder_the_archive_wraps_them_in(tmp_path: Path) -> None:
+    """The Hugging Face archives hold MINDlarge_dev/behaviors.tsv; the loaders read
+    mind/large-dev/behaviors.tsv."""
+    archive = tmp_path / "m.zip"
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("MINDsmall_dev/", "")
+        z.writestr("MINDsmall_dev/behaviors.tsv", "b")
+        z.writestr("MINDsmall_dev/news.tsv", "n")
+    out = extract(SOURCES["mind-small-dev"], archive, tmp_path / "data")
+    assert (out / "behaviors.tsv").read_text() == "b"
+    assert (out / "news.tsv").read_text() == "n"
+    assert not (out / "MINDsmall_dev").exists()

@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import tarfile
 import urllib.parse
 import urllib.request
@@ -179,11 +180,23 @@ def extract(source: Source, archive: Path, data: Path) -> Path:
     """Unpack into data/<dataset>/. KuaiRand's random-exposure log goes to its own directory,
     `kuairand/random/`, which only the sealed loader reads."""
     if source.name.startswith("mind-"):
+        # The Hugging Face archives wrap their files in one folder (MINDlarge_dev/...); the
+        # files are flat, so they land directly in data/mind/<size>-<split>/ (found 2026-11-08).
         out = data / "mind" / source.name.removeprefix("mind-")
+        out.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(archive) as z:
             if not all(_safe_member(n) for n in z.namelist()):
                 raise FetchRefused(f"{archive} holds a path outside its directory")
-            z.extractall(out)
+            seen: set[str] = set()
+            for info in z.infolist():
+                base = PurePosixPath(info.filename).name
+                if info.is_dir() or base.startswith("."):
+                    continue
+                if base in seen:
+                    raise FetchRefused(f"{archive} holds two files named {base}")
+                seen.add(base)
+                with z.open(info) as src, (out / base).open("wb") as dst:
+                    shutil.copyfileobj(src, dst)
         return out
     if source.name == "kuairand-pure":
         out = data / "kuairand"
