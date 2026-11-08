@@ -1,0 +1,29 @@
+#cloud-config
+# The rented CPU machine (PLAN.md sections 6 and 7). Ubuntu 24.04; uv brings Python 3.12, and
+# Java 21 is for Spark 4. Two spend controls are armed here, before any project code arrives:
+#   - lede-lifetime.service powers the machine off 12 hours after every boot, whatever it is
+#     doing (a run that needs longer resumes from its checkpoint after `provision.sh start`);
+#   - the instance is launched with shutdown behaviour "stop", so powering off stops the bill
+#     for compute; the disk stays until teardown.sh.
+# setup.sh then adds the idle guard (lede ops idle-guard: thirty minutes under half a core).
+package_update: true
+packages: [curl, git, openjdk-21-jre-headless]
+swap:
+  filename: /swapfile
+  size: 16G
+write_files:
+  - path: /etc/systemd/system/lede-lifetime.service
+    content: |
+      [Unit]
+      Description=Power off 12 hours after every boot (backstop to the idle guard)
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/sbin/shutdown -h +720
+      RemainAfterExit=yes
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - systemctl daemon-reload
+  - systemctl enable --now lede-lifetime.service
+  - su - ubuntu -c "curl -LsSf https://astral.sh/uv/install.sh | sh"
+  - date -u +%FT%TZ > /home/ubuntu/booted-at
