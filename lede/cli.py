@@ -20,11 +20,13 @@ ope_app = typer.Typer(no_args_is_help=True, help="Off-policy estimates and the s
 ops_app = typer.Typer(no_args_is_help=True, help="Rented-machine guards.")
 rank_app = typer.Typer(no_args_is_help=True, help="Rankers on MIND.")
 eval_app = typer.Typer(no_args_is_help=True, help="The evaluator and its checks.")
+features_app = typer.Typer(no_args_is_help=True, help="The feature pipeline (pipeline.sql).")
 app.add_typer(data_app, name="data")
 app.add_typer(ope_app, name="ope")
 app.add_typer(ops_app, name="ops")
 app.add_typer(rank_app, name="rank")
 app.add_typer(eval_app, name="eval")
+app.add_typer(features_app, name="features")
 
 MANIFEST = Path("manifests") / "checksums.json"
 
@@ -193,6 +195,61 @@ def eval_parity(size: str = typer.Option("small")) -> None:
         d = results[name]["absolute_difference"]
         typer.echo(f"{name}: agree, largest difference {max(d.values()):.2e}")  # type: ignore[attr-defined]
     _write_json(repo_root() / "manifests" / "results" / f"parity-mind-{size}.json", results)
+
+
+def _features(size: str, engine: str, half_life_h: float) -> dict[str, object]:
+    """Stage MIND's train and dev files, run pipeline.sql in `engine` with the validation day's
+    start as the cutoff, and return the tables' digests."""
+    from lede.features import duck
+    from lede.features.parity import digests
+    from lede.features.sql import Params
+    from lede.features.stage import epoch_seconds, stage
+
+    train, dev, category = _mind(size)
+    root = data_dir() / "features" / f"mind-{size}"
+    inputs = stage({"train": train, "dev": dev}, category, root / "input")
+    cutoff = int(epoch_seconds(dev["time"]).min())
+    params = Params(cutoff=cutoff, half_life_h=half_life_h)
+    if engine == "duckdb":
+        duck.run(inputs, params, root / engine)
+    elif engine == "spark":
+        from lede.features import spark
+
+        spark.run(inputs, params, root / engine)
+    else:
+        raise typer.BadParameter("duckdb or spark", param_hint="--engine")
+    return {"cutoff": cutoff, "half_life_h": half_life_h, "tables": digests(root / engine)}
+
+
+@features_app.command("run")
+def features_run(
+    engine: str = typer.Option("duckdb", help="duckdb or spark"),
+    size: str = typer.Option("large"),
+    half_life_h: float = typer.Option(24.0, help="for the time-decayed popularity"),
+) -> None:
+    """Run pipeline.sql on MIND and record each table's rows and digest."""
+    out = _features(size, engine, half_life_h)
+    _write_json(repo_root() / "manifests" / "results" / f"features-mind-{size}-{engine}.json", out)
+    for name, d in out["tables"].items():  # type: ignore[attr-defined]
+        typer.echo(f"{name:<22} {d['rows']:>12,} rows  digest {d['hash']}")
+
+
+@features_app.command("parity")
+def features_parity(size: str = typer.Option("small"), half_life_h: float = 24.0) -> None:
+    """Run pipeline.sql in DuckDB and in Spark and require the same tables."""
+    from lede.features.parity import compare
+
+    a = _features(size, "duckdb", half_life_h)
+    b = _features(size, "spark", half_life_h)
+    same = compare(a["tables"], b["tables"])  # type: ignore[arg-type]
+    _write_json(
+        repo_root() / "manifests" / "results" / f"features-parity-mind-{size}.json",
+        {"duckdb": a, "spark": b, "same": same},
+    )
+    for name, ok in same.items():
+        typer.echo(f"{name:<22} {'same' if ok else 'DIFFERENT'}")
+    if not all(same.values()):
+        raise typer.Exit(1)
 
 
 @ope_app.command("seal")
