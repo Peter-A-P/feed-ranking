@@ -55,6 +55,59 @@ def data_split(size: str = typer.Option("large", help="large or small")) -> None
     typer.echo(json.dumps(s.summary(), indent=2))
 
 
+@data_app.command("counts")
+def data_counts() -> None:
+    """Count every fetched dataset, check the published figures, write manifests/counts.json.
+
+    Opens KuaiRand's ordinary logs only; the random-exposure log is not read here."""
+    import pandas as pd
+
+    from lede.data.counts import behaviours_summary, kuairand_summary, mind_checks
+    from lede.data.mind import read_behaviors, read_news
+
+    root = data_dir()
+    out: dict[str, object] = {}
+    checks = []
+    for size, splits in (("small", ("train", "dev")), ("large", ("train", "dev", "test"))):
+        behaviours, news = [], []
+        for split in splits:
+            d = root / "mind" / f"{size}-{split}"
+            b = read_behaviors(d / "behaviors.tsv")
+            n = read_news(d / "news.tsv")
+            out[f"mind-{size}-{split}"] = {**behaviours_summary(b), "news_rows": len(n)}
+            behaviours.append(b)
+            news.append(n)
+        checks += mind_checks(behaviours, news, small=size == "small")
+    pure = root / "kuairand" / "pure"
+    logs = [
+        pd.read_csv(pure / f"log_standard_{span}_pure.csv")
+        for span in ("4_08_to_4_21", "4_22_to_5_08")
+    ]
+    summary, kchecks = kuairand_summary(logs)
+    summary["video_feature_rows"] = len(pd.read_csv(pure / "video_features_basic_pure.csv"))
+    summary["user_feature_rows"] = len(pd.read_csv(pure / "user_features_pure.csv"))
+    out["kuairand-pure-ordinary"] = summary
+    checks += kchecks
+    out["checks"] = [
+        {
+            "name": c.name,
+            "measured": c.measured,
+            "published": c.published,
+            "source": c.source,
+            "ok": c.ok,
+        }
+        for c in checks
+    ]
+    path = repo_root() / "manifests" / "counts.json"
+    path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+    for c in checks:
+        typer.echo(
+            f"{'ok  ' if c.ok else 'FAIL'} {c.name}: {c.measured:,} (published {c.published:,})"
+        )
+    if not all(c.ok for c in checks):
+        raise typer.Exit(1)
+
+
 @data_app.command("random")
 def data_random() -> None:
     """Open KuaiRand's randomly exposed log. Refuses unless the seal holds."""
