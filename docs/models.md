@@ -119,13 +119,35 @@ MIND-large's **test** set, mean of ten runs: AUC 67.76, MRR 33.05, nDCG@5 35.94,
 Those labels are not public, so this run is on the validation day, one seed; it should land
 within about a point of those, and the paper's own validation numbers are not published.
 
-**How long it takes** (2026-11-08, RTX 3090, community cloud, US$0.22 an hour). The plan
-budgeted about 2 GPU hours; the run takes about 8. MIND-large's training file gives about 106,000
-batches of 32 an epoch, and recommenders' training runs at about 20 batches a second with the
-GPU at 93 percent, so an epoch is about 90 minutes and the five epochs about 7.5 hours. The
-pod's watchdog was restarted with an 11-hour cap in place of 8 so the run is not cut off near
-the end; the idle rule and the prepaid balance are unchanged. About US$2 in all, inside the
-plan's GPU reserve. The smoke run on MIND-small (one epoch cut at 500 batches) went through the
-whole path first, and recommenders' own AUC on its scores, 0.5507, matched this project's
-evaluator's.
+**Where it landed** (run 2026-11-08 to 09, `manifests/results/nrms-mind-large.json`). On
+MIND-large's validation day, 376,471 impressions, 255,990 users, none skipped, 1,000-draw
+bootstrap intervals over users:
 
+| Metric | This run (validation day, one seed) | Paper (test set, mean of 10) | Difference |
+|---|---|---|---|
+| AUC | 68.21 [68.11, 68.30] | 67.76 | +0.45 |
+| MRR | 33.27 [33.17, 33.38] | 33.05 | +0.22 |
+| nDCG@5 | 36.72 [36.61, 36.84] | 35.94 | +0.78 |
+| nDCG@10 | 43.25 [43.15, 43.36] | 41.63 | +1.62 |
+
+recommenders' own scorer, run on the same predictions inside its environment, gives 0.6821,
+0.3327, 0.3672 and 0.4325: the same as this project's evaluator to its four decimals, so the
+evaluator is not where any difference comes from. Three of the four metrics are within a point
+of the paper; nDCG@10 is 1.6 points above it. The run is on a different day from the paper's
+and is one seed, and the interval above is over users only, not over seeds, so it does not say
+how far a second seed would move. What it does show is that the model is trained and scored
+correctly: it is above the paper rather than below, the loss fell every epoch (1.261, 1.201,
+1.183, 1.172, 1.163), and 0.005 percent of candidates tie. NRMS is the anchor in week 2's
+ranking table as it stands; it is not rerun or tuned.
+
+**How long it takes** (2026-11-08 to 09, RTX A5000, RunPod Secure Cloud, US$0.27 an hour;
+TensorFlow 2.15.1, Python 3.11.10, the full package list in the run record). The plan budgeted
+about 2 GPU hours; the run took 10.9. MIND-large's training file gives 105,740 batches of 32 an
+epoch, and recommenders' training ran at 14 batches a second, so each epoch took 2.1 hours
+(7,523 to 7,606 seconds) and scoring the validation day 14 minutes. The pod's watchdog cap was
+13 hours. About US$2.9 in all. A first attempt on a community-cloud RTX 3090 (US$0.22 an hour,
+20 batches a second) was lost when the pod stopped answering SSH for twenty minutes and the
+launcher, as it was then written, deleted it; the launcher now asks RunPod's API and waits for a
+pod that is still running (`deploy/runpod/pod-run.sh`). The smoke run on MIND-small (one epoch
+cut at 500 batches) went through the whole path first, and recommenders' own AUC on its scores,
+0.5507, matched this project's evaluator's.
