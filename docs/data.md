@@ -10,6 +10,7 @@ read and quoted on 2026-11-07, before the first fetch.
 | `mind-large-train`, `mind-large-dev`, `mind-large-test` | MIND-large | 530,197,363 / 103,456,953 / 604,624,665 | none | Microsoft Research License Terms |
 | `mind-small-train`, `mind-small-dev` | MIND-small (development only) | 52,953,372 / 30,946,172 | none | Microsoft Research License Terms |
 | `kuairand-pure` | KuaiRand-Pure | 47,432,272 | MD5 `0820331067a3784d9691136f772b35a7` | CC BY-SA 4.0 (GitHub) and CC BY 4.0 (Zenodo); the stricter is followed |
+| `glove-6b` | GloVe 6B (Wikipedia 2014 and Gigaword 5), for NRMS's word embeddings | 862,182,753 | none | ODC Public Domain Dedication and License 1.0 |
 | `glove-100` | GloVe-100-angular from ann-benchmarks | 485,413,888 | none | Vectors: ODC Public Domain Dedication and License 1.0 |
 | `obd` | Open Bandit Dataset (fallback only) | 412,931,917 | none | CC BY 4.0 |
 
@@ -130,6 +131,19 @@ http://www.opendatacommons.org/licenses/pddl/1.0/." The current GloVe repository
 (https://github.com/stanfordnlp/GloVe) agrees: "Pre-trained word vectors are made available
 under the Public Domain Dedication and License." The ann-benchmarks code is MIT ("MIT License /
 Copyright (c) 2018 Erik Bernhardsson"); none of it is copied here.
+
+## GloVe 6B (NRMS only)
+
+**Source.** https://huggingface.co/stanfordnlp/glove/resolve/main/glove.6B.zip, Stanford NLP's
+own Hugging Face repository, because nlp.stanford.edu refused connections on 2026-11-08.
+862,182,753 bytes; SHA-256 `6471382c...32009c837` (in full in `manifests/checksums.json`),
+recorded on first fetch (2026-11-08). Only `glove.6B.300d.txt` is extracted. It is the
+embedding recommenders' `mind_utils` notebook builds NRMS's word matrix from: 37,302 of the
+41,030 training-title words have a vector.
+
+**Licence.** The same GloVe project statement quoted under GloVe-100 above covers all of its
+pre-trained vectors, 6B among them: "This data is made available under the Public Domain
+Dedication and License v1.0".
 
 ## Open Bandit Dataset (fallback only)
 

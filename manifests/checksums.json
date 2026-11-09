@@ -5,6 +5,12 @@
     "sha256": "544af1d5e84e112cd4749571dcfd8ca109818a572f850af75a3a09e093a953c4",
     "first_fetched": "2026-11-08"
   },
+  "glove-6b": {
+    "url": "https://huggingface.co/stanfordnlp/glove/resolve/main/glove.6B.zip",
+    "bytes": 862182753,
+    "sha256": "6471382cdd837544bf3ac72497a38715e845897d265b2b424b4761832009c837",
+    "first_fetched": "2026-11-08"
+  },
   "kuairand-pure": {
     "url": "https://zenodo.org/records/10439422/files/KuaiRand-Pure.tar.gz",
     "bytes": 47432272,
