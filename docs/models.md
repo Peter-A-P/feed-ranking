@@ -16,8 +16,18 @@ reported with the versions it ran on. Why each range is pinned is in `pyproject.
 | numba | 0.68.1 | rented machine (extra `index`) |
 | h5py | 3.14.0 | rented machine (extra `index`); below 3.15 because TensorFlow 2.21 requires it |
 | pyspark | 4.3.0 | rented machine only (extra `spark`) |
+| torch | 2.15.0 | rented GPU (extra `text`); resolved 2026-11-09 |
+| transformers | 5.22.2 | rented GPU (extra `text`); resolved 2026-11-09 |
+| tokenizers | 0.23.3 | rented GPU (extra `text`); resolved 2026-11-09 |
 | xgboost | 3.4.1 | rented machine (extra `gbdt`) |
 | scikit-learn | 1.9.1 | rented machine (extra `gbdt`) |
+
+**Two environments on the GPU.** TensorFlow (extra `tf`, with its `and-cuda` wheels) and
+PyTorch (extra `text`) each pin their own CUDA libraries, and on 2026-11-09 they asked for
+different majors (CUDA 12 for TensorFlow 2.21, CUDA 13 for torch 2.15). `pyproject.toml` declares
+the two extras as conflicting, so `uv.lock` resolves each on its own, and the rented GPU builds
+one environment for each (`deploy/runpod/pod-setup.sh`). Nothing passes between them but files:
+the sentence vectors and the scores.
 
 **Python 3.12.** TensorFlow 2.21 ships wheels for 3.10 to 3.13, so 3.13 would resolve today.
 3.12 is kept because TensorFlow's own GCS filesystem plugin stops at 3.12 on Linux, and because
@@ -85,12 +95,91 @@ lists are now built in DuckDB, and the run peaks at 55 GB on the m6i.4xlarge, mo
 MIND-large's behaviours file read into pandas. Week 2 moves the rest onto the feature pipeline's
 tables.
 
+## The pretrained text models
+
+Both from the Hugging Face hub, each fetched at a pinned commit (`lede/models/textenc.py`), both
+Apache-2.0 by their model cards (read 2026-11-09):
+
+| Model | Commit | Used for |
+|---|---|---|
+| `sentence-transformers/all-MiniLM-L6-v2` | `1110a243` | One frozen 384-d vector per story (title and abstract, mean-pooled, normalised): an input to the two-tower's story tower, the distance in the diversity sweep, and in week 4 the simulated reader's similarity |
+| `cross-encoder/ms-marco-MiniLM-L6-v2` | `233902d2` | The re-ranker's starting point, fine-tuned on the training week |
+
+The diversity measure uses the frozen vectors rather than any ranker's own embedding, so a
+ranker cannot look more varied by changing the space it is measured in.
+
 ## The two-tower: plain Keras 3
 
-TensorFlow Recommenders is not used (PLAN.md section 2.2: its layers are Keras 2). Keras
-Recommenders (`keras-rs`) is at 0.4.0 (2026-01-12, requires Python 3.11 or later). Whether its
-retrieval layer is used, or the forty-line sampled softmax with log-frequency correction is
-written here, is decided in week 2 and recorded in this section with the reason.
+TensorFlow Recommenders is not used (PLAN.md section 2.2: its layers are Keras 2). **Keras
+Recommenders (`keras-rs`) is not used either** (decided 2026-11-09): at 0.4.0 it is pre-1.0,
+and what it would supply here is one loss, which with the log-frequency correction and the
+duplicate mask is about forty lines (`lede/models/twotower.py`) and is held by a test to a
+NumPy reference written beside it. A dependency for one layer that may change its interface
+before 1.0 costs more than the forty lines.
+
+**The model.** The story tower takes the frozen sentence vector and learned category and
+subcategory embeddings through two dense layers to 128 dimensions on the unit sphere; there is
+no story id embedding, because many of the validation day's candidates first appear that day. The
+user tower runs the story tower over the reader's last 50 history clicks and pools them by
+additive attention, with one learned slot that is always present so a reader with no history
+still has a vector. The loss is the in-batch sampled softmax: every other clicked story in a
+batch of 2,048 is a negative, logits are cosine over a temperature minus the log of the story's
+share of training clicks (Yi et al., RecSys 2019), and a story that appears twice in a batch is
+not its own negative. Adam at 1e-3.
+
+**What is chosen, and where** (`lede/models/run_twotower.py`). Four configurations, temperature
+0.05 or 0.1 with or without the log-frequency correction, each trained with seed 0 on the
+training week's days before its last, for up to five epochs, with the last day scored after
+each epoch. The configuration and epoch count with the highest mean nDCG@10 on that day are
+chosen, and only then is the validation day read: the chosen configuration is trained on the
+whole week with seeds 0, 1 and 2 and each is scored there once. If the run without the
+correction wins on the tuning day, it is used and this section says so; the plan's design is
+the correction, and the tuning day is allowed to overrule it. Seed 0 is named in advance as the
+one the retrieval table, the index benchmark and the gate use. The two-tower uses only MIND's
+history column for the reader, as NRMS does, so the two are compared on the same information.
+
+## The re-ranker: a fine-tuned cross-encoder
+
+`lede/models/crossenc.py`. Each pair is `[CLS] history [SEP] candidate [SEP]` in the order the
+model was trained on (query, then passage): the titles of the reader's last five history clicks,
+newest first, then "category, subcategory: title" for the candidate, cut to 128 word pieces from
+the history's end. It is trained as NRMS is: each click of the training week with four unclicked
+stories from its own impression, a softmax over the five. One pass over a seeded sample of one
+million clicks, AdamW at 2e-5, linear schedule with 5 percent warm-up, bf16. All of these are
+fixed before the run; nothing is chosen on the tuning day or the validation day, and it is
+scored on every validation-day candidate once.
+
+Within an impression the candidates are the impression's own, so the re-ranker re-orders all of
+them; finding candidates in the whole day's pool is the two-tower's job and has its own table
+(retrieval recall, below). The ranking table's "two-tower plus re-ranker" row is the re-ranker's
+order over the impression.
+
+## Retrieval recall and the index
+
+`lede/eval/retrieval.py`. The pool is every story shown in any impression on the validation day.
+For each impression, recall@k is the share of its clicks among the reader's k nearest pool
+stories by cosine, from the two-tower's seed 0. Exact search ranks the whole pool; FAISS
+`IndexHNSWFlat` (M 32, efConstruction 200, efSearch 256, inner product on unit vectors) returns
+its approximate 200, and the recall it loses is the paired difference, with intervals over users.
+
+## The price of variety
+
+`lede/rerank/mmr.py`, `lede/rerank/sweep.py`. The re-ranker's list re-ordered by maximal
+marginal relevance at weights 0, 0.1, ..., 1: relevance is the re-ranker's score min-max scaled
+within the impression, similarity is the cosine of the frozen sentence vectors, the first place
+always goes to the most relevant story, and the first ten places are filled greedily. At each
+weight: nDCG@10, intra-list diversity at 10 (mean pairwise cosine distance), category coverage
+at 10, and nDCG@10's paired change from weight 0, all with intervals over users. The frontier is
+reported; no point on it is chosen.
+
+## The gate's comparisons
+
+`lede rank table` writes, beside the ranking table, a spec and two side files per comparison
+in the shape 03's adapter reads (two-tower against popularity, re-ranker against two-tower),
+with delta 1 point, fixed before either side ran. The gate decides on one boolean per item, so
+each impression's outcome is whether a clicked story is in the first five. Its bootstrap is over
+impressions, not readers, so its interval is narrower than the table's; the table's paired
+deltas over users are the numbers to read, and the gate's record is the decision on file.
 
 ## NRMS, the reference: its own environment
 
