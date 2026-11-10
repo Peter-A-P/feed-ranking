@@ -511,8 +511,9 @@ def rank_table(size: str = typer.Option("large"), n_boot: int = 1000) -> None:
     baselines = json.loads(_results(f"baselines-mind-{size}.json").read_text(encoding="utf-8"))
     w = work_dir(size)
     runs = data_dir() / "runs"
+    # NRMS was run on MIND-large only; its scores are not offered to any other size's table.
     external = {
-        "nrms": [runs / "nrms-out" / "scores.parquet"],
+        "nrms": [runs / "nrms-out" / "scores.parquet"] if size == "large" else [],
         "twotower": sorted((w / "twotower").glob("seed*/scores.parquet")),
         "reranker": [w / "crossenc" / "scores.parquet"],
     }

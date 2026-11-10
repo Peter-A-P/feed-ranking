@@ -17,13 +17,18 @@ T=/root/text-env/bin/lede
 /root/text-env/bin/python -m pytest -q
 echo "ok tests"
 
-$T text embed --size small
-$L train twotower --size small --stage tune
-$L train twotower --size small --stage final
-$T train crossenc --size small --train-groups 20000
-$L rerank sweep --size small --n-boot 50
-$L rank table --size small --n-boot 50
-echo "ok smoke"
+# SMOKE=0 skips the small pass once it has gone through on the same code (2026-11-10: every step
+# passed on MIND-small except the table, which was then offered MIND-large's NRMS scores and
+# refused them, as line_up should).
+if [ "${SMOKE:-1}" = 1 ]; then
+  $T text embed --size small
+  $L train twotower --size small --stage tune
+  $L train twotower --size small --stage final
+  $T train crossenc --size small --train-groups 20000
+  $L rerank sweep --size small --n-boot 50
+  $L rank table --size small --n-boot 50
+  echo "ok smoke"
+fi
 
 $T text embed --size large
 echo "ok text vectors"
