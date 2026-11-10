@@ -21,12 +21,26 @@ ops_app = typer.Typer(no_args_is_help=True, help="Rented-machine guards.")
 rank_app = typer.Typer(no_args_is_help=True, help="Rankers on MIND.")
 eval_app = typer.Typer(no_args_is_help=True, help="The evaluator and its checks.")
 features_app = typer.Typer(no_args_is_help=True, help="The feature pipeline (pipeline.sql).")
+train_app = typer.Typer(no_args_is_help=True, help="The learned rankers, on the rented GPU.")
+text_app = typer.Typer(no_args_is_help=True, help="The frozen sentence encoder.")
+rerank_app = typer.Typer(no_args_is_help=True, help="The diversity re-ranker.")
 app.add_typer(data_app, name="data")
 app.add_typer(ope_app, name="ope")
 app.add_typer(ops_app, name="ops")
 app.add_typer(rank_app, name="rank")
 app.add_typer(eval_app, name="eval")
 app.add_typer(features_app, name="features")
+app.add_typer(train_app, name="train")
+app.add_typer(text_app, name="text")
+app.add_typer(rerank_app, name="rerank")
+
+TF_PACKAGES = ("tensorflow", "keras", "numpy", "faiss-cpu")
+TORCH_PACKAGES = ("torch", "transformers", "tokenizers", "numpy")
+
+
+def _results(name: str) -> Path:
+    return repo_root() / "manifests" / "results" / name
+
 
 MANIFEST = Path("manifests") / "checksums.json"
 
@@ -333,6 +347,7 @@ def ops_pod_up(
     public_key_file: Path = typer.Option(
         Path.home() / ".ssh" / "runpod_smallprint.pub", help="The key the pod lets in"
     ),
+    min_memory_gb: int = typer.Option(48, help="The host's memory floor"),
 ) -> None:
     """Rent one pod with a public IP, wait for its SSH port, print id, host, port and price."""
     from lede import env
@@ -342,7 +357,9 @@ def ops_pod_up(
     env.load()
     pods = Pods(key_from_env())
     key = public_key_file.read_text(encoding="utf-8") if public_key_file.is_file() else ""
-    pod_id, cost = pods.deploy(PodSpec(name, gpu, cloud=cloud, public_key=key))
+    pod_id, cost = pods.deploy(
+        PodSpec(name, gpu, cloud=cloud, public_key=key, min_memory_gb=min_memory_gb)
+    )
     try:
         ssh = pods.wait_ssh(pod_id)
     except BaseException:
@@ -398,6 +415,116 @@ def ops_idle_guard(
     threshold = busy_pct if busy_pct is not None else half_a_core_pct()
     print(f"idle guard: {idle_minutes} min at or under {threshold:.2f}% CPU, {max_hours} h cap")
     guard(IdlePolicy(idle_minutes=idle_minutes, busy_idle_pct=threshold, max_hours=max_hours))
+
+
+@text_app.command("embed")
+def text_embed(size: str = typer.Option("large")) -> None:
+    """Sentence vectors for every story (the text environment)."""
+    from lede.models.prepare import environment, load_mind
+    from lede.models.run_textenc import run
+
+    rec = run(load_mind(size))
+    rec["environment"] = environment(TORCH_PACKAGES)
+    _write_json(_results(f"textenc-mind-{size}.json"), rec)
+    typer.echo(f"text vectors: {rec['stories']} stories in {rec['seconds']:.0f} s")
+
+
+@train_app.command("twotower")
+def train_twotower(
+    size: str = typer.Option("large"),
+    stage: str = typer.Option(..., help="tune (choose on the tuning day) or final"),
+) -> None:
+    """The two-tower: tune writes the choice, final reads it and scores the validation day."""
+    from lede.models import run_twotower as rt
+    from lede.models.prepare import environment, load_mind, load_text_vectors
+
+    m = load_mind(size)
+    text = load_text_vectors(size, m.stories)
+    tuning_path = _results(f"twotower-tuning-mind-{size}.json")
+    if stage == "tune":
+        rec = rt.tune(m, text, log=typer.echo)
+        rec["environment"] = environment(TF_PACKAGES)
+        _write_json(tuning_path, rec)
+        typer.echo(f"chosen: {rec['chosen']}")
+    elif stage == "final":
+        tuning = json.loads(tuning_path.read_text(encoding="utf-8"))
+        rec = rt.final(m, text, tuning, _results(""), log=typer.echo)
+        rec["environment"] = environment(TF_PACKAGES)
+        _write_json(_results(f"twotower-run-mind-{size}.json"), rec)
+    else:
+        raise typer.BadParameter("stage is tune or final")
+
+
+@train_app.command("crossenc")
+def train_crossenc(
+    size: str = typer.Option("large"),
+    train_groups: int = typer.Option(1_000_000, help="Clicks sampled to train on (smoke: fewer)"),
+) -> None:
+    """The re-ranker: fine-tune on the training week, score the validation day (the text
+    environment)."""
+    from lede.models.crossenc import CrossConfig
+    from lede.models.prepare import environment, load_mind
+    from lede.models.run_crossenc import run
+
+    rec = run(load_mind(size), CrossConfig(train_groups=train_groups), log=typer.echo)
+    rec["environment"] = environment(TORCH_PACKAGES)
+    _write_json(_results(f"crossenc-run-mind-{size}.json"), rec)
+
+
+@rerank_app.command("sweep")
+def rerank_sweep(size: str = typer.Option("large"), n_boot: int = 1000) -> None:
+    """The price of variety: MMR over the re-ranker's scores at eleven weights."""
+    import numpy as np
+    import pandas as pd
+
+    from lede.models.prepare import load_mind, load_text_vectors, scored, work_dir
+    from lede.models.stories import candidate_rows
+    from lede.rerank.sweep import sweep
+
+    m = load_mind(size)
+    vectors = load_text_vectors(size, m.stories)
+    rows = candidate_rows(m.dev, m.stories, m.histories)
+    s = pd.read_parquet(work_dir(size) / "crossenc" / "scores.parquet")
+    key = ["impression_id", "position"]
+    merged = rows[key].merge(s, on=key, how="left", validate="1:1")
+    if merged["score"].isna().any() or len(s) != len(rows):
+        raise typer.BadParameter("the re-ranker's scores do not cover the validation day")
+    frame = scored(rows, merged["score"].to_numpy(np.float64))
+    out = sweep(frame, rows["story"].to_numpy(np.int64), vectors, m.stories.category, n_boot=n_boot)
+    out["dataset"] = f"mind-{size}, validation day"
+    _write_json(_results(f"variety-mind-{size}.json"), out)
+    for p in out["points"]:
+        typer.echo(
+            f"weight {p['weight']}: ndcg@10 {p['ndcg@10']['point']:.4f} "
+            f"ild {p['intra_list_diversity@10']['point']:.4f} "
+            f"coverage {p['category_coverage@10']['point']:.2f}"
+        )
+
+
+@rank_app.command("table")
+def rank_table(size: str = typer.Option("large"), n_boot: int = 1000) -> None:
+    """Every ranker on the validation day with paired deltas, and the gate's side files."""
+    from lede.models.prepare import work_dir
+    from lede.report.ranking import build_rankers, gate_files, table
+
+    train, dev, category = _mind(size)
+    baselines = json.loads(_results(f"baselines-mind-{size}.json").read_text(encoding="utf-8"))
+    w = work_dir(size)
+    runs = data_dir() / "runs"
+    external = {
+        "nrms": [runs / "nrms-out" / "scores.parquet"],
+        "twotower": sorted((w / "twotower").glob("seed*/scores.parquet")),
+        "reranker": [w / "crossenc" / "scores.parquet"],
+    }
+    external = {k: v for k, v in external.items() if v and all(p.exists() for p in v)}
+    rankers = build_rankers(train, dev, category, baselines["choices"], external)
+    out = table(rankers, n_boot)
+    out["dataset"] = f"mind-{size}, validation day"
+    _write_json(_results(f"ranking-mind-{size}.json"), out)
+    for p in gate_files(rankers, data_dir() / "gate" / f"mind-{size}", f"ranking-mind-{size}"):
+        typer.echo(f"gate side file {p}")
+    for name, r in out["rankers"].items():
+        typer.echo(f"{name:<11} ndcg@10 {r['ndcg@10']['point']:.4f} auc {r['auc']['point']:.4f}")
 
 
 def main() -> None:
