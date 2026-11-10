@@ -39,8 +39,20 @@ dependencies = [
 # the newest release and requires Keras 3.12 or later; Keras 3 is the line the plain-layer
 # two-tower is written for, and TensorFlow Recommenders (Keras 2 only) is not used.
 tf = [
-  "tensorflow>=2.21,<3; sys_platform == 'linux'",
+  # and-cuda pulls the CUDA and cuDNN wheels TensorFlow is built against, so the rented GPU needs
+  # only a driver.
+  "tensorflow[and-cuda]>=2.21,<3; sys_platform == 'linux'",
   "keras>=3.12,<4",
+]
+# The frozen sentence encoder (story embeddings for the two-tower, the diversity measure and
+# later the simulated reader) and the cross-encoder re-ranker, both small pretrained models from
+# the Hugging Face hub. PyTorch 2.x is the line transformers is built and tested on; transformers
+# major versions change model loading, so one major. Kept out of the tf extra's environment
+# (tool.uv conflicts below): each framework brings its own CUDA wheels at versions that need not
+# agree.
+text = [
+  "torch>=2.10,<3",
+  "transformers>=5,<6",
 ]
 # The index benchmark. faiss-cpu 1.x is the line with the HNSW and IVF-PQ parameters the
 # benchmark sets; numba 0.x compiles the from-scratch HNSW's inner loops; h5py reads
@@ -82,6 +94,11 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["lede"]
 
+[tool.uv]
+# TensorFlow's and PyTorch's CUDA wheels are pinned independently; the rented GPU builds one
+# environment for each (deploy/runpod/pod-setup.sh) rather than asking one to hold both.
+conflicts = [[{ extra = "tf" }, { extra = "text" }]]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
@@ -121,7 +138,7 @@ follow_imports = "skip"
 [[tool.mypy.overrides]]
 module = [
   "tensorflow", "tensorflow.*", "keras", "keras.*", "faiss", "faiss.*", "numba", "numba.*",
-  "h5py", "h5py.*", "pyspark", "pyspark.*", "xgboost", "xgboost.*", "sklearn", "sklearn.*",
+  "h5py", "h5py.*", "torch", "torch.*", "transformers", "transformers.*", "pyspark", "pyspark.*", "xgboost", "xgboost.*", "sklearn", "sklearn.*",
 ]
 ignore_missing_imports = true
 follow_imports = "skip"
