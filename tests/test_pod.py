@@ -87,3 +87,10 @@ def test_the_status_line_says_gone_or_how_the_pod_is() -> None:
     }
     assert status_line(pod) == "RUNNING up 1.5 h gpu 93%"
     assert status_line({"desiredStatus": "EXITED", "runtime": None}) == "EXITED up 0.0 h gpu 0%"
+
+
+def test_a_secret_is_passed_by_reference_never_by_value() -> None:
+    from lede.ops.pod import PodSpec
+
+    m = PodSpec("lede-x", "NVIDIA RTX A5000", secrets=(("HF_TOKEN", "hf_token"),)).mutation()
+    assert '{key: "HF_TOKEN", value: "{{ RUNPOD_SECRET_hf_token }}"}' in m

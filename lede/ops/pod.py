@@ -32,6 +32,9 @@ class PodSpec:
     min_memory_gb: int = 48
     image: str = IMAGE
     public_key: str = ""  # set as PUBLIC_KEY, which the RunPod images write to authorized_keys
+    # Environment variables filled by RunPod from the account's secrets, by secret name: the
+    # value never passes through this machine, only the reference "{{ RUNPOD_SECRET_name }}".
+    secrets: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         if not self.name.startswith(PREFIX):
@@ -54,12 +57,16 @@ class PodSpec:
             "supportPublicIp": "true",
             "startSsh": "true",
         }
+        env = []
         if self.public_key:
             # On 2026-11-08 a pod refused the account's registered key for seven minutes; the
             # key passed with the pod itself does not depend on the account setting reaching it.
-            fields["env"] = (
-                '[{key: "PUBLIC_KEY", value: ' + json.dumps(self.public_key.strip()) + "}]"
-            )
+            env.append('{key: "PUBLIC_KEY", value: ' + json.dumps(self.public_key.strip()) + "}")
+        for var, secret in self.secrets:
+            ref = "{{ RUNPOD_SECRET_" + secret + " }}"
+            env.append("{key: " + json.dumps(var) + ", value: " + json.dumps(ref) + "}")
+        if env:
+            fields["env"] = "[" + ", ".join(env) + "]"
         body = ", ".join(f"{k}: {v}" for k, v in fields.items())
         return (
             f"mutation {{ podFindAndDeployOnDemand(input: {{{body}}}) "

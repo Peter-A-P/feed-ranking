@@ -27,6 +27,10 @@ QUEUE="${QUEUE:-deploy/runpod/nrms-queue.sh}"
 ENVS="${ENVS:-nrms}"
 MIN_MEMORY="${MIN_MEMORY:-48}"
 PUSH_DATA="${PUSH_DATA:-}"
+# HF_SECRET names a RunPod secret holding the Hugging Face token. With it, RunPod puts the token
+# in the pod's environment and the AWS machine is not started (2026-11-10: its spot pool had no
+# capacity, so the copy below could not run).
+HF_SECRET="${HF_SECRET:-}"
 # Not KEY: deploy/aws/common.sh reads KEY for the AWS machine's key (found 2026-11-08, when the
 # token copy below tried the pod's key on the AWS machine).
 POD_KEY="${POD_KEY:-$HOME/.ssh/runpod_smallprint}"
@@ -51,7 +55,7 @@ trap on_exit EXIT
 info=""
 IFS=, read -ra cards <<< "$GPUS"
 for GPU in "${cards[@]}"; do
-  if info=$(uv run --no-sync lede ops pod-up --name "$NAME" --gpu "$GPU" --cloud "$CLOUD" --min-memory-gb "$MIN_MEMORY" 2>"$LOGS/pod-up.err"); then break; fi
+  if info=$(uv run --no-sync lede ops pod-up --name "$NAME" --gpu "$GPU" --cloud "$CLOUD" --min-memory-gb "$MIN_MEMORY" --hf-secret "$HF_SECRET" 2>"$LOGS/pod-up.err"); then break; fi
   info=""
   if ! grep -q "SUPPLY_CONSTRAINT\|no longer any instances\|does not have the resources\|no .* available" "$LOGS/pod-up.err"; then
     echo "pod-up failed on $GPU:"; tail -5 "$LOGS/pod-up.err"; exit 1
@@ -82,7 +86,11 @@ push_hf_token() {
 }
 retry push_code
 retry push_env
-retry push_hf_token
+# The token from the pod's own environment (RunPod's secret), never printed.
+pod_hf_token() {
+  "${SSH[@]}" "umask 077 && tr '\\0' '\\n' < /proc/1/environ | grep '^HF_TOKEN=hf_' > /root/.lede.env"
+}
+if [ -n "$HF_SECRET" ]; then retry pod_hf_token; else retry push_hf_token; fi
 push_data() {
   local f
   for f in $PUSH_DATA; do

@@ -348,6 +348,7 @@ def ops_pod_up(
         Path.home() / ".ssh" / "runpod_smallprint.pub", help="The key the pod lets in"
     ),
     min_memory_gb: int = typer.Option(48, help="The host's memory floor"),
+    hf_secret: str = typer.Option("", help="A RunPod secret holding the Hugging Face token"),
 ) -> None:
     """Rent one pod with a public IP, wait for its SSH port, print id, host, port and price."""
     from lede import env
@@ -358,7 +359,14 @@ def ops_pod_up(
     pods = Pods(key_from_env())
     key = public_key_file.read_text(encoding="utf-8") if public_key_file.is_file() else ""
     pod_id, cost = pods.deploy(
-        PodSpec(name, gpu, cloud=cloud, public_key=key, min_memory_gb=min_memory_gb)
+        PodSpec(
+            name,
+            gpu,
+            cloud=cloud,
+            public_key=key,
+            min_memory_gb=min_memory_gb,
+            secrets=(("HF_TOKEN", hf_secret),) if hf_secret else (),
+        )
     )
     try:
         ssh = pods.wait_ssh(pod_id)
