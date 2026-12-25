@@ -20,6 +20,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from lede.index import hnsw
+from lede.ops.memory import peak_mb
 
 F32 = NDArray[np.float32]
 M = 16
@@ -39,14 +40,6 @@ def cpu_name() -> str:
     except OSError:
         pass
     return platform.processor()
-
-
-def peak_mb() -> float:
-    """The process's peak resident memory; Linux only, as every benchmark is."""
-    for line in Path("/proc/self/status").read_text(encoding="utf-8").splitlines():
-        if line.startswith("VmHWM"):
-            return int(line.split()[1]) / 1024
-    raise RuntimeError("no VmHWM in /proc/self/status")
 
 
 def load_glove(path: Path) -> tuple[F32, F32, NDArray[np.int32]]:

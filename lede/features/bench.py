@@ -4,7 +4,8 @@ The input grows by repeating the impressions with shifted reader ids, so there a
 the same habits, over the same stories. Each run is a fresh process, timed from start to exit by its
 parent, so Spark's time includes starting its Java machine, as a scheduled job's would. Peak memory is
 the largest total held at once by the process and everything it started, sampled five times a
-second. After the timing, both engines' tables are read back and must be the same.
+second, or the run's own peak as the kernel kept it if that is larger: a short run's peak can fall
+between samples. After the timing, both engines' tables are read back and must be the same.
 
     python -m lede.features.bench <engine> <staged dir> <out dir> <cutoff> <half-life>
 """
@@ -23,8 +24,10 @@ import duckdb
 from lede.features.duck import literal
 from lede.features.parity import compare, digests
 from lede.features.sql import Params
+from lede.ops.memory import peak_mb
 
 ENGINES = ("duckdb", "spark")
+PEAK = "own peak MB:"
 
 
 def grow(inputs: dict[str, Path], times: int, out: Path) -> dict[str, Path]:
@@ -87,7 +90,8 @@ def timed(command: list[str], log: Path) -> tuple[float, float]:
         seconds = time.perf_counter() - t
     if p.returncode != 0:
         raise RuntimeError(f"{command[3]} failed; see {log}")
-    return seconds, peak
+    own = log.read_text(encoding="utf-8", errors="replace").rsplit(PEAK, 1)
+    return seconds, max(peak, float(own[1].split()[0]))
 
 
 def bench(
@@ -130,6 +134,7 @@ def main(argv: list[str]) -> None:
     else:
         raise ValueError(f"unknown engine {engine!r}")
     run(inputs, params, Path(out))
+    print(PEAK, peak_mb(), flush=True)
 
 
 if __name__ == "__main__":
