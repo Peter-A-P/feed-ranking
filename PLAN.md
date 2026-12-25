@@ -99,7 +99,8 @@ The sequence is enforced, as 09 sealed its regime schedule:
 1. Train five rankers on KuaiRand's ordinary logs only (popularity, a matrix factorisation, the
    two-tower, the two-tower trained with inverse propensity weights, a gradient-boosted ranker
    on user and item features).
-2. For each, estimate its metric (nDCG@10 and click-through at the top) from the ordinary logs:
+2. For each, estimate its metric (a discounted top-ten click rate, `dcg10`, and click-through at
+   the top, `top100`; changed 2026-12-25, see below) from the ordinary logs:
    naive (the held-out ordinary logs as they are), inverse propensity (propensities estimated
    from exposure frequency by item and user activity, clipped, with the clipping reported),
    self-normalised inverse propensity, and doubly robust (a reward model fitted on the ordinary
@@ -110,6 +111,17 @@ The sequence is enforced, as 09 sealed its regime schedule:
    `sealed/SEALED` exists in the committed history and the file it names hashes to the
    committed value. The truth is computed, the estimates file is committed in full, and the
    error table is written.
+
+**The metric is not nDCG@10 (changed 2026-12-25, before any estimate was made).** nDCG divides
+each list's DCG by that list's own ideal, which is not a sum over person and video pairs, so
+inverse propensity weighting has no unbiased form of it, and it moves with the length of the list,
+which differs between a person's ordinary and random rows. `dcg10` keeps nDCG's discount and its
+cut at ten as the value of a policy: draw 100 videos evenly from the catalogue, let the ranker
+order them, take the discount-weighted click rate of its first ten. `top100` is the click rate of
+a video drawn from the ranker's first 100 of 7,583. Every person counts equally. The headline is
+`dcg10` on tab 1 of the app, the largest, because click rates run from 2 to 99 percent by tab; the
+same estimates over all tabs are sealed beside it. Weights are clipped at the square root of the
+number of rows. `lede/eval/policy.py` has the definitions.
 
 A reader can check the order from the history. The loader cannot stop a person from opening the
 file by hand; the commit order is the evidence, and the README says exactly that.
