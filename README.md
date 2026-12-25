@@ -110,13 +110,15 @@ an index.
 per-reader topic entropy falls below half its starting value, thirty rounds at most, intervals
 over seeds; the headline holds only if it holds under all nine reader assumptions.
 
-| Condition | Rounds to collapse | Topic entropy at round 30 | Catalogue coverage at round 30 | Simulated clicks over 30 rounds | Holds in all nine reader variants |
-|---|---|---|---|---|---|
-| Naive retraining | | | | | |
-| Propensity-weighted retraining | | | | | |
-| Five percent exploration | | | | | |
-| Weighted and exploration | | | | | |
-| Diversity re-ranker at serving only | | | | | |
+<!-- table:collapse -->
+| Condition | Rounds to collapse | Topic entropy, round 0 | Round 30 | Round 30, the model's own ten | Share of stories shown, round 30 | Clicks, rounds 1 to 30 | Against naive, over the nine reader variants |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Naive retraining |  |  |  |  |  |  |  |
+| Propensity-weighted retraining |  |  |  |  |  |  |  |
+| Five percent exploration |  |  |  |  |  |  |  |
+| Weighted and exploration |  |  |  |  |  |  |  |
+| Diversity re-ranker at serving only |  |  |  |  |  |  |  |
+<!-- /table:collapse -->
 
 **What does variety cost?** The re-ranker's list re-ordered with a growing weight on being
 different from the stories above it. List diversity is the mean distance between the first ten

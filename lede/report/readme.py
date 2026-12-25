@@ -14,6 +14,8 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
+from lede.report import simulator
+
 RANKING_ROWS = (
     ("popularity", "Popularity"),
     ("recency", "Recency-weighted popularity"),
@@ -218,6 +220,10 @@ def engines(results: Path) -> str:
     )
 
 
+def collapse(results: Path) -> str:
+    return _table(simulator.HEAD, simulator.rows(_read(results, "simulator-runs.json"), _iv))
+
+
 def first_commit(repo: Path) -> Callable[[str], str]:
     """The short hash of the commit that added a file, or empty where history is missing."""
 
@@ -244,6 +250,7 @@ def tables(repo: Path) -> dict[str, str]:
         "index": index(r),
         "index-mind": index(r, "mind"),
         "engines": engines(r),
+        "collapse": collapse(r),
     }
 
 
