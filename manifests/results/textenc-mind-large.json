@@ -1,0 +1,17 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "stories": 104151,
+  "dim": 384,
+  "seconds": 40.31393361091614,
+  "environment": {
+    "python": "3.12.16",
+    "machine": "x86_64",
+    "torch": "2.15.0",
+    "transformers": "5.22.2",
+    "tokenizers": "0.23.3",
+    "numpy": "2.5.4",
+    "gpu": "NVIDIA RTX A6000, 595.112.07, 49140 MiB",
+    "cpu": "AMD EPYC 7543 32-Core Processor x 128"
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "fit_clicks": 189519,
+  "tuning_day_impressions": 30270,
+  "configurations": {
+    "t0.05-logq": {
+      "config": {
+        "temperature": 0.05,
+        "logq": true,
+        "dim": 128,
+        "hidden": 256,
+        "category_dim": 32,
+        "batch": 2048,
+        "epochs": 5,
+        "learning_rate": 0.001
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "loss": 8.277596883151842,
+          "seconds": 2.4924652576446533,
+          "tuning_day_ndcg@10": 0.3104254999692691
+        },
+        {
+          "epoch": 2,
+          "loss": 7.582471541736437,
+          "seconds": 1.4354665279388428,
+          "tuning_day_ndcg@10": 0.3163949234214316
+        },
+        {
+          "epoch": 3,
+          "loss": 7.381618572318035,
+          "seconds": 1.46791410446167,
+          "tuning_day_ndcg@10": 0.3163781352843279
+        },
+        {
+          "epoch": 4,
+          "loss": 7.289488942726798,
+          "seconds": 1.3900306224822998,
+          "tuning_day_ndcg@10": 0.3219218374905466
+        },
+        {
+          "epoch": 5,
+          "loss": 7.228448199189228,
+          "seconds": 1.3393166065216064,
+          "tuning_day_ndcg@10": 0.32068361581560345
+        }
+      ]
+    },
+    "t0.1-logq": {
+      "config": {
+        "temperature": 0.1,
+        "logq": true,
+        "dim": 128,
+        "hidden": 256,
+        "category_dim": 32,
+        "batch": 2048,
+        "epochs": 5,
+        "learning_rate": 0.001
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "loss": 8.19416023855624,
+          "seconds": 1.948477029800415,
+          "tuning_day_ndcg@10": 0.31379120008554523
+        },
+        {
+          "epoch": 2,
+          "loss": 7.549001299816629,
+          "seconds": 1.4168469905853271,
+          "tuning_day_ndcg@10": 0.3152995564238498
+        },
+        {
+          "epoch": 3,
+          "loss": 7.351190945376521,
+          "seconds": 1.4402437210083008,
+          "tuning_day_ndcg@10": 0.3204060664729843
+        },
+        {
+          "epoch": 4,
+          "loss": 7.262497124464615,
+          "seconds": 1.4613146781921387,
+          "tuning_day_ndcg@10": 0.3246064974002248
+        },
+        {
+          "epoch": 5,
+          "loss": 7.203194856643677,
+          "seconds": 1.5017642974853516,
+          "tuning_day_ndcg@10": 0.3217570659444282
+        }
+      ]
+    },
+    "t0.05-nologq": {
+      "config": {
+        "temperature": 0.05,
+        "logq": false,
+        "dim": 128,
+        "hidden": 256,
+        "category_dim": 32,
+        "batch": 2048,
+        "epochs": 5,
+        "learning_rate": 0.001
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "loss": 7.477316711259925,
+          "seconds": 1.9327914714813232,
+          "tuning_day_ndcg@10": 0.3582048276975775
+        },
+        {
+          "epoch": 2,
+          "loss": 7.2807310560475225,
+          "seconds": 1.3414037227630615,
+          "tuning_day_ndcg@10": 0.3662272663472819
+        },
+        {
+          "epoch": 3,
+          "loss": 7.200712592705436,
+          "seconds": 1.3838083744049072,
+          "tuning_day_ndcg@10": 0.36779776055023444
+        },
+        {
+          "epoch": 4,
+          "loss": 7.148141358209693,
+          "seconds": 1.4053077697753906,
+          "tuning_day_ndcg@10": 0.3687651220458367
+        },
+        {
+          "epoch": 5,
+          "loss": 7.106927622919497,
+          "seconds": 1.4482102394104004,
+          "tuning_day_ndcg@10": 0.3718910393203044
+        }
+      ]
+    },
+    "t0.1-nologq": {
+      "config": {
+        "temperature": 0.1,
+        "logq": false,
+        "dim": 128,
+        "hidden": 256,
+        "category_dim": 32,
+        "batch": 2048,
+        "epochs": 5,
+        "learning_rate": 0.001
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "loss": 7.388225508772808,
+          "seconds": 1.932891607284546,
+          "tuning_day_ndcg@10": 0.368954122542568
+        },
+        {
+          "epoch": 2,
+          "loss": 7.212695593419283,
+          "seconds": 1.4243495464324951,
+          "tuning_day_ndcg@10": 0.37455608594278705
+        },
+        {
+          "epoch": 3,
+          "loss": 7.140025366907534,
+          "seconds": 1.4909119606018066,
+          "tuning_day_ndcg@10": 0.37271116648461994
+        },
+        {
+          "epoch": 4,
+          "loss": 7.088219145069951,
+          "seconds": 1.4691781997680664,
+          "tuning_day_ndcg@10": 0.37502892943040933
+        },
+        {
+          "epoch": 5,
+          "loss": 7.046894228976706,
+          "seconds": 1.397907018661499,
+          "tuning_day_ndcg@10": 0.37734188207536895
+        }
+      ]
+    }
+  },
+  "chosen": {
+    "configuration": "t0.1-nologq",
+    "epochs": 5,
+    "tuning_day_ndcg@10": 0.37734188207536895,
+    "rule": "highest mean ndcg@10 on the tuning day over configurations and epochs"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "machine": "x86_64",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "numpy": "2.5.4",
+    "faiss-cpu": "1.15.1",
+    "gpu": "NVIDIA RTX A6000, 595.112.07, 49140 MiB",
+    "cpu": "AMD EPYC 7543 32-Core Processor x 128"
+  }
+}

@@ -168,8 +168,14 @@ def retrieval(results: Path) -> str:
     d = _read(results, "retrieval-mind-large.json")
     rows = []
     for key, label in (("exact", "Exact search"), ("hnsw", "FAISS HNSW")):
-        r = {} if d is None else d[key]
-        rows.append([label, *(_iv(r.get(f"recall@{k}")) for k in (50, 100, 200))])
+        rows.append(
+            [
+                label,
+                *("" if d is None else _iv(d["recall"][str(k)][key], 3) for k in (50, 100, 200)),
+            ]
+        )
+    chance = ["" if d is None else f"{k / d['pool_stories']:.3f}" for k in (50, 100, 200)]
+    rows.append(["Chance", *chance])
     return _table(["Search", "Recall@50", "Recall@100", "Recall@200"], rows)
 
 
@@ -208,6 +214,8 @@ def tables(repo: Path) -> dict[str, str]:
     r = repo / "manifests" / "results"
     return {
         "ranking": ranking(r),
+        "retrieval": retrieval(r),
+        "variety": variety(r),
         "sealed-estimators": sealed_estimators(r, first_commit(repo)),
         "sealed-rankers": sealed_rankers(r),
         "index": index(r),

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from lede.eval import retrieval as rt
+from lede.models.run_twotower import day_pool, popularity_ranks
 
 # Pool of four stories on the unit circle; one reader pointing at story 0.
 POOL = np.array([[1, 0], [0.8, 0.6], [0, 1], [-1, 0]], dtype=np.float32)
@@ -38,3 +40,31 @@ def test_hnsw_returns_the_exact_neighbours_on_a_small_pool() -> None:
     neigh, params = rt.faiss_hnsw(POOL, READERS, 4)
     np.testing.assert_array_equal(neigh[0], [0, 1, 2, 3])
     assert int(params["ef_search"]) >= 4
+
+
+def test_a_day_is_read_into_a_pool_and_popularity_ranks_it() -> None:
+    rows = pd.DataFrame(
+        {
+            "r": [3, 3, 3, 8, 8],
+            "user": [40, 40, 40, 7, 7],
+            "story": [90, 20, 50, 20, 60],
+            "label": [0, 1, 1, 0, 1],
+        }
+    )
+    day = day_pool(rows)
+    assert day.stories.tolist() == [20, 50, 60, 90]
+    assert day.impression_user.tolist() == [40, 7]
+    assert day.readers[day.clicks.reader].tolist() == [40, 40, 7]
+    assert day.stories[day.clicks.pool_row].tolist() == [20, 50, 60]
+    assert day.clicks.impression.tolist() == [0, 0, 1]
+    # Clicks before the day: 60 three times, 20 twice, 90 once, 50 never.
+    before = np.array([60, 60, 60, 20, 20, 90, 11])
+    assert popularity_ranks(day, before, 100).tolist() == [1, 3, 0]
+
+
+def test_popularity_does_not_count_every_unclicked_story_as_a_hit() -> None:
+    n = 1000
+    rows = pd.DataFrame({"r": range(n), "user": 1, "story": range(n), "label": 1})
+    ranks = popularity_ranks(day_pool(rows), np.array([5]), n)
+    assert ranks[5] == 0
+    assert sorted(ranks.tolist()) == list(range(n))

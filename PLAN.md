@@ -74,7 +74,9 @@ file that holds neither positions nor propensities.
 
 Retrieval is a two-tower model (a user tower over the click history, a story tower over title,
 abstract and category) trained with an in-batch sampled softmax and a log-frequency correction,
-in **Keras 3 on the TensorFlow backend**. Candidates come from an index over the story tower's
+in **Keras 3 on the TensorFlow backend**. (Changed 2026-12-25: the tuning day chose the loss without
+the correction, nDCG@10 0.380 against 0.317 for the best corrected run, by the rule fixed before
+any run; `docs/models.md` has all four configurations.) Candidates come from an index over the story tower's
 embeddings. Re-ranking is a cross-encoder (a small pretrained text encoder over the user's
 recent history titles and the candidate) fine-tuned on the training week. The NRMS reference
 model from Microsoft's recommenders repository is rerun here as the anchor: if it does not land

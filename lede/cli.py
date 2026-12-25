@@ -530,9 +530,10 @@ def text_embed(size: str = typer.Option("large")) -> None:
 @train_app.command("twotower")
 def train_twotower(
     size: str = typer.Option("large"),
-    stage: str = typer.Option(..., help="tune (choose on the tuning day) or final"),
+    stage: str = typer.Option(..., help="tune (choose on the tuning day), final or recall"),
 ) -> None:
-    """The two-tower: tune writes the choice, final reads it and scores the validation day."""
+    """The two-tower: tune writes the choice, final reads it and scores the validation day.
+    Recall compares the configurations over the tuning day's pool, after the fact."""
     from lede.models import run_twotower as rt
     from lede.models.prepare import environment, load_mind, load_text_vectors
 
@@ -549,8 +550,13 @@ def train_twotower(
         rec = rt.final(m, text, tuning, _results(""), log=typer.echo)
         rec["environment"] = environment(TF_PACKAGES)
         _write_json(_results(f"twotower-run-mind-{size}.json"), rec)
+    elif stage == "recall":
+        tuning = json.loads(tuning_path.read_text(encoding="utf-8"))
+        rec = rt.tuning_recall(m, text, tuning, log=typer.echo)
+        rec["environment"] = environment(TF_PACKAGES)
+        _write_json(_results(f"twotower-tuning-recall-mind-{size}.json"), rec)
     else:
-        raise typer.BadParameter("stage is tune or final")
+        raise typer.BadParameter("stage is tune, final or recall")
 
 
 @train_app.command("crossenc")

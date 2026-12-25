@@ -66,6 +66,18 @@ bootstrap intervals over users, paired deltas on identical impressions.
 | Two-tower plus cross-encoder |  |  |  |  |  |
 <!-- /table:ranking -->
 
+**Does the first stage find the clicked story at all? Seldom.** The share of a reader's clicks found
+among the stories nearest to them, out of all 6,997 shown on the validation day. It is four to six
+times chance, and the approximate index loses almost nothing against exact search.
+
+<!-- table:retrieval -->
+| Search | Recall@50 | Recall@100 | Recall@200 |
+| --- | --- | --- | --- |
+| Exact search | 0.040 [0.040, 0.041] | 0.070 [0.069, 0.071] | 0.117 [0.116, 0.118] |
+| FAISS HNSW | 0.040 [0.040, 0.041] | 0.070 [0.069, 0.071] | 0.117 [0.116, 0.118] |
+| Chance | 0.007 | 0.014 | 0.029 |
+<!-- /table:retrieval -->
+
 **What does a hand-written index give up?** GloVe-100, 1,183,514 vectors, each index at the
 narrowest search that finds nine in ten of the true ten nearest. One query at a time on one
 thread of an AWS m6i.4xlarge (Intel Xeon Platinum 8375C).
@@ -92,7 +104,27 @@ over seeds; the headline holds only if it holds under all nine reader assumption
 | Weighted and exploration | | | | | |
 | Diversity re-ranker at serving only | | | | | |
 
-**The price of variety, retrieval recall and DuckDB against Spark** follow in the same shape, each with its interval and the machine it was measured on.
+**What does variety cost?** The re-ranker's list re-ordered with a growing weight on being
+different from the stories above it. List diversity is the mean distance between the first ten
+stories' sentence vectors.
+
+<!-- table:variety -->
+| Variety weight | nDCG@10 | List diversity | Categories in the ten |
+| --- | --- | --- | --- |
+| 0.0 |  |  |  |
+| 0.1 |  |  |  |
+| 0.2 |  |  |  |
+| 0.3 |  |  |  |
+| 0.4 |  |  |  |
+| 0.5 |  |  |  |
+| 0.6 |  |  |  |
+| 0.7 |  |  |  |
+| 0.8 |  |  |  |
+| 0.9 |  |  |  |
+| 1.0 |  |  |  |
+<!-- /table:variety -->
+
+**DuckDB against Spark** follows in the same shape, with the machine it was measured on.
 
 ## What this does not do
 

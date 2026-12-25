@@ -138,6 +138,27 @@ the correction, and the tuning day is allowed to overrule it. Seed 0 is named in
 one the retrieval table, the index benchmark and the gate use. The two-tower uses only MIND's
 history column for the reader, as NRMS does, so the two are compared on the same information.
 
+**What the tuning day chose** (2026-12-25, RTX A6000, `twotower-tuning-mind-large.json`). The plan's
+correction lost, so the two-tower runs without it. Best epoch of each on the tuning day:
+
+| Configuration | Best epoch | nDCG@10 |
+|---|---|---|
+| Temperature 0.05, corrected | 1 | 0.3172 |
+| Temperature 0.1, corrected | 1 | 0.3123 |
+| Temperature 0.05, not corrected | 4 | 0.3766 |
+| **Temperature 0.1, not corrected** | **4** | **0.3801** |
+
+These are means over one day with one seed, used to choose, so they carry no interval. The gap is
+large, and both corrected runs got worse after their first epoch. MIND-small chose the same
+configuration.
+
+**The choice was made on ranking, not on retrieval.** nDCG inside an impression asks which of the
+stories already on the page was clicked. Recall over the pool asks which of the whole day's stories was,
+and there popularity matters more. Without the correction a popular story is pushed down as a frequent
+negative, so the choice may have cost recall. `lede train twotower --stage recall` compares all four on the
+tuning day's pool, beside popularity and chance. It was added after the validation-day recall was
+read, and it changes no choice.
+
 ## The re-ranker: a fine-tuned cross-encoder
 
 `lede/models/crossenc.py`. Each pair is `[CLS] history [SEP] candidate [SEP]` in the order the
@@ -154,6 +175,14 @@ them; finding candidates in the whole day's pool is the two-tower's job and has 
 (retrieval recall, below). The ranking table's "two-tower plus re-ranker" row is the re-ranker's
 order over the impression.
 
+**The re-ranker's scores were rounded, found 2026-12-25.** The first MIND-large run scored with the
+model's last layer in bf16, which keeps about three significant digits. Its 14,085,557 scores took 3,439
+different values, and 24 percent of candidates tied with another in their impression (77 percent on
+MIND-small). A tie is broken by a fixed order that knows nothing of the story, so the run's ranking
+and variety tables were not published. The encoder still runs in bf16; the last layer now runs in 32 bits
+when scoring, and a test fails if scores collapse again. Training is unchanged, nothing was chosen on
+the first run's numbers, and the rerun uses the same seed. The model is now saved.
+
 ## Retrieval recall and the index
 
 `lede/eval/retrieval.py`. The pool is every story shown in any impression on the validation day.
@@ -161,6 +190,11 @@ For each impression, recall@k is the share of its clicks among the reader's k ne
 stories by cosine, from the two-tower's seed 0. Exact search ranks the whole pool; FAISS
 `IndexHNSWFlat` (M 32, efConstruction 200, efSearch 256, inner product on unit vectors) returns
 its approximate 200, and the recall it loses is the paired difference, with intervals over users.
+
+**Run 2026-12-25** (`retrieval-mind-large.json`): 6,997 stories, 255,990 readers, 574,845 clicks.
+Exact recall is 0.040, 0.070 and 0.117 at 50, 100 and 200, against 0.007, 0.014 and 0.029 for a random
+draw. The index's recall differs from exact search's by at most 0.0002 at any depth. So the index is not
+the weak part; the two-tower is.
 
 ## The price of variety
 
