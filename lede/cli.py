@@ -23,8 +23,10 @@ eval_app = typer.Typer(no_args_is_help=True, help="The evaluator and its checks.
 features_app = typer.Typer(no_args_is_help=True, help="The feature pipeline (pipeline.sql).")
 train_app = typer.Typer(no_args_is_help=True, help="The learned rankers, on the rented GPU.")
 text_app = typer.Typer(no_args_is_help=True, help="The frozen sentence encoder.")
+index_app = typer.Typer(no_args_is_help=True, help="The index benchmark.")
 rerank_app = typer.Typer(no_args_is_help=True, help="The diversity re-ranker.")
 app.add_typer(data_app, name="data")
+app.add_typer(index_app, name="index")
 app.add_typer(ope_app, name="ope")
 app.add_typer(ops_app, name="ops")
 app.add_typer(rank_app, name="rank")
@@ -36,6 +38,7 @@ app.add_typer(rerank_app, name="rerank")
 
 TF_PACKAGES = ("tensorflow", "keras", "numpy", "faiss-cpu")
 OPE_PACKAGES = ("tensorflow", "keras", "xgboost", "numpy", "scipy")
+INDEX_PACKAGES = ("faiss-cpu", "numba", "numpy", "h5py")
 TORCH_PACKAGES = ("torch", "transformers", "tokenizers", "numpy")
 
 
@@ -523,6 +526,33 @@ def train_crossenc(
     rec = run(load_mind(size), CrossConfig(train_groups=train_groups), log=typer.echo)
     rec["environment"] = environment(TORCH_PACKAGES)
     _write_json(_results(f"crossenc-run-mind-{size}.json"), rec)
+
+
+@index_app.command("bench")
+def index_bench(
+    kind: str = typer.Argument(
+        ..., help="scratch, faiss-hnsw-1, faiss-hnsw-all, faiss-ivfpq, faiss-flat"
+    ),
+    limit: int = typer.Option(0, help="Only the first vectors, for a trial; exact answers remade"),
+) -> None:
+    """One index on GloVe-100, alone in this process; run nothing else on the machine."""
+    from lede.index import bench
+    from lede.index.hnsw import exact
+    from lede.models.prepare import environment
+
+    x, q, truth = bench.load_glove(data_dir() / "raw" / "glove-100-angular.hdf5")
+    if limit:
+        x, q = x[:limit], q[:1000]
+        truth = exact(x, q, bench.K)
+    out = bench.run(kind, x, q, truth)
+    out["dataset"] = "glove-100-angular"
+    out["environment"] = environment(INDEX_PACKAGES)
+    name = f"index-glove-{kind}{'-trial' if limit else ''}.json"
+    _write_json(data_dir() / "runs" / name if limit else _results(name), out)
+    typer.echo(f"{kind}: built in {out['build_seconds']:.1f} s, {out['index_mb']:.0f} MB")
+    for p in out["points"]:
+        width = p.get("ef", p.get("probes", 0))
+        typer.echo(f"  {width:>4} recall {p['recall@10']:.4f} p50 {p['p50_ms']:.3f} ms")
 
 
 @rerank_app.command("sweep")
