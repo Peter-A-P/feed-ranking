@@ -1,0 +1,32 @@
+{
+  "status": "made after the reveal; it explains the errors and was not predicted",
+  "same_videos_tab1": {
+    "videos": 1107,
+    "at_least_rows_in_each_log": 50,
+    "mean_click_rate_when_the_platform_chose": 0.4978508225946132,
+    "mean_click_rate_when_chance_chose": 0.24609752466211784,
+    "rank_correlation": 0.2583154694228632
+  },
+  "truth_dcg10_tab1_by_exposure_assumption": {
+    "popularity": {
+      "even": 0.2600945319783339,
+      "observed": 0.26040992728396495
+    },
+    "mf": {
+      "even": 0.21554562212057748,
+      "observed": 0.21556301626269492
+    },
+    "twotower": {
+      "even": 0.20811651267371406,
+      "observed": 0.2076829450474409
+    },
+    "twotower_ipw": {
+      "even": 0.1907756774725302,
+      "observed": 0.19069192678806227
+    },
+    "gbdt": {
+      "even": 0.20119920142515088,
+      "observed": 0.201517290379261
+    }
+  }
+}
