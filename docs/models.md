@@ -215,6 +215,10 @@ each impression's outcome is whether a clicked story is in the first five. Its b
 impressions, not readers, so its interval is narrower than the table's; the table's paired
 deltas over users are the numbers to read, and the gate's record is the decision on file.
 
+**Two-tower against popularity: pass** (2026-12-25, `gate/ledger.jsonl`, record `ca21513c`). A clicked
+story is in the first five for 53.5 percent of impressions against 42.8, a difference of +10.7 points
+[+10.5, +10.9] over 376,471 impressions, seed 0.
+
 ## NRMS, the reference: its own environment
 
 **Found 2026-11-07.** Microsoft's `recommenders` package, which holds the NRMS reference code,
