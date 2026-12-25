@@ -30,6 +30,7 @@ def run(
     groups = click_groups(week, cfg.npratio, cfg.seed)
     del week
     model, record = ce.train(enc, groups, cfg, log=log)
+    model.save_pretrained(work_dir(m.size) / "crossenc" / "model")  # type: ignore[attr-defined]
     test = candidate_rows(m.dev, m.stories, m.histories)
     t1 = time.time()
     s = ce.score(

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from lede.eval.metrics import Scored
 from lede.models.textenc import Ragged, pair_batch
@@ -61,3 +62,32 @@ def test_gate_side_files_have_the_adapters_shape(tmp_path: Path) -> None:
     assert suite["suite"] == GATE_SUITE and suite["outcomes"] == {"4": True, "9": True}
     assert all(isinstance(v, str) for v in side["source"].values())
     assert "outcomes_file" in (tmp_path / "twotower-vs-popularity" / "spec.yaml").read_text()
+
+
+def test_the_rerankers_scores_are_not_rounded_to_half_precision() -> None:
+    """The bug of 2026-12-25: a last layer in bf16 leaves nearby candidates tied."""
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("transformers")
+    from transformers import BertConfig, BertForSequenceClassification
+
+    from lede.models.crossenc import full_precision_logits
+    from lede.models.textenc import device
+
+    torch.manual_seed(0)
+    cfg = BertConfig(
+        vocab_size=500,
+        hidden_size=32,
+        num_hidden_layers=1,
+        num_attention_heads=2,
+        intermediate_size=64,
+        num_labels=1,
+    )
+    model = BertForSequenceClassification(cfg).to(device()).eval()
+    ids = torch.randint(1, 500, (512, 12), device=device())
+    batch = {"input_ids": ids, "attention_mask": torch.ones_like(ids)}
+    with torch.inference_mode():
+        got = full_precision_logits(model, batch)
+        exact = model(**batch).logits.view(-1)
+    assert got.dtype == torch.float32
+    assert len(torch.unique(got)) > 500
+    assert torch.allclose(got, exact, atol=0.02)

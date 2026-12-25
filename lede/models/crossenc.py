@@ -22,6 +22,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass
+from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
@@ -178,6 +179,18 @@ def train(
     return model.eval(), record
 
 
+def full_precision_logits(model: Any, batch: dict[str, Any]) -> Any:
+    """The encoder in bf16, the last layer in 32 bits. bf16 keeps about three significant digits:
+    with the last layer in it, the 14 million scores of 2026-12-25 took 3,439 values and 24
+    percent of candidates tied with another in their impression."""
+    import torch
+
+    with torch.autocast(device_type=device(), dtype=torch.bfloat16):
+        pooled = model.bert(**batch).pooler_output
+    with torch.autocast(device_type=device(), enabled=False):
+        return model.classifier(model.dropout(pooled.float())).view(-1)
+
+
 def score(
     model: object,
     enc: Encoded,
@@ -199,8 +212,7 @@ def score(
                 "token_type_ids": torch.as_tensor(types, device=device()),
                 "attention_mask": torch.as_tensor(mask, device=device()),
             }
-            with torch.autocast(device_type=device(), dtype=torch.bfloat16):
-                logits = model(**batch).logits.view(-1).float()  # type: ignore[operator]
+            logits = full_precision_logits(model, batch)
             out[done : done + len(logits)] = logits.cpu().numpy()
             done += len(logits)
             if done // cfg.score_batch % 500 == 0:

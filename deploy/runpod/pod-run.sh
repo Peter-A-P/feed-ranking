@@ -77,11 +77,13 @@ push_env() {
   } | "${SSH[@]}" "umask 077 && cat > /root/lede/.env"
 }
 push_hf_token() {
+  # Stopped again only if this started it: a benchmark may be running there.
+  local ok=0 was_up=""
+  (. deploy/aws/common.sh; host) >/dev/null 2>&1 && was_up=1
   bash deploy/aws/provision.sh start >/dev/null || return 1
-  local ok=0
   (. deploy/aws/common.sh; on 'cat ~/.lede.env') |
     "${SSH[@]}" "umask 077 && cat > /root/.lede.env && grep -q '^HF_TOKEN=hf_' /root/.lede.env" || ok=1
-  bash deploy/aws/provision.sh stop >/dev/null
+  [ -n "$was_up" ] || bash deploy/aws/provision.sh stop >/dev/null
   return "$ok"  # the copy's status, not the stop's
 }
 retry push_code
@@ -100,10 +102,10 @@ push_data() {
 }
 retry push_data
 # The queue runs in its own session with no terminal, so it outlives the ssh call that started
-# it, and the start counts only once the log has a line in it (17 lost an hour and a half to an
+# it (the settings are exported, so the queue sees SMOKE as well as the setup), and the start counts only once the log has a line in it (17 lost an hour and a half to an
 # empty log taken for a running queue).
 start() {
-  "${SSH[@]}" "cd /root/lede && test -s /root/run.log || { setsid nohup bash -c 'MAX_HOURS=${MAX_HOURS:-11} ENVS=$ENVS SMOKE=${SMOKE:-1} bash deploy/runpod/pod-setup.sh && bash $QUEUE; echo ALLDONE \$?' > /root/run.log 2>&1 < /dev/null & disown; }" &&
+  "${SSH[@]}" "cd /root/lede && test -s /root/run.log || { setsid nohup bash -c 'export MAX_HOURS=${MAX_HOURS:-11} ENVS=$ENVS SMOKE=${SMOKE:-1}; bash deploy/runpod/pod-setup.sh && bash $QUEUE; echo ALLDONE \$?' > /root/run.log 2>&1 < /dev/null & disown; }" &&
     for _ in 1 2 3 4 5 6; do sleep 10; "${SSH[@]}" "test -s /root/run.log" && return 0; done
   echo "the queue left no log line within a minute"; return 1
 }
@@ -141,10 +143,13 @@ if [ -f "$LOGS/$NAME.tar" ]; then
   # The manifests go into the repository; scores, vectors and run records stay in the data dir.
   T="$LOGS/$NAME.tar"
   tar --force-local -xf "$T" manifests
-  if tar --force-local -tf "$T" | grep -q '^data/'; then
+  # The listing is read whole first: `tar | grep -q` stops tar at the first match, and pipefail
+  # then calls that a failure (2026-12-25: the data was in the tar and was not extracted).
+  members=$(tar --force-local -tf "$T")
+  if grep -q '^data/' <<< "$members"; then
     tar --force-local -xf "$T" -C "$DATA" --strip-components=1 data
   fi
-  if tar --force-local -tf "$T" | grep -q '^nrms-out/'; then
+  if grep -q '^nrms-out/' <<< "$members"; then
     mkdir -p "$DATA/runs" && tar --force-local -xf "$T" -C "$DATA/runs" nrms-out
   fi
 fi
