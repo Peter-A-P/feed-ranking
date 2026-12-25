@@ -85,11 +85,11 @@ thread of an AWS m6i.4xlarge (Intel Xeon Platinum 8375C).
 <!-- table:index -->
 | Index | Build (threads) | Size | Search width | Recall@10 | p50 | p99 |
 | --- | --- | --- | --- | --- | --- | --- |
-| HNSW from scratch |  |  |  |  |  |  |
-| FAISS HNSW, built on one thread |  |  |  |  |  |  |
-| FAISS HNSW, built on all threads |  |  |  |  |  |  |
-| FAISS IVF-PQ, 100 rescored |  |  |  |  |  |  |
-| FAISS exact search |  |  |  |  |  |  |
+| HNSW from scratch | 246 s (1) | 619 MB | ef 640 | 0.922 [0.920, 0.925] | 1.15 ms | 1.45 ms |
+| FAISS HNSW, built on one thread | 266 s (1) | 614 MB | ef 640 | 0.916 [0.913, 0.919] | 1.32 ms | 1.67 ms |
+| FAISS HNSW, built on all threads | 29 s (16) | 614 MB | ef 640 | 0.916 [0.913, 0.919] | 1.29 ms | 1.64 ms |
+| FAISS IVF-PQ, 100 rescored | 70 s (16) | 491 MB | 256 lists | 0.936 [0.934, 0.938] | 1.32 ms | 1.58 ms |
+| FAISS exact search | 0 s (1) | 451 MB | all | 1.000 [1.000, 1.000] | 36.01 ms | 40.12 ms |
 <!-- /table:index -->
 
 **How fast does a self-trained feed narrow?** A simulator fitted to MIND: rounds until mean
