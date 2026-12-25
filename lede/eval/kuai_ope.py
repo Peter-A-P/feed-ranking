@@ -92,15 +92,12 @@ def train_rankers(
         log(f"{name}: {tried[name]} -> {choice}")
         return choice
 
-    tried["mf"] = {
-        str(reg): auc(
-            tune.click,
-            mf.fit(fit.user, fit.item, fit.click, n_u, n_i, reg=reg, seed=seed).pairs(
-                tune.user, tune.item
-            ),
-        )
-        for reg in MF_REG
-    }
+    def mf_auc(reg: float) -> float:
+        f = mf.fit(fit.user, fit.item, fit.click, n_u, n_i, reg=reg, seed=seed)
+        return auc(tune.click, f.pairs(tune.user, tune.item))
+
+    with ThreadPoolExecutor(len(MF_REG)) as pool:
+        tried["mf"] = dict(zip(map(str, MF_REG), pool.map(mf_auc, MF_REG), strict=True))
     out["mf"] = mf.fit(r.user, r.item, r.click, n_u, n_i, reg=float(best("mf")), seed=seed)
 
     tried["gbdt"] = {

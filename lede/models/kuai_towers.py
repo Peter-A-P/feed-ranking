@@ -77,7 +77,10 @@ def build(k: Kuai, cfg: KuaiTowerConfig, seed: int) -> Any:
 
         def call(self, inputs: Any) -> Any:
             u, v = self.person(inputs[0]), self.video(inputs[1])
-            return ops.sum(u[:, :-1] * v[:, :-1], axis=-1) + u[:, -1] + v[:, -1]
+            # One column, not a flat vector: Keras averages a loss over its last axis before it
+            # applies sample weights, so on a flat output the weights did nothing (2026-12-25).
+            dot = ops.sum(u[:, :-1] * v[:, :-1], axis=-1, keepdims=True)
+            return dot + u[:, -1:] + v[:, -1:]
 
     model = Towers()
     model((np.zeros(2, dtype=np.int32), np.zeros(2, dtype=np.int32)))
@@ -101,7 +104,7 @@ def train(
     for epoch in range(1, epochs + 1):
         o = rng.permutation(len(r))
         w = None if weight is None else weight[o].astype(np.float32)
-        y = r.click[o].astype(np.float32)
+        y = r.click[o, None].astype(np.float32)
         model.fit(
             (r.user[o], r.item[o]),
             y,

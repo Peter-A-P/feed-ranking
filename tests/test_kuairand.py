@@ -139,6 +139,21 @@ def test_the_towers_learn_taste_with_and_without_weights(kuai: kr.Kuai) -> None:
         assert _auc(h.click, kt.vectors(model, kuai).pairs(h.user, h.item)) > 0.7
 
 
+def test_the_weights_reach_the_loss(kuai: kr.Kuai) -> None:
+    """Weight on the clicked rows alone must teach the towers that everything is clicked."""
+    pytest.importorskip("tensorflow")
+    from lede.models import kuai_towers as kt
+
+    cfg = kt.KuaiTowerConfig(dim=8, hidden=16, batch=256, learning_rate=1e-2)
+    r, h = kuai.train, kuai.held_out
+    mean = {}
+    for name, w in (("even", None), ("clicks", 2.0 * r.click)):
+        model = kt.build(kuai, cfg, seed=0)
+        kt.train(model, r, cfg, epochs=4, seed=0, weight=w)
+        mean[name] = float(kt.vectors(model, kuai).pairs(h.user, h.item).mean())
+    assert mean["clicks"] > mean["even"] + 2
+
+
 def test_training_weights_are_capped_with_mean_one() -> None:
     from lede.models.kuai_towers import training_weights
 
