@@ -1,0 +1,393 @@
+{
+  "k": 10,
+  "relevance": "the re-ranker's score, min-max scaled within each impression",
+  "similarity": "cosine of the frozen sentence vectors",
+  "points": [
+    {
+      "weight": 0.0,
+      "ndcg@10": {
+        "point": 0.40930433628361707,
+        "low": 0.40820365874332093,
+        "high": 0.4104504267606387,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "intra_list_diversity@10": {
+        "point": 0.9120787803463409,
+        "low": 0.9119095848301457,
+        "high": 0.9122476178278369,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "category_coverage@10": {
+        "point": 5.210666957083015,
+        "low": 5.2049143918693925,
+        "high": 5.216425126334732,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "ndcg@10_change_from_weight_0": {
+        "point": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      }
+    },
+    {
+      "weight": 0.1,
+      "ndcg@10": {
+        "point": 0.4087332414903449,
+        "low": 0.4076500454975052,
+        "high": 0.409925339917181,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "intra_list_diversity@10": {
+        "point": 0.9154407318884203,
+        "low": 0.9152851383176004,
+        "high": 0.9155992618522799,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "category_coverage@10": {
+        "point": 5.269771111187847,
+        "low": 5.263992407790112,
+        "high": 5.275371298036796,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "ndcg@10_change_from_weight_0": {
+        "point": -0.0005710947932721071,
+        "low": -0.0006821740636405832,
+        "high": -0.0004624739146489211,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      }
+    },
+    {
+      "weight": 0.2,
+      "ndcg@10": {
+        "point": 0.40772059471288924,
+        "low": 0.40663705213297585,
+        "high": 0.4088890254386452,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "intra_list_diversity@10": {
+        "point": 0.9194576603858695,
+        "low": 0.9193130900799531,
+        "high": 0.9196025020192288,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "category_coverage@10": {
+        "point": 5.338756504485073,
+        "low": 5.333061534710756,
+        "high": 5.344500250504139,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "ndcg@10_change_from_weight_0": {
+        "point": -0.0015837415707277685,
+        "low": -0.0017478433758064181,
+        "high": -0.0014254957488820125,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      }
+    },
+    {
+      "weight": 0.3,
+      "ndcg@10": {
+        "point": 0.4060655793816896,
+        "low": 0.40499649951218725,
+        "high": 0.4072224814762023,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "intra_list_diversity@10": {
+        "point": 0.9242054988596544,
+        "low": 0.9240756765708258,
+        "high": 0.924338429881429,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "category_coverage@10": {
+        "point": 5.42056360250856,
+        "low": 5.414878640124206,
+        "high": 5.426198811482258,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "ndcg@10_change_from_weight_0": {
+        "point": -0.0032387569019275224,
+        "low": -0.0034588720762747135,
+        "high": -0.0030216816563223775,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      }
+    },
+    {
+      "weight": 0.4,
+      "ndcg@10": {
+        "point": 0.40319086153965006,
+        "low": 0.4020792309192456,
+        "high": 0.4043546652759174,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "intra_list_diversity@10": {
+        "point": 0.9297302459204606,
+        "low": 0.929612887453895,
+        "high": 0.929847884891417,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "category_coverage@10": {
+        "point": 5.516209747895588,
+        "low": 5.510378901010317,
+        "high": 5.521735886552856,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "ndcg@10_change_from_weight_0": {
+        "point": -0.006113474743966957,
+        "low": -0.006379753658364128,
+        "high": -0.005849339248937486,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      }
+    },
+    {
+      "weight": 0.5,
+      "ndcg@10": {
+        "point": 0.3989865931951584,
+        "low": 0.39788772641211345,
+        "high": 0.4001379410371311,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "intra_list_diversity@10": {
+        "point": 0.9358853792591103,
+        "low": 0.9357754195990798,
+        "high": 0.9359908144711229,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "category_coverage@10": {
+        "point": 5.626412127361736,
+        "low": 5.620493422959875,
+        "high": 5.631994311322805,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "ndcg@10_change_from_weight_0": {
+        "point": -0.010317743088458644,
+        "low": -0.010674531811761251,
+        "high": -0.009975528475244366,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      }
+    },
+    {
+      "weight": 0.6,
+      "ndcg@10": {
+        "point": 0.3928627718362072,
+        "low": 0.39175110063359636,
+        "high": 0.39400503432928874,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "intra_list_diversity@10": {
+        "point": 0.9427120870840999,
+        "low": 0.9426080563147163,
+        "high": 0.9428128573456707,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "category_coverage@10": {
+        "point": 5.759410419394854,
+        "low": 5.753618144101116,
+        "high": 5.765127418876135,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "ndcg@10_change_from_weight_0": {
+        "point": -0.01644156444740983,
+        "low": -0.01682143131336495,
+        "high": -0.016053479042687866,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      }
+    },
+    {
+      "weight": 0.7,
+      "ndcg@10": {
+        "point": 0.3838554814313012,
+        "low": 0.3827342257228278,
+        "high": 0.3849610510928405,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "intra_list_diversity@10": {
+        "point": 0.9504994008341497,
+        "low": 0.9503954290805933,
+        "high": 0.9506019938350468,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "category_coverage@10": {
+        "point": 5.918044152139209,
+        "low": 5.912291519544276,
+        "high": 5.9238671167536205,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "ndcg@10_change_from_weight_0": {
+        "point": -0.02544885485231585,
+        "low": -0.025935506765783604,
+        "high": -0.024955664345517336,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      }
+    },
+    {
+      "weight": 0.8,
+      "ndcg@10": {
+        "point": 0.36936190884407405,
+        "low": 0.3682363529702942,
+        "high": 0.37049052687129436,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "intra_list_diversity@10": {
+        "point": 0.9595027673582056,
+        "low": 0.959398832680876,
+        "high": 0.9596109761337213,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "category_coverage@10": {
+        "point": 6.096852081568036,
+        "low": 6.090973616084211,
+        "high": 6.10287742741185,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "ndcg@10_change_from_weight_0": {
+        "point": -0.039942427439543064,
+        "low": -0.04048115689954252,
+        "high": -0.03937665665980048,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      }
+    },
+    {
+      "weight": 0.9,
+      "ndcg@10": {
+        "point": 0.34845006281385116,
+        "low": 0.34731408176081713,
+        "high": 0.34954671208421095,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "intra_list_diversity@10": {
+        "point": 0.9685149725157745,
+        "low": 0.9683972279266532,
+        "high": 0.9686324748408844,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "category_coverage@10": {
+        "point": 6.249089571308281,
+        "low": 6.242847903378837,
+        "high": 6.255310103188377,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "ndcg@10_change_from_weight_0": {
+        "point": -0.06085427346976579,
+        "low": -0.06149496387352246,
+        "high": -0.06014417383580779,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      }
+    },
+    {
+      "weight": 1.0,
+      "ndcg@10": {
+        "point": 0.3271049701800625,
+        "low": 0.3259169601356088,
+        "high": 0.32818630442286045,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "intra_list_diversity@10": {
+        "point": 0.9724265536454102,
+        "low": 0.9723096792660063,
+        "high": 0.9725470098873082,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "category_coverage@10": {
+        "point": 6.245362856634376,
+        "low": 6.23889314183793,
+        "high": 6.251407892294722,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      },
+      "ndcg@10_change_from_weight_0": {
+        "point": -0.08219936610355452,
+        "low": -0.08288976961806485,
+        "high": -0.0814508471180021,
+        "n_impressions": 376471,
+        "n_users": 255990,
+        "n_boot": 1000
+      }
+    }
+  ],
+  "dataset": "mind-large, validation day"
+}

@@ -183,6 +183,10 @@ and variety tables were not published. The encoder still runs in bf16; the last 
 when scoring, and a test fails if scores collapse again. Training is unchanged, nothing was chosen on
 the first run's numbers, and the rerun uses the same seed. The model is now saved.
 
+**The rerun** (same day, RTX 3090, `crossenc-run-mind-large.json`): 8,603,967 different scores and 0.003
+percent of candidates tied. nDCG@10 is 0.4093, against 0.4081 rounded, so the rounding cost about a tenth
+of a point on MIND-large. It scored 14,085,557 pairs at about 12,000 a second.
+
 ## Retrieval recall and the index
 
 `lede/eval/retrieval.py`. The pool is every story shown in any impression on the validation day.
@@ -205,6 +209,10 @@ always goes to the most relevant story, and the first ten places are filled gree
 weight: nDCG@10, intra-list diversity at 10 (mean pairwise cosine distance), category coverage
 at 10, and nDCG@10's paired change from weight 0, all with intervals over users. The frontier is
 reported; no point on it is chosen.
+
+**What it costs** (2026-12-25, `variety-mind-large.json`). See the README's table. Variety is cheap at first
+and dear at the end: the paired loss of nDCG@10 is 0.0032 [0.0030, 0.0035] at weight 0.3 and 0.0822 [0.0815, 0.0829] at weight 1. The
+list is varied to begin with, 5.2 categories in the first ten, so there is little room above it.
 
 ## The gate's comparisons
 

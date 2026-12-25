@@ -1,0 +1,33 @@
+{
+  "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+  "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "config": {
+    "recent": 5,
+    "npratio": 4,
+    "train_groups": 1000000,
+    "batch_groups": 64,
+    "learning_rate": 2e-05,
+    "warmup": 0.05,
+    "max_length": 128,
+    "score_batch": 2048,
+    "seed": 0
+  },
+  "groups_available": 3383656,
+  "groups_used": 1000000,
+  "steps": 15625,
+  "loss_first_1000": 1.5270188720226288,
+  "loss_last_1000": 1.3380878839492798,
+  "seconds": 1515.6075239181519,
+  "scoring_seconds": 1167.7063221931458,
+  "pairs_scored": 14085557,
+  "environment": {
+    "python": "3.12.16",
+    "machine": "x86_64",
+    "torch": "2.15.0",
+    "transformers": "5.22.2",
+    "tokenizers": "0.23.3",
+    "numpy": "2.5.4",
+    "gpu": "NVIDIA GeForce RTX 3090, 595.112.13, 24576 MiB",
+    "cpu": "AMD EPYC 7H12 64-Core Processor x 256"
+  }
+}
