@@ -30,5 +30,6 @@ host() {
   echo "$ip"
 }
 SSH_OPTS=(-i "$KEY" -o StrictHostKeyChecking=accept-new
-  -o "UserKnownHostsFile=$HOME/.ssh/known_hosts_lede" -o ConnectTimeout=10)
+  -o "UserKnownHostsFile=$HOME/.ssh/known_hosts_lede" -o ConnectTimeout=10
+  -o ServerAliveInterval=15 -o ServerAliveCountMax=4)  # a machine taken back never says goodbye
 on() { ssh "${SSH_OPTS[@]}" "ubuntu@$(host)" "$@"; }
