@@ -16,8 +16,11 @@ set -a; . ./.env; . /root/.lede.env; set +a
 
 nohup python3 -c "
 import os, time
-from lede.ops import watchdog as wd
-wd.watch(wd.RunPod(wd.key_from_env()), wd.Policy(idle_minutes=30, max_hours=${MAX_HOURS:-11}),
+from lede.ops import idle, watchdog as wd
+# Idle is under half of one core, not under 10 percent of the machine: on 2026-12-25 a step with one
+# core busy on a many-core host read as idle and the pod was deleted before its last two steps.
+cores = int(os.environ.get('RUNPOD_CPU_COUNT') or os.cpu_count() or 1)
+wd.watch(wd.RunPod(wd.key_from_env()), wd.Policy(idle_minutes=30, max_hours=${MAX_HOURS:-11}, cpu_idle_pct=idle.half_a_core_pct(cores)),
          self_id=os.environ['RUNPOD_POD_ID'], clock=time.time)
 " > /root/watchdog.log 2>&1 &
 echo "watchdog pid $!"

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from lede.ops.idle import half_a_core_pct
 from lede.ops.watchdog import Policy, RunPod, Sample, Tracker, parse, watch
 
 P = Policy(idle_minutes=30, max_hours=8)
@@ -108,3 +109,12 @@ def test_laptop_mode_does_not_delete_on_its_own_failure() -> None:
     with pytest.raises(ValueError):
         watch(api, P, clock=lambda: 0.0, sleep=lambda _: None, log=lambda _: None)
     assert api.deleted == []
+
+
+def test_one_busy_core_on_a_wide_machine_is_not_idle() -> None:
+    """2026-12-25: a CPU-only step read as 3 percent busy under a flat 10, and its pod was deleted."""
+    t = Tracker(Policy(idle_minutes=30, cpu_idle_pct=half_a_core_pct(32)))
+    assert t.observe([_s(0, cpu=100 / 32)]) == []
+    assert t.observe([_s(60, cpu=100 / 32)]) == []
+    t.observe([_s(61, cpu=0.5)])
+    assert t.observe([_s(91, cpu=0.5)]) != []
