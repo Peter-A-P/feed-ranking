@@ -151,7 +151,7 @@ def test_spark_gives_the_same_tables(tmp_path: Path) -> None:
 
 
 def test_duckdb_splits_lists_without_joining_rows_back(tmp_path: Path) -> None:
-    """Written as a lateral join, the split hashed every impression string: 54 GB on MIND-large."""
+    """Written as a lateral join, the split hashed every impression string: 53 GB on MIND-large."""
     con = duckdb.connect()
     con.execute(
         "CREATE TABLE behaviours AS SELECT 'train' AS split, i AS impression_id, 'U' || i AS user_id, "

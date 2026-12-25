@@ -137,11 +137,11 @@ def sealed_rankers(results: Path) -> str:
     )
 
 
-def index(results: Path) -> str:
+def index(results: Path, dataset: str = "glove") -> str:
     """Each index at the narrowest search that reaches the recall target."""
     rows = []
     for key, label in INDEX_ROWS:
-        d = _read(results, f"index-glove-{key}.json")
+        d = _read(results, f"index-{dataset}-{key}.json")
         if d is None:
             rows.append([label, *[""] * 6])
             continue
@@ -152,7 +152,7 @@ def index(results: Path) -> str:
         rows.append(
             [
                 label,
-                f"{d['build_seconds']:,.0f} s ({d['build_threads']})",
+                f"{d['build_seconds']:,.{1 if d['build_seconds'] < 100 else 0}f} s ({d['build_threads']})",
                 f"{d['index_mb']:,.0f} MB",
                 width,
                 _iv(r, 3),
@@ -242,6 +242,7 @@ def tables(repo: Path) -> dict[str, str]:
         "sealed-estimators": sealed_estimators(r, first_commit(repo)),
         "sealed-rankers": sealed_rankers(r),
         "index": index(r),
+        "index-mind": index(r, "mind"),
         "engines": engines(r),
     }
 

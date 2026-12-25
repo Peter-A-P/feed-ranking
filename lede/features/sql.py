@@ -37,7 +37,7 @@ def pipeline_text() -> str:
 def _words(engine: Engine, m: re.Match[str]) -> str:
     """The source's rows once per word. DuckDB's own form is `unnest` in the SELECT list: written as a
     lateral join, as this first was, it joined every word back to its row on the whole string, which
-    took 54 GB and ten times as long on MIND-large (docs/engines.md)."""
+    took 53 GB and ten times as long on MIND-large (docs/engines.md)."""
     source, col = m.group(1), m.group(2)
     if engine == "spark":
         return (

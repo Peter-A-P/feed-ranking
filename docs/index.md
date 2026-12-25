@@ -48,6 +48,21 @@ Run 2026-12-25 on one m6i.4xlarge (Intel Xeon Platinum 8375C, 16 vCPUs), FAISS 1
   of its size is the full vectors kept for rescoring.
 - **Exact search takes 36 ms**, about thirty times the from-scratch index's 1.15 ms at 0.92 recall.
 
+## On MIND's stories
+
+`--dataset mind`, same machine and day: the two-tower's 128-number vectors for the 104,151 stories in
+the two labelled files, and 10,000 validation-day readers drawn at random as queries, so the search is
+the one a feed would make. The queries come from seed 0's saved weights, and the run refuses if
+those weights do not give back the saved story vectors.
+
+- **The from-scratch HNSW is within a point of FAISS here too**: 0.942 against 0.944 at a width of 160,
+  0.992 against 0.990 at 640. It built in 9.9 s against 11.2 on one thread.
+- **Both do far better than on GloVe**, 0.94 against 0.83 at a width of 160, with a tenth as many
+  vectors.
+- **Exact search takes 2.8 ms**, so at this size an index saves about 2.6 ms a query. Its recall reads
+  0.9992 and not 1 because of ties: 3,260 stories share a vector exactly with another, and for 1.2
+  percent of readers the tenth and eleventh places score the same, so either is right.
+
 ## A fault the first run showed
 
 The first from-scratch run on 2026-12-25 built in 3,202 s, and no query took less than 2.9 ms at any

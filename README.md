@@ -87,10 +87,24 @@ thread of an AWS m6i.4xlarge (Intel Xeon Platinum 8375C).
 | --- | --- | --- | --- | --- | --- | --- |
 | HNSW from scratch | 246 s (1) | 619 MB | ef 640 | 0.922 [0.920, 0.925] | 1.15 ms | 1.45 ms |
 | FAISS HNSW, built on one thread | 266 s (1) | 614 MB | ef 640 | 0.916 [0.913, 0.919] | 1.32 ms | 1.67 ms |
-| FAISS HNSW, built on all threads | 29 s (16) | 614 MB | ef 640 | 0.916 [0.913, 0.919] | 1.29 ms | 1.64 ms |
-| FAISS IVF-PQ, 100 rescored | 70 s (16) | 491 MB | 256 lists | 0.936 [0.934, 0.938] | 1.32 ms | 1.58 ms |
-| FAISS exact search | 0 s (1) | 451 MB | all | 1.000 [1.000, 1.000] | 36.01 ms | 40.12 ms |
+| FAISS HNSW, built on all threads | 29.4 s (16) | 614 MB | ef 640 | 0.916 [0.913, 0.919] | 1.29 ms | 1.64 ms |
+| FAISS IVF-PQ, 100 rescored | 70.2 s (16) | 491 MB | 256 lists | 0.936 [0.934, 0.938] | 1.32 ms | 1.58 ms |
+| FAISS exact search | 0.2 s (1) | 451 MB | all | 1.000 [1.000, 1.000] | 36.01 ms | 40.12 ms |
 <!-- /table:index -->
+
+The same five on this project's own stories: the two-tower's vectors for 104,151 news stories,
+searched by 10,000 of the validation day's readers. Exact search is fast enough here not to need
+an index.
+
+<!-- table:index-mind -->
+| Index | Build (threads) | Size | Search width | Recall@10 | p50 | p99 |
+| --- | --- | --- | --- | --- | --- | --- |
+| HNSW from scratch | 9.9 s (1) | 66 MB | ef 160 | 0.942 [0.939, 0.945] | 0.20 ms | 0.29 ms |
+| FAISS HNSW, built on one thread | 11.2 s (1) | 65 MB | ef 160 | 0.944 [0.941, 0.947] | 0.20 ms | 0.30 ms |
+| FAISS HNSW, built on all threads | 1.1 s (16) | 65 MB | ef 160 | 0.944 [0.941, 0.947] | 0.19 ms | 0.29 ms |
+| FAISS IVF-PQ, 100 rescored | 4.4 s (16) | 56 MB | 64 lists | 0.969 [0.967, 0.970] | 0.14 ms | 0.17 ms |
+| FAISS exact search | 0.0 s (1) | 51 MB | all | 0.999 [0.998, 1.000] | 2.83 ms | 3.27 ms |
+<!-- /table:index-mind -->
 
 **How fast does a self-trained feed narrow?** A simulator fitted to MIND: rounds until mean
 per-reader topic entropy falls below half its starting value, thirty rounds at most, intervals

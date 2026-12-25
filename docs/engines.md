@@ -60,7 +60,7 @@ DuckDB has its defaults.
 ### The first result was wrong about DuckDB
 
 The first run (2026-12-25, `engines-mind-large-1x-lateral-join.json`, three runs each) had Spark three
-times faster, against the plan's expectation: 63 s and at most 8.0 GB, to DuckDB's 180 s and 54 GB. At
+times faster, against the plan's expectation: 63 s and at most 7.8 GB, to DuckDB's 180 s and 53 GB. At
 four times the data DuckDB ran out of memory and disk. The tables matched, so nothing was wrong but
 the cost. Timing the causes one at a time, at MIND-large's own size, one run each:
 

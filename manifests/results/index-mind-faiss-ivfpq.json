@@ -1,0 +1,77 @@
+{
+  "index": "faiss-ivfpq",
+  "vectors": 104151,
+  "dimensions": 128,
+  "parameters": {
+    "lists": 1290,
+    "subquantisers": 32,
+    "bits": 8,
+    "rescored": 100
+  },
+  "build_seconds": 4.373705606999977,
+  "build_threads": 16,
+  "index_mb": 55.59300422668457,
+  "peak_mb_before_build": 915.32421875,
+  "peak_mb": 915.32421875,
+  "query_threads": 1,
+  "points": [
+    {
+      "probes": 1,
+      "recall@10": 0.3213,
+      "recall_lo": 0.3160011220036311,
+      "recall_hi": 0.32659887799636883,
+      "p50_ms": 0.031373000012990815,
+      "p99_ms": 0.04927408999151339,
+      "queries_per_s": 31053.73756428116
+    },
+    {
+      "probes": 4,
+      "recall@10": 0.6401399999999999,
+      "recall_lo": 0.6348320495148975,
+      "recall_hi": 0.6454479504851024,
+      "p50_ms": 0.04508249998025349,
+      "p99_ms": 0.06363115998908597,
+      "queries_per_s": 21759.592493272135
+    },
+    {
+      "probes": 16,
+      "recall@10": 0.86906,
+      "recall_lo": 0.8657379538457016,
+      "recall_hi": 0.8723820461542985,
+      "p50_ms": 0.06712799998354058,
+      "p99_ms": 0.09034533004637525,
+      "queries_per_s": 14680.792188104213
+    },
+    {
+      "probes": 64,
+      "recall@10": 0.9686900000000002,
+      "recall_lo": 0.9673353065267507,
+      "recall_hi": 0.9700446934732496,
+      "p50_ms": 0.13942050003379336,
+      "p99_ms": 0.16997324002659298,
+      "queries_per_s": 7134.430809334257
+    },
+    {
+      "probes": 256,
+      "recall@10": 0.9860200000000001,
+      "recall_lo": 0.9851402326358648,
+      "recall_hi": 0.9868997673641354,
+      "p50_ms": 0.39100899996924454,
+      "p99_ms": 0.44002842001418685,
+      "queries_per_s": 2552.2277082299147
+    }
+  ],
+  "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+  "cores": 16,
+  "dataset": "MIND-large stories and validation-day readers, two-tower seed 0",
+  "environment": {
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "faiss-cpu": "1.15.1",
+    "numba": "0.68.1",
+    "numpy": "2.5.4",
+    "h5py": "3.14.0",
+    "gpu": "none",
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz x 16"
+  }
+}
