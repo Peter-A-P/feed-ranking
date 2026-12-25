@@ -9,7 +9,7 @@ randomised truth is opened; and what relevance a reader gives up for each step o
 Every feed, from a news app to a government notice board, makes the same decision for each
 reader: which story first. The standard way to build one is a retriever that finds candidates,
 an index that makes the search fast, and a re-ranker that orders the short list, judged by an
-offline score on logged clicks. This project builds that stack on 15 million logged news
+offline score on logged clicks. This project builds that stack on 2.6 million labelled news
 impressions and measures it, then measures the two things the offline score hides: a model
 trained on the clicks its own feed produced, which can teach itself to show less and less; and
 an offline estimate that rewards whatever the old system already did. The off-policy check is
@@ -18,31 +18,67 @@ estimates are committed before that truth is read.
 
 ## Result
 
-Nothing is measured yet. The plan was written before the first line of code
-([PLAN.md](PLAN.md)); these are the tables the build fills, by `lede report`.
+The first two questions have answers; the feedback loop is not run yet. `lede report` fills every
+table from `manifests/results/`, and a cell with no result is empty.
+
+**Does an offline estimate pick the right ranker? On this data, no.** Five rankers were trained on
+KuaiRand's ordinary logs and each one's worth was estimated four ways. The estimates were
+committed as a hash, and only then were the randomly shown videos read. On those, plain
+popularity is the best of the five. Three of the four estimates put the rankers closer to
+backwards than to right, and they put the click rate about 0.4 too high.
+
+<!-- table:sealed-estimators -->
+| Estimator | Mean absolute error vs truth | Kendall's tau, estimated vs true ordering | Seal commit | Reveal commit |
+| --- | --- | --- | --- | --- |
+| Naive (ordinary logs as they are) | 0.429 [0.424, 0.435] | -0.6 [-0.8, -0.6] | 18ca2fb | 6f0f3eb |
+| Inverse propensity, clipped | 0.208 [0.196, 0.219] | +0.4 [+0.4, +0.6] | 18ca2fb | 6f0f3eb |
+| Self-normalised inverse propensity | 0.437 [0.428, 0.447] | -0.4 [-0.4, -0.4] | 18ca2fb | 6f0f3eb |
+| Doubly robust | 0.400 [0.390, 0.409] | -0.4 [-0.4, -0.2] | 18ca2fb | 6f0f3eb |
+<!-- /table:sealed-estimators -->
+
+<!-- table:sealed-rankers -->
+| Ranker | Truth | Naive | Inverse propensity | Self-normalised | Doubly robust |
+| --- | --- | --- | --- | --- | --- |
+| Popularity | 0.260 [0.256, 0.265] | 0.547 | 0.489 | 0.580 | 0.566 |
+| Matrix factorisation | 0.216 [0.212, 0.220] | 0.663 | 0.435 | 0.678 | 0.635 |
+| Two-tower | 0.208 [0.204, 0.212] | 0.669 | 0.359 | 0.647 | 0.616 |
+| Two-tower, propensity-weighted | 0.191 [0.187, 0.195] | 0.669 | 0.367 | 0.666 | 0.620 |
+| Gradient boosting | 0.201 [0.197, 0.205] | 0.676 | 0.467 | 0.692 | 0.637 |
+<!-- /table:sealed-rankers -->
+
+The value is the discount-weighted click rate of a ranker's first ten out of a hundred videos
+drawn at random, on the app's main tab; intervals are from resampling people. Inverse
+propensity looks better than the rest for a poor reason: its weights add up to well under one,
+which pulls every estimate down towards a truth that is lower still. [docs/ope.md](docs/ope.md)
+has the reason all four fail, the other metric and the other tabs.
 
 **Does the stack beat simple baselines?** MIND-large, the labelled validation day; 95%
 bootstrap intervals over users, paired deltas on identical impressions.
 
+<!-- table:ranking -->
 | Ranker | AUC | MRR | nDCG@5 | nDCG@10 | Delta nDCG@10 vs popularity |
-|---|---|---|---|---|---|
-| Popularity | | | | | baseline |
-| Recency-weighted popularity | | | | | |
-| Category prior | | | | | |
-| NRMS (reference model, rerun here) | | | | | |
-| Two-tower retriever | | | | | |
-| Two-tower plus cross-encoder | | | | | |
+| --- | --- | --- | --- | --- | --- |
+| Popularity | 0.5385 [0.5377, 0.5393] | 0.2338 [0.2329, 0.2347] | 0.2455 [0.2443, 0.2465] | 0.3079 [0.3068, 0.3089] | baseline |
+| Recency-weighted popularity | 0.5493 [0.5484, 0.5501] | 0.2423 [0.2414, 0.2432] | 0.2568 [0.2557, 0.2579] | 0.3198 [0.3187, 0.3208] |  |
+| Category prior | 0.6010 [0.6000, 0.6021] | 0.2724 [0.2714, 0.2735] | 0.2929 [0.2917, 0.2941] | 0.3549 [0.3538, 0.3561] |  |
+| NRMS (reference model, rerun here) | 0.6821 [0.6811, 0.6830] | 0.3327 [0.3317, 0.3338] | 0.3672 [0.3661, 0.3684] | 0.4325 [0.4315, 0.4336] |  |
+| Two-tower retriever |  |  |  |  |  |
+| Two-tower plus cross-encoder |  |  |  |  |  |
+<!-- /table:ranking -->
 
-**Does an offline estimate pick the right ranker?** KuaiRand. Five rankers trained on the
-ordinary logs, their nDCG@10 estimated four ways and committed as a hash before the
-randomly exposed logs were read; then the truth on those logs.
+**What does a hand-written index give up?** GloVe-100, 1,183,514 vectors, each index at the
+narrowest search that finds nine in ten of the true ten nearest. One query at a time on one
+thread of an AWS m6i.4xlarge (Intel Xeon Platinum 8375C).
 
-| Estimator | Mean absolute error vs truth | Kendall's tau, estimated vs true ordering | Seal commit | Reveal commit |
-|---|---|---|---|---|
-| Naive (ordinary logs as they are) | | | | |
-| Inverse propensity, clipped | | | | |
-| Self-normalised inverse propensity | | | | |
-| Doubly robust | | | | |
+<!-- table:index -->
+| Index | Build (threads) | Size | Search width | Recall@10 | p50 | p99 |
+| --- | --- | --- | --- | --- | --- | --- |
+| HNSW from scratch |  |  |  |  |  |  |
+| FAISS HNSW, built on one thread |  |  |  |  |  |  |
+| FAISS HNSW, built on all threads |  |  |  |  |  |  |
+| FAISS IVF-PQ, 100 rescored |  |  |  |  |  |  |
+| FAISS exact search |  |  |  |  |  |  |
+<!-- /table:index -->
 
 **How fast does a self-trained feed narrow?** A simulator fitted to MIND: rounds until mean
 per-reader topic entropy falls below half its starting value, thirty rounds at most, intervals
@@ -56,8 +92,7 @@ over seeds; the headline holds only if it holds under all nine reader assumption
 | Weighted and exploration | | | | | |
 | Diversity re-ranker at serving only | | | | | |
 
-**The price of variety, retrieval recall, the index at a million vectors and DuckDB against
-Spark** follow in the same shape, each with its interval and the machine it was measured on.
+**The price of variety, retrieval recall and DuckDB against Spark** follow in the same shape, each with its interval and the machine it was measured on.
 
 ## What this does not do
 

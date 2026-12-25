@@ -353,6 +353,20 @@ def ope_reveal() -> None:
         typer.echo(f"{name:<6} tau {tau:+.2f} mean absolute error {mae:.4f}")
 
 
+@ope_app.command("explain")
+def ope_explain() -> None:
+    """After the reveal: the same videos under the platform's choice and under chance."""
+    from lede.data.kuairand import load, rows
+    from lede.data.random import load_random_exposure
+    from lede.eval import kuai_ope as ko
+
+    frame, _ = load_random_exposure(data_dir(), repo_root())
+    k = load(data_dir())
+    out = ko.explain(k, rows(frame, k.user_ids, k.item_ids), data_dir() / "work" / "kuairand")
+    _write_json(_results("sealed-kuairand-explained.json"), out)
+    typer.echo(json.dumps(out["same_videos_tab1"], indent=2))
+
+
 @ope_app.command("seal")
 def ope_seal() -> None:
     """Write sealed/SEALED for sealed/estimates.json. Commit that file alone, then reveal."""
@@ -610,6 +624,17 @@ def rank_table(size: str = typer.Option("large"), n_boot: int = 1000) -> None:
         typer.echo(f"gate side file {p}")
     for name, r in out["rankers"].items():
         typer.echo(f"{name:<11} ndcg@10 {r['ndcg@10']['point']:.4f} auc {r['auc']['point']:.4f}")
+
+
+@app.command("report")
+def report_cmd(
+    check: bool = typer.Option(False, "--check", help="Refuse a README that is out of date"),
+) -> None:
+    """Fill the README's tables from manifests/results."""
+    from lede.report.readme import report
+
+    changed = report(repo_root(), check)
+    typer.echo("README.md updated" if changed else "README.md is up to date")
 
 
 def main() -> None:
