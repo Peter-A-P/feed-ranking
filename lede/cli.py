@@ -308,6 +308,33 @@ def features_parity(size: str = typer.Option("small"), half_life_h: float = 24.0
         raise typer.Exit(1)
 
 
+@features_app.command("bench")
+def features_bench(
+    times: int = typer.Option(..., help="how many times MIND-large"),
+    repeats: int = typer.Option(3, help="runs of each engine, taking turns"),
+) -> None:
+    """Time DuckDB and Spark on the pipeline; run nothing else on the machine."""
+    from lede.features.bench import bench
+    from lede.features.sql import Params
+    from lede.features.stage import epoch_seconds, stage
+    from lede.models.prepare import environment
+
+    train, dev, category = _mind("large")
+    work = data_dir() / "features" / "bench"
+    inputs = stage({"train": train, "dev": dev}, category, work / "input")
+    params = Params(cutoff=int(epoch_seconds(dev["time"]).min()), half_life_h=24.0)
+    del train, dev
+    out = bench(inputs, params, times, repeats, work)
+    out["environment"] = environment(("duckdb", "pyspark"))
+    _write_json(_results(f"engines-mind-large-{times}x.json"), out)
+    for engine, runs in out["runs"].items():
+        for r in runs:
+            typer.echo(f"{times}x {engine:<7} {r['seconds']:7.1f} s  peak {r['peak_mb']:8,.0f} MB")
+    typer.echo(f"same tables: {out['same_tables']}")
+    if not all(out["same_tables"].values()):
+        raise typer.Exit(1)
+
+
 @ope_app.command("estimate")
 def ope_estimate(n_boot: int = 1000) -> None:
     """Train KuaiRand's five rankers and write sealed/estimates.json from the ordinary logs."""
