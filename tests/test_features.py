@@ -148,3 +148,17 @@ def test_spark_gives_the_same_tables(tmp_path: Path) -> None:
     assert compare(digests(tmp_path / "duckdb"), digests(tmp_path / "spark")) == dict.fromkeys(
         TABLES, True
     )
+
+
+def test_duckdb_splits_lists_without_joining_rows_back(tmp_path: Path) -> None:
+    """Written as a lateral join, the split hashed every impression string: 54 GB on MIND-large."""
+    con = duckdb.connect()
+    con.execute(
+        "CREATE TABLE behaviours AS SELECT 'train' AS split, i AS impression_id, 'U' || i AS user_id, "
+        "i AS t, 'N1 N2' AS history, 'N1-1 N2-0' AS impressions FROM range(100) r(i)"
+    )
+    sql = dict(statements("duckdb", Params(0, 1.0)))
+    for name in ("candidates", "user_history"):
+        plan = con.execute(f"EXPLAIN {sql[name]}").fetchall()[0][1]
+        assert "UNNEST" in plan
+        assert "JOIN" not in plan

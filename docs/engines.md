@@ -21,10 +21,10 @@ pipeline's counts equal the baselines' own definitions (`lede/models/baselines.p
 SQL and the Python agree on what popularity, recency and the history's categories mean.
 
 **One construct differs between the engines.** They split a space-separated column into rows
-with a position in different ways: DuckDB uses `unnest` with `generate_subscripts`, and Spark
-uses `LATERAL VIEW posexplode`. In the SQL it is written once, as `@WORDS(column, alias)`, and
-`lede/features/sql.py` expands it for each engine. Everything else is SQL that both engines
-read the same way. Times are staged as epoch seconds, so no date function is needed, and the
+with a position in different ways: DuckDB uses `unnest` with `generate_subscripts` in the SELECT
+list, and Spark uses `LATERAL VIEW posexplode`. In the SQL it is written once, as `@WORDS(source,
+column)`, and `lede/features/sql.py` expands it for each engine. Everything else is SQL that both
+engines read the same way. Times are staged as epoch seconds, so no date function is needed, and the
 float literals are written as doubles (`2.0E0`) because Spark reads `2.0` as a decimal.
 
 ## Parity
@@ -50,6 +50,33 @@ themselves stay on the machine (nothing from MIND is committed).
 
 ## The benchmark
 
-Wall time and peak memory at one, four and sixteen times MIND-large (PLAN.md section 2.7) are
-measured in week 4, on the rented machine, and recorded here with the machine, CPU and library
-versions.
+`lede features bench --times N` runs each engine as a fresh process, taking turns, alone on the
+machine, timed from start to exit, so Spark's time includes starting Java. Peak memory is the most the
+process and everything it started held at once. The larger inputs repeat MIND-large's impressions with
+new reader ids. Both engines stream each statement to Parquet, neither keeps row order, and after the
+timing the tables are read back and must match. Spark has a 48 GB driver and otherwise its defaults;
+DuckDB has its defaults.
+
+### The first result was wrong about DuckDB
+
+The first run (2026-12-25, `engines-mind-large-1x-lateral-join.json`, three runs each) had Spark three
+times faster, against the plan's expectation: 63 s and at most 8.0 GB, to DuckDB's 180 s and 54 GB. At
+four times the data DuckDB ran out of memory and disk. The tables matched, so nothing was wrong but
+the cost. Timing the causes one at a time, at MIND-large's own size, one run each:
+
+| DuckDB run as | Time | Peak memory |
+|---|---|---|
+| Tables in memory, row order kept, words split by a lateral join (the first run) | 136 s | 57.4 GB |
+| Streamed to Parquet, order kept, lateral join | 151 s | 51.4 GB |
+| Streamed, order not kept, lateral join | 88 s | 51.0 GB |
+| **Streamed, order not kept, words split in the SELECT list** | **17 s** | **1.3 GB** |
+
+These are timings inside the process. DuckDB turned the lateral join into a real one: it hashed each
+impression's whole string and joined every word back to its row. Spark has no such step, because
+`LATERAL VIEW` is its own way of doing this. Written in DuckDB's own way there is no join, and a test
+now reads the plan to keep it so.
+
+This was changed after seeing a result that went against the plan, so it is fair to ask whether Spark was
+given the same care. Its SQL already used its own form and its side already streamed; no setting
+of it was tuned. **The lesson is the one a team would meet**: SQL that both engines accept is not SQL
+that both run well, and here the choice of phrase mattered ten times more than the choice of engine.

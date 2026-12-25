@@ -1,0 +1,53 @@
+{
+  "times_mind_large": 1,
+  "runs": {
+    "duckdb": [
+      {
+        "seconds": 174.33936421599992,
+        "peak_mb": 54301.49609375
+      },
+      {
+        "seconds": 181.779311882,
+        "peak_mb": 53444.16796875
+      },
+      {
+        "seconds": 179.95568252600015,
+        "peak_mb": 53772.421875
+      }
+    ],
+    "spark": [
+      {
+        "seconds": 63.324090944999966,
+        "peak_mb": 6747.625
+      },
+      {
+        "seconds": 62.14236900499998,
+        "peak_mb": 7672.73046875
+      },
+      {
+        "seconds": 63.79937655399999,
+        "peak_mb": 8016.76171875
+      }
+    ]
+  },
+  "same_tables": {
+    "candidates": true,
+    "user_history": true,
+    "user_category_clicks": true,
+    "story_popularity": true
+  },
+  "rows": {
+    "candidates": 97592931,
+    "user_history": 13742917,
+    "user_category_clicks": 4229994,
+    "story_popularity": 27046
+  },
+  "environment": {
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "duckdb": "1.5.6",
+    "pyspark": "4.3.0",
+    "gpu": "none",
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz x 16"
+  }
+}

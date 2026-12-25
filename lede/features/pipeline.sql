@@ -9,8 +9,8 @@
 --
 -- Only functions both engines read the same way are used. The one construct they spell
 -- differently, splitting a space-separated column into rows with a 0-based position, is
--- written as the directive @WORDS(column, alias) right after a FROM table and expanded by
--- lede.features.sql.expand into each engine's own form; it yields alias.pos and alias.item.
+-- written as the directive @WORDS(source, column) in place of a FROM table. lede.features.sql
+-- expands it into each engine's own form; it yields the source's columns with pos and item.
 --
 -- Each statement is one output table, named by the "-- table:" line above it; later statements
 -- read earlier ones by that name.
@@ -19,21 +19,21 @@
 -- The training pairs: every candidate of every impression, its position in the file (MIND
 -- shuffled it, so it rebuilds a list exactly and is never a display position) and its label
 -- (-1 where the file has none).
-SELECT b.split, b.impression_id, b.user_id, b.t, w.pos AS position,
-       CASE WHEN substr(w.item, length(w.item) - 1, 1) = '-'
-            THEN substr(w.item, 1, length(w.item) - 2) ELSE w.item END AS news_id,
-       CASE WHEN substr(w.item, length(w.item) - 1, 1) = '-'
-            THEN CAST(substr(w.item, length(w.item), 1) AS INT) ELSE -1 END AS label
-FROM behaviours b @WORDS(b.impressions, w)
-WHERE w.item <> ''
+SELECT b.split, b.impression_id, b.user_id, b.t, b.pos AS position,
+       CASE WHEN substr(b.item, length(b.item) - 1, 1) = '-'
+            THEN substr(b.item, 1, length(b.item) - 2) ELSE b.item END AS news_id,
+       CASE WHEN substr(b.item, length(b.item) - 1, 1) = '-'
+            THEN CAST(substr(b.item, length(b.item), 1) AS INT) ELSE -1 END AS label
+FROM @WORDS(behaviours, impressions) b
+WHERE b.item <> ''
 
 -- table: user_history
 -- MIND's history column, one row per story, oldest first. It is fixed per user across the
 -- files (docs/data.md), so one row per user is read.
-SELECT h.user_id, w.pos AS position, w.item AS news_id
-FROM (SELECT user_id, min(history) AS history FROM behaviours GROUP BY user_id) h
-     @WORDS(h.history, w)
-WHERE w.item <> ''
+SELECT h.user_id, h.pos AS position, h.item AS news_id
+FROM @WORDS((SELECT user_id, min(history) AS history FROM behaviours GROUP BY user_id),
+            history) h
+WHERE h.item <> ''
 
 -- table: user_category_clicks
 -- History clicks per user and category; a story missing from news.tsv counts as ''.

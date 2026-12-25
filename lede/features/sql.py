@@ -1,9 +1,9 @@
 """pipeline.sql, read once and turned into each engine's statements.
 
 The file is a run of SELECT statements, each under a `-- table: name` line. Parameters are
-substituted as literals (`{cutoff}`, `{half_life_h}`), and the one directive, `@WORDS(column,
-alias)` after a FROM table, becomes the engine's way of splitting a space-separated column into
-rows with a 0-based position (`alias.pos`) and the word (`alias.item`).
+substituted as literals (`{cutoff}`, `{half_life_h}`), and the one directive, `@WORDS(source,
+column)` in place of a FROM table, becomes the engine's way of splitting a space-separated column
+into rows: the source's columns with a 0-based position (`pos`) and the word (`item`).
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from typing import Literal
 Engine = Literal["duckdb", "spark"]
 TABLES = ("candidates", "user_history", "user_category_clicks", "story_popularity")
 
-_WORDS = re.compile(r"@WORDS\(\s*([\w.]+)\s*,\s*(\w+)\s*\)")
+_WORDS = re.compile(r"@WORDS\((.+?),\s*(\w+)\s*\)", re.DOTALL)
 _TABLE = re.compile(r"^-- table: (\w+)\s*$", re.MULTILINE)
 
 
@@ -35,12 +35,18 @@ def pipeline_text() -> str:
 
 
 def _words(engine: Engine, m: re.Match[str]) -> str:
-    col, alias = m.group(1), m.group(2)
+    """The source's rows once per word. DuckDB's own form is `unnest` in the SELECT list: written as a
+    lateral join, as this first was, it joined every word back to its row on the whole string, which
+    took 54 GB and ten times as long on MIND-large (docs/engines.md)."""
+    source, col = m.group(1), m.group(2)
     if engine == "spark":
-        return f"LATERAL VIEW posexplode(split({col}, ' ')) {alias} AS pos, item"
+        return (
+            f"(SELECT s.*, x.pos, x.item FROM {source} s "
+            f"LATERAL VIEW posexplode(split(s.{col}, ' ')) x AS pos, item)"
+        )
     return (
-        f"CROSS JOIN LATERAL (SELECT unnest(string_split({col}, ' ')) AS item, "
-        f"generate_subscripts(string_split({col}, ' '), 1) - 1 AS pos) {alias}"
+        f"(SELECT s.*, unnest(string_split(s.{col}, ' ')) AS item, "
+        f"generate_subscripts(string_split(s.{col}, ' '), 1) - 1 AS pos FROM {source} s)"
     )
 
 
