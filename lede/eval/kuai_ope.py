@@ -348,3 +348,48 @@ def reveal(k: Kuai, random_rows: Rows, sealed: dict[str, Any], work: Path) -> di
                 }
             out[scope]["metrics"][m] = {"rankers": table, "estimators": summary}
     return {"headline": sealed["headline"], "scopes": out}
+
+
+def explain(
+    k: Kuai, random_rows: Rows, work: Path, names: tuple[str, ...] = RANKERS, least: int = 50
+) -> dict[str, Any]:
+    """After the reveal, and labelled so: the same videos' click rates when the platform chose who saw
+    them and when chance did, and whether the truth depends on taking random exposure as even."""
+    n_items = len(k.item_ids)
+    o, r = in_scope(k.held_out, "tab1"), in_scope(random_rows, "tab1")
+
+    def by_video(x: Rows) -> tuple[F64, F64]:
+        n = np.bincount(x.item, minlength=n_items).astype(np.float64)
+        clicks = np.bincount(x.item, x.click, minlength=n_items)
+        return n, np.divide(clicks, n, out=np.zeros(n_items), where=n > 0)
+
+    n_o, rate_o = by_video(o)
+    n_r, rate_r = by_video(r)
+    both = (n_o >= least) & (n_r >= least)
+    from scipy.stats import spearmanr
+
+    people = np.load(work / "people.npy")
+    with np.load(work / "terms-tab1.npz") as f:
+        here = f["people"]
+    r = r.where(np.isin(r.user, here))
+    share = np.bincount(r.item, minlength=n_items) / len(r)
+    truths: dict[str, dict[str, float]] = {}
+    for name in names:
+        pos = np.load(work / f"positions-{name}.npy", mmap_mode="r")
+        pi = pol.policy("dcg10", n_items)[np.asarray(pos[np.searchsorted(people, r.user), r.item])]
+        truths[name] = {}
+        for label, p in (("even", np.full(len(r), 1 / n_items)), ("observed", share[r.item])):
+            d = pol.logged(r.user, r.click, p, pi)
+            sums = pol.per_user_terms(d, r.user, here, np.inf).sum(axis=0)
+            truths[name][label] = float(pol.from_terms(sums)["snips"])
+    return {
+        "status": "made after the reveal; it explains the errors and was not predicted",
+        "same_videos_tab1": {
+            "videos": int(both.sum()),
+            "at_least_rows_in_each_log": least,
+            "mean_click_rate_when_the_platform_chose": float(rate_o[both].mean()),
+            "mean_click_rate_when_chance_chose": float(rate_r[both].mean()),
+            "rank_correlation": float(spearmanr(rate_o[both], rate_r[both])[0]),
+        },
+        "truth_dcg10_tab1_by_exposure_assumption": truths,
+    }

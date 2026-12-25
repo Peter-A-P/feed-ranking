@@ -98,3 +98,24 @@ def test_changed_orders_are_refused_at_the_reveal(made: tuple[Any, ...], tmp_pat
 def test_auc_over_rows_gives_ties_half_credit() -> None:
     y = np.array([1.0, 0.0, 1.0, 0.0])
     assert ko.auc(y, np.array([2.0, 1.0, 1.0, 0.0])) == pytest.approx(0.875)
+
+
+def test_the_explanation_sees_that_the_platform_picked_its_audience(made: tuple[Any, ...]) -> None:
+    k, mu, _, work, _, random_rows = made
+    # A platform that shows a video mostly to people who like it, on the same videos.
+    rng = np.random.default_rng(9)
+    u, i = rng.integers(0, N_U, 90_000), rng.integers(0, N_I, 90_000)
+    liked = rng.random(len(u)) < mu[u, i]
+    u, i = u[liked].astype(np.int32), i[liked].astype(np.int32)
+    y = (rng.random(len(u)) < mu[u, i]).astype(np.float64)
+    n = len(u)
+    held = Rows(u, i, y, np.full(n, 20220425, np.int32), np.ones(n, np.int32))
+    chosen = Kuai(
+        k.user_ids, k.item_ids, k.user_cat, k.item_cat, k.user_num, k.item_num, held, held
+    )
+    out = ko.explain(chosen, random_rows, work, names=("good",))
+    same = out["same_videos_tab1"]
+    gap = same["mean_click_rate_when_the_platform_chose"]
+    assert gap > same["mean_click_rate_when_chance_chose"] + 0.02
+    t = out["truth_dcg10_tab1_by_exposure_assumption"]["good"]
+    assert t["even"] == pytest.approx(t["observed"], abs=0.02)
