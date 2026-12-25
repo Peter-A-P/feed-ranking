@@ -11,6 +11,7 @@ import json
 import subprocess
 from collections.abc import Callable, Mapping
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 RANKING_ROWS = (
@@ -195,6 +196,28 @@ def variety(results: Path) -> str:
     return _table(["Variety weight", "nDCG@10", "List diversity", "Categories in the ten"], rows)
 
 
+def engines(results: Path) -> str:
+    """The median run and the range of the runs: three are too few for an interval."""
+    rows = []
+    for times in (1, 4, 16):
+        d = _read(results, f"engines-mind-large-{times}x.json")
+        for key, label in (("duckdb", "DuckDB"), ("spark", "Spark, local mode")):
+            if d is None:
+                rows.append([f"{times}x", "", label, "", "", ""])
+                continue
+            sec = sorted(r["seconds"] for r in d["runs"][key])
+            mem = max(r["peak_mb"] for r in d["runs"][key]) / 1024
+            wall = f"{median(sec):,.1f} s" + (
+                f" ({sec[0]:,.1f} to {sec[-1]:,.1f})" if len(sec) > 1 else ""
+            )
+            shown = f"{d['rows']['candidates'] / 1e6:,.0f} million"
+            rows.append([f"{times}x", shown, label, wall, f"{mem:,.1f} GB", str(len(sec))])
+    return _table(
+        ["MIND-large", "Candidate rows", "Engine", "Median time (range)", "Peak memory", "Runs"],
+        rows,
+    )
+
+
 def first_commit(repo: Path) -> Callable[[str], str]:
     """The short hash of the commit that added a file, or empty where history is missing."""
 
@@ -219,6 +242,7 @@ def tables(repo: Path) -> dict[str, str]:
         "sealed-estimators": sealed_estimators(r, first_commit(repo)),
         "sealed-rankers": sealed_rankers(r),
         "index": index(r),
+        "engines": engines(r),
     }
 
 

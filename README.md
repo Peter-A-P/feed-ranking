@@ -124,7 +124,20 @@ stories' sentence vectors.
 | 1.0 |  |  |  |
 <!-- /table:variety -->
 
-**DuckDB against Spark** follows in the same shape, with the machine it was measured on.
+**Does this much data need Spark?** One SQL pipeline (reader histories, clicks by category, story
+popularity) on both engines, on one AWS m6i.4xlarge (16 vCPUs, 64 GB), timed from process start to
+exit. The larger sizes repeat MIND-large with new readers.
+
+<!-- table:engines -->
+| MIND-large | Candidate rows | Engine | Median time (range) | Peak memory | Runs |
+| --- | --- | --- | --- | --- | --- |
+| 1x |  | DuckDB |  |  |  |
+| 1x |  | Spark, local mode |  |  |  |
+| 4x |  | DuckDB |  |  |  |
+| 4x |  | Spark, local mode |  |  |  |
+| 16x |  | DuckDB |  |  |  |
+| 16x |  | Spark, local mode |  |  |  |
+<!-- /table:engines -->
 
 ## What this does not do
 

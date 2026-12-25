@@ -55,6 +55,17 @@ def test_this_repositorys_readme_matches_its_results() -> None:
         readme.retrieval(r),
         readme.variety(r),
         readme.index(r),
+        readme.engines(r),
         readme.sealed_rankers(r),
     ):
         assert body in text
+
+
+def test_the_engine_table_gives_the_median_and_the_worst_memory(tmp_path: Path) -> None:
+    runs = [{"seconds": s, "peak_mb": m} for s, m in ((9.0, 1024.0), (5.0, 3072.0), (6.0, 2048.0))]
+    d = {"runs": {"duckdb": runs, "spark": runs[:1]}, "rows": {"candidates": 97_592_931}}
+    (tmp_path / "engines-mind-large-1x.json").write_text(json.dumps(d), encoding="utf-8")
+    t = readme.engines(tmp_path)
+    assert "| 1x | 98 million | DuckDB | 6.0 s (5.0 to 9.0) | 3.0 GB | 3 |" in t
+    assert "| 1x | 98 million | Spark, local mode | 9.0 s | 1.0 GB | 1 |" in t
+    assert "| 4x |  | DuckDB |  |  |  |" in t
