@@ -35,6 +35,7 @@ app.add_typer(text_app, name="text")
 app.add_typer(rerank_app, name="rerank")
 
 TF_PACKAGES = ("tensorflow", "keras", "numpy", "faiss-cpu")
+OPE_PACKAGES = ("tensorflow", "keras", "xgboost", "numpy", "scipy")
 TORCH_PACKAGES = ("torch", "transformers", "tokenizers", "numpy")
 
 
@@ -302,6 +303,51 @@ def features_parity(size: str = typer.Option("small"), half_life_h: float = 24.0
         typer.echo(f"{name:<22} {'same' if ok else 'DIFFERENT'}")
     if not all(same.values()):
         raise typer.Exit(1)
+
+
+@ope_app.command("estimate")
+def ope_estimate(n_boot: int = 1000) -> None:
+    """Train KuaiRand's five rankers and write sealed/estimates.json from the ordinary logs."""
+    from lede.data.kuairand import load
+    from lede.eval import kuai_ope as ko
+    from lede.eval.sealed import ESTIMATES_FILE, SEALED_FILE
+    from lede.models.kuai_rates import reward_model
+    from lede.models.prepare import environment
+
+    if (repo_root() / SEALED_FILE).exists():
+        raise typer.BadParameter("the estimates are sealed; they are made once")
+    k = load(data_dir())
+    rankers, training = ko.train_rankers(k, log=typer.echo)
+    reward = reward_model(k, ko.in_scope(k.train, "tab1"))
+    out = ko.estimate(k, rankers, reward, data_dir() / "work" / "kuairand", n_boot, log=typer.echo)
+    out["training"] = training
+    out["reward_model"] = {
+        "form": "logistic on the person's, the video's and the tag's smoothed click rates",
+        "coefficients": [float(b) for b in reward.beta],
+    }
+    out["environment"] = environment(OPE_PACKAGES)
+    _write_json(repo_root() / ESTIMATES_FILE, out)
+
+
+@ope_app.command("reveal")
+def ope_reveal() -> None:
+    """Open the random log under the seal; write the truth and each estimator's error."""
+    from lede.data.kuairand import load, rows
+    from lede.data.random import load_random_exposure
+    from lede.eval import kuai_ope as ko
+    from lede.eval.sealed import ESTIMATES_FILE
+
+    frame, seal = load_random_exposure(data_dir(), repo_root())
+    sealed = json.loads((repo_root() / ESTIMATES_FILE).read_text(encoding="utf-8"))
+    k = load(data_dir())
+    shown = rows(frame, k.user_ids, k.item_ids)
+    out = ko.reveal(k, shown, sealed, data_dir() / "work" / "kuairand")
+    out["seal"] = {"sha256": seal.sha256, "commit": seal.commit, "committed_at": seal.committed_at}
+    _write_json(_results("sealed-kuairand.json"), out)
+    head = out["scopes"][ko.HEADLINE["scope"]]["metrics"][ko.HEADLINE["metric"]]
+    for name, e in head["estimators"].items():
+        tau, mae = e["kendall_tau"]["point"], e["mean_absolute_error"]["point"]
+        typer.echo(f"{name:<6} tau {tau:+.2f} mean absolute error {mae:.4f}")
 
 
 @ope_app.command("seal")

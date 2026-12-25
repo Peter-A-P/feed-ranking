@@ -13,7 +13,7 @@ done
 on 'cloud-init status --wait >/dev/null; mkdir -p ~/lede ~/lede-data'
 git -C "$REPO" archive --format=tar HEAD | on 'tar -x -C ~/lede'
 git -C "$REPO" rev-parse HEAD | on 'cat > ~/lede/COMMIT'
-on 'cd ~/lede && ~/.local/bin/uv sync --frozen --extra index --extra spark --extra gbdt -q'
+on 'cd ~/lede && ~/.local/bin/uv sync --frozen --extra index --extra spark --extra gbdt --extra tf -q'
 on 'sudo tee /etc/systemd/system/lede-idle.service >/dev/null' < "$HERE/lede-idle.service"
 on 'sudo systemctl daemon-reload && sudo systemctl enable -q lede-idle.service && sudo systemctl restart lede-idle.service'
 on 'systemctl is-active lede-idle.service lede-lifetime.service; nproc; free -g | sed -n 2p'
