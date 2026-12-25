@@ -78,3 +78,19 @@ def test_recall_near_faiss_at_the_same_settings(data: tuple[np.ndarray, np.ndarr
     mine = hnsw.HNSW(m=8, ef_construction=64).build(x).search(q, 10, ef=40)
     theirs = ref.search(q, 10)[1]
     assert abs(hnsw.recall(mine, truth).mean() - hnsw.recall(theirs, truth).mean()) < 0.03
+
+
+@pytest.mark.skipif(hnsw.COMPILED, reason="compiled code takes plain arrays only")
+def test_a_search_never_copies_an_array_as_long_as_the_collection() -> None:
+    """The fault of 2026-12-25: the layer's shift was added to every vector's offset on each
+    search, so at 1.18 million vectors no query took under 2.9 ms and the build took 53 minutes."""
+
+    class NoCopy(np.ndarray):
+        def __add__(self, other: object) -> np.ndarray:
+            raise AssertionError("the whole offset array was copied")
+
+    x = np.random.default_rng(1).normal(size=(300, 8))
+    index = hnsw.HNSW(m=4, ef_construction=20).build(x)
+    assert index.level.max() >= 2
+    index.off_up = index.off_up.view(NoCopy)
+    index.search(x[:3], 5, ef=20)

@@ -92,6 +92,7 @@ def _search_layer(
     links: I32,
     counts: I32,
     offset: Any,
+    shift: int,
     limit: int,
     q: F32,
     entry: int,
@@ -104,7 +105,9 @@ def _search_layer(
     cand_i: I32,
 ) -> int:
     """The `ef` best found from `entry`, as a heap in out_s/out_i (worst at the root). A row's links
-    in this layer start at offset[row] in `links`, and `counts` says how many there are."""
+    in this layer start at offset[row] + shift in `links`, and `counts` says how many there are.
+    `shift` picks the layer. It is added a row at a time: adding it to the whole offset array, as this
+    first did, cost an array as long as the collection on every search and every insert."""
     seen[entry] = stamp
     s = _dot(q, x[entry])
     n_out = _push(out_s, out_i, 0, s, entry, 1)
@@ -114,7 +117,7 @@ def _search_layer(
         if n_out == ef and s < out_s[0]:
             break
         n_cand = _pop(cand_s, cand_i, n_cand, -1)
-        start = offset[node]
+        start = offset[node] + shift
         for j in range(counts[start // limit]):
             nb = links[start + j]
             if seen[nb] == stamp:
@@ -149,12 +152,14 @@ def _choose(x: F32, s: F32, i: I32, n: int, m: int, keep: I32) -> int:
 
 
 @compiled
-def _greedy(x: F32, links: I32, counts: I32, offset: Any, limit: int, q: F32, entry: int) -> int:
+def _greedy(
+    x: F32, links: I32, counts: I32, offset: Any, shift: int, limit: int, q: F32, entry: int
+) -> int:
     best = _dot(q, x[entry])
     moved = True
     while moved:
         moved = False
-        start = offset[entry]
+        start = offset[entry] + shift
         node = entry
         for j in range(counts[start // limit]):
             nb = links[start + j]
@@ -168,10 +173,18 @@ def _greedy(x: F32, links: I32, counts: I32, offset: Any, limit: int, q: F32, en
 
 @compiled
 def _link(
-    x: F32, links: I32, counts: I32, offset: Any, limit: int, node: int, new: int, s_new: float
+    x: F32,
+    links: I32,
+    counts: I32,
+    offset: Any,
+    shift: int,
+    limit: int,
+    node: int,
+    new: int,
+    s_new: float,
 ) -> None:
     """Add `new` to node's links; over the limit, choose again among the old ones and it."""
-    start = offset[node]
+    start = offset[node] + shift
     row = start // limit
     c = counts[row]
     if c < limit:
@@ -215,26 +228,41 @@ def _build(
         q = x[v]
         e = entry
         for lev in range(top, level[v], -1):
-            e = _greedy(x, links_up, counts_up, off_up + (lev - 1) * m, m, q, e)
+            e = _greedy(x, links_up, counts_up, off_up, (lev - 1) * m, m, q, e)
         for lev in range(min(top, level[v]), -1, -1):
             stamp += 1
             if lev == 0:
-                links, counts, off, limit = links0, counts0, off0, 2 * m
+                links, counts, off, shift, limit = links0, counts0, off0, 0, 2 * m
             else:
-                links, counts, off, limit = links_up, counts_up, off_up + (lev - 1) * m, m
+                links, counts, off = links_up, counts_up, off_up
+                shift, limit = (lev - 1) * m, m
             k = _search_layer(
-                x, links, counts, off, limit, q, e, ef, seen, stamp, out_s, out_i, cand_s, cand_i
+                x,
+                links,
+                counts,
+                off,
+                shift,
+                limit,
+                q,
+                e,
+                ef,
+                seen,
+                stamp,
+                out_s,
+                out_i,
+                cand_s,
+                cand_i,
             )
             order = np.argsort(-out_s[:k])
             s, ids = out_s[:k][order], out_i[:k][order]
             e = ids[0]
             c = _choose(x, s, ids, k, m, keep)
-            start = off[v]
+            start = off[v] + shift
             for j in range(c):
                 links[start + j] = keep[j]
             counts[start // limit] = c
             for j in range(c):
-                _link(x, links, counts, off, limit, keep[j], v, _dot(q, x[keep[j]]))
+                _link(x, links, counts, off, shift, limit, keep[j], v, _dot(q, x[keep[j]]))
         if level[v] > top:
             entry, top = v, level[v]
     return entry
@@ -266,9 +294,9 @@ def _query(
         q = queries[a]
         e = entry
         for lev in range(top, 0, -1):
-            e = _greedy(x, links_up, counts_up, off_up + (lev - 1) * m, m, q, e)
+            e = _greedy(x, links_up, counts_up, off_up, (lev - 1) * m, m, q, e)
         n = _search_layer(
-            x, links0, counts0, off0, 2 * m, q, e, ef, seen, first_stamp + a,
+            x, links0, counts0, off0, 0, 2 * m, q, e, ef, seen, first_stamp + a,
             out_s, out_i, cand_s, cand_i,
         )  # fmt: skip
         order = np.argsort(-out_s[:n])
