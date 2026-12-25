@@ -3,10 +3,12 @@ HNSW beside it where installed. Uncompiled on the laptop, so the sets are small 
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from lede.index import hnsw
+from lede.index import bench, hnsw
 
 N = 2000 if hnsw.COMPILED else 400
 
@@ -94,3 +96,13 @@ def test_a_search_never_copies_an_array_as_long_as_the_collection() -> None:
     assert index.level.max() >= 2
     index.off_up = index.off_up.view(NoCopy)
     index.search(x[:3], 5, ef=20)
+
+
+def test_the_story_index_leaves_out_the_padding_row(tmp_path: Path) -> None:
+    v = hnsw.unit(np.random.default_rng(3).normal(size=(41, 8)))
+    np.save(tmp_path / "story_vectors.npy", v)
+    np.save(tmp_path / "reader_vectors.npy", v[[0, 7]])
+    x, q, truth = bench.load_mind_stories(tmp_path)
+    assert len(x) == 40
+    assert np.array_equal(x[truth[1, 0]], v[7])  # a story's own vector is its nearest
+    assert q.shape == (2, 8)

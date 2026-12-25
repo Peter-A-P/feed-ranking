@@ -50,6 +50,14 @@ def load_glove(path: Path) -> tuple[F32, F32, NDArray[np.int32]]:
         return f["train"][:], f["test"][:], f["neighbors"][:, :K].astype(np.int32)
 
 
+def load_mind_stories(folder: Path) -> tuple[F32, F32, NDArray[np.int32]]:
+    """The two-tower's story vectors and a sample of its readers, with exact neighbours. Row 0 of the
+    story table is the padding row, not a story."""
+    x = np.load(folder / "story_vectors.npy")[1:]
+    q = np.load(folder / "reader_vectors.npy")
+    return x, q, hnsw.exact(x, q, K)
+
+
 def timed_queries(
     search: Callable[[F32], NDArray[np.integer]], queries: F32, truth: NDArray[np.int32]
 ) -> dict[str, float]:

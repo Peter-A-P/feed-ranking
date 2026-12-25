@@ -530,10 +530,13 @@ def text_embed(size: str = typer.Option("large")) -> None:
 @train_app.command("twotower")
 def train_twotower(
     size: str = typer.Option("large"),
-    stage: str = typer.Option(..., help="tune (choose on the tuning day), final or recall"),
+    stage: str = typer.Option(
+        ..., help="tune (choose on the tuning day), final, recall or readers"
+    ),
 ) -> None:
     """The two-tower: tune writes the choice, final reads it and scores the validation day.
-    Recall compares the configurations over the tuning day's pool, after the fact."""
+    Recall compares the configurations over the tuning day's pool, after the fact. Readers
+    writes the index benchmark's queries from the saved weights."""
     from lede.models import run_twotower as rt
     from lede.models.prepare import environment, load_mind, load_text_vectors
 
@@ -555,8 +558,11 @@ def train_twotower(
         rec = rt.tuning_recall(m, text, tuning, log=typer.echo)
         rec["environment"] = environment(TF_PACKAGES)
         _write_json(_results(f"twotower-tuning-recall-mind-{size}.json"), rec)
+    elif stage == "readers":
+        tuning = json.loads(tuning_path.read_text(encoding="utf-8"))
+        typer.echo(f"reader vectors: {rt.reader_vectors(m, text, tuning):,}")
     else:
-        raise typer.BadParameter("stage is tune, final or recall")
+        raise typer.BadParameter("stage is tune, final, recall or readers")
 
 
 @train_app.command("crossenc")
@@ -581,20 +587,30 @@ def index_bench(
         ..., help="scratch, faiss-hnsw-1, faiss-hnsw-all, faiss-ivfpq, faiss-flat"
     ),
     limit: int = typer.Option(0, help="Only the first vectors, for a trial; exact answers remade"),
+    dataset: str = typer.Option(
+        "glove", help="glove, or mind: the two-tower's stories and readers"
+    ),
 ) -> None:
-    """One index on GloVe-100, alone in this process; run nothing else on the machine."""
+    """One index on one dataset, alone in this process; run nothing else on the machine."""
     from lede.index import bench
     from lede.index.hnsw import exact
     from lede.models.prepare import environment
 
-    x, q, truth = bench.load_glove(data_dir() / "raw" / "glove-100-angular.hdf5")
+    if dataset == "glove":
+        x, q, truth = bench.load_glove(data_dir() / "raw" / "glove-100-angular.hdf5")
+        source = "glove-100-angular"
+    elif dataset == "mind":
+        x, q, truth = bench.load_mind_stories(data_dir() / "work" / "mind-large" / "twotower")
+        source = "MIND-large stories and validation-day readers, two-tower seed 0"
+    else:
+        raise typer.BadParameter("dataset is glove or mind")
     if limit:
         x, q = x[:limit], q[:1000]
         truth = exact(x, q, bench.K)
     out = bench.run(kind, x, q, truth)
-    out["dataset"] = "glove-100-angular"
+    out["dataset"] = source
     out["environment"] = environment(INDEX_PACKAGES)
-    name = f"index-glove-{kind}{'-trial' if limit else ''}.json"
+    name = f"index-{dataset}-{kind}{'-trial' if limit else ''}.json"
     _write_json(data_dir() / "runs" / name if limit else _results(name), out)
     typer.echo(f"{kind}: built in {out['build_seconds']:.1f} s, {out['index_mb']:.0f} MB")
     for p in out["points"]:

@@ -227,6 +227,21 @@ def retrieval(model: Any, rows: pd.DataFrame, n_stories: int, n_boot: int = 1000
     return out
 
 
+def reader_vectors(m: Mind, text: np.ndarray, tuning: dict[str, Any], n: int = 10_000) -> int:
+    """Vectors of a seeded sample of the validation day's readers from seed 0's saved weights, as the
+    index benchmark's queries. Refused unless the weights give back the saved story vectors."""
+    out_dir = work_dir(m.size) / "twotower"
+    model = _model(m, text, chosen_config(tuning), seed=0)
+    model.load_weights(str(out_dir / "seed0.weights.h5"))
+    saved = np.load(out_dir / "story_vectors.npy")
+    if not np.allclose(tt.story_vectors(model, len(m.stories)), saved, atol=1e-3):
+        raise ValueError("seed 0's weights do not give the saved story vectors")
+    readers = np.unique(candidate_rows(m.dev, m.stories, m.histories)["user"].to_numpy(np.int32))
+    pick = np.sort(np.random.default_rng(0).choice(readers, min(n, len(readers)), replace=False))
+    np.save(out_dir / "reader_vectors.npy", tt.user_vectors(model, pick))
+    return len(pick)
+
+
 def final(
     m: Mind,
     text: np.ndarray,

@@ -175,7 +175,8 @@ A million items is the scale an index question is asked at, and MIND has 161,013
 inflate MIND with synthetic vectors, the million-item number uses GloVe-100 from the public
 ann-benchmarks suite (1,183,514 vectors, 10,000 queries with exact neighbours supplied), so a
 stranger can set the result beside the published ann-benchmarks plots; MIND's story embeddings
-are the in-domain point. HNSW is written from scratch (NumPy with Numba for the inner loops,
+are the in-domain point (104,151 of them: the two labelled files' stories; the 161,013 above also counts
+the unlabelled test week's, which nothing here loads, corrected 2026-12-25). HNSW is written from scratch (NumPy with Numba for the inner loops,
 about 300 lines) and checked against FAISS's HNSW at the same parameters. The expectation is
 written in advance: the from-scratch build is several times slower and the recall at matched
 parameters is within a point. Every timing is from one named rented machine, never the
