@@ -1,0 +1,37 @@
+{
+  "times_mind_large": 16,
+  "runs": {
+    "duckdb": [
+      {
+        "seconds": 77.23961839900039,
+        "peak_mb": 12861.03125
+      }
+    ],
+    "spark": [
+      {
+        "seconds": 262.43975982300026,
+        "peak_mb": 34960.046875
+      }
+    ]
+  },
+  "same_tables": {
+    "candidates": true,
+    "user_history": true,
+    "user_category_clicks": true,
+    "story_popularity": true
+  },
+  "rows": {
+    "candidates": 1561486896,
+    "user_history": 219886672,
+    "user_category_clicks": 67679904,
+    "story_popularity": 27046
+  },
+  "environment": {
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "duckdb": "1.5.6",
+    "pyspark": "4.3.0",
+    "gpu": "none",
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz x 16"
+  }
+}

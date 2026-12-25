@@ -147,12 +147,12 @@ exit. The larger sizes repeat MIND-large with new readers.
 <!-- table:engines -->
 | MIND-large | Candidate rows | Engine | Median time (range) | Peak memory | Runs |
 | --- | --- | --- | --- | --- | --- |
-| 1x |  | DuckDB |  |  |  |
-| 1x |  | Spark, local mode |  |  |  |
-| 4x |  | DuckDB |  |  |  |
-| 4x |  | Spark, local mode |  |  |  |
-| 16x |  | DuckDB |  |  |  |
-| 16x |  | Spark, local mode |  |  |  |
+| 1x | 98 million | DuckDB | 17.2 s (16.9 to 17.4) | 1.3 GB | 3 |
+| 1x | 98 million | Spark, local mode | 57.8 s (57.3 to 58.7) | 8.7 GB | 3 |
+| 4x | 390 million | DuckDB | 22.1 s (22.1 to 22.3) | 4.8 GB | 3 |
+| 4x | 390 million | Spark, local mode | 83.7 s (83.3 to 84.7) | 19.6 GB | 3 |
+| 16x | 1,561 million | DuckDB | 77.2 s | 12.6 GB | 1 |
+| 16x | 1,561 million | Spark, local mode | 262.4 s | 34.1 GB | 1 |
 <!-- /table:engines -->
 
 ## What this does not do

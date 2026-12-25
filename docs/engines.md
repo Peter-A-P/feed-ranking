@@ -79,4 +79,19 @@ now reads the plan to keep it so.
 This was changed after seeing a result that went against the plan, so it is fair to ask whether Spark was
 given the same care. Its SQL already used its own form and its side already streamed; no setting
 of it was tuned. **The lesson is the one a team would meet**: SQL that both engines accept is not SQL
-that both run well, and here the choice of phrase mattered ten times more than the choice of engine.
+that both run well. Here the choice of phrase changed DuckDB's time about tenfold, and the choice of engine
+about three and a half times.
+
+### The result
+
+Run 2026-12-25 after that change, on one m6i.4xlarge (Intel Xeon Platinum 8375C, 16 vCPUs, 64 GB),
+DuckDB 1.5.6 and PySpark 4.3.0. All four tables matched at every size. The README has the table.
+
+- **The plan expected DuckDB to win at every size on one machine, and it did**: 3.4 times faster at
+  MIND-large's own size, 3.8 at four times and 3.4 at sixteen, where the pipeline writes 1.6 billion
+  candidate rows in 77 s.
+- **DuckDB also held less memory at every size**: 12.6 GB against 34.1 at sixteen times.
+- **No size where Spark would win was found.** The ratio does not close between one and sixteen times,
+  so any crossing point would be a guess, and none is given.
+- Sixteen times was run once for each engine and the smaller sizes three times. Spark ran in local mode on
+  one machine, which is not what it is built for; this says nothing of how it does on many.
