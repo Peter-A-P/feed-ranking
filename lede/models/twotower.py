@@ -114,7 +114,10 @@ def build(
 
         def user(self, uidx: Any) -> Any:
             h = ops.take(self.hist, uidx, axis=0)  # (B, L)
-            x = self.story(h)  # (B, L, dim), unnormalised
+            return self.pool(self.story(h), h)
+
+        def pool(self, x: Any, h: Any) -> Any:
+            """A reader's vector from their history's story vectors (B, L, dim), unnormalised."""
             slot = ops.broadcast_to(self.slot, (ops.shape(x)[0], 1, cfg.dim))
             x = ops.concatenate([slot, x], axis=1)
             present = ops.concatenate([ops.ones((ops.shape(h)[0], 1), dtype="bool"), h > 0], axis=1)

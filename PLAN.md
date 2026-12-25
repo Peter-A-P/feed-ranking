@@ -134,9 +134,10 @@ The simulator is the most interesting part of this project and the most open to 
 "the simulator produced the collapse". It is designed against that objection:
 
 - **The simulated reader is a different model from the ranker.** A gradient-boosted click
-  model over hand features and similarity from a frozen sentence encoder, fitted on all of
-  MIND's training clicks and calibrated (isotonic) so its click probabilities match the logged
-  rates. Its held-out AUC on the validation day and its calibration error by category are
+  model over hand features and similarity from a frozen sentence encoder, fitted on the
+  training week's days before its last and calibrated on the last (isotonic) so its click
+  probabilities match the logged rates. (Changed 2026-12-25, before the first fit, from "fitted on
+  all of MIND's training clicks": calibrating on the clicks it was fitted to would flatter it.) Its held-out AUC on the validation day and its calibration error by category are
   published, so a reader can see how good a stand-in it is.
 - **Examination falls with rank** by a position-based model, examination at rank r equal to
   r to the power minus eta, with eta at 0.5, 1 and 1.5.
@@ -146,7 +147,10 @@ The simulator is the most interesting part of this project and the most open to 
 - **The loop:** each round, the ranker shows each of 50,000 sampled readers the top ten from
   that day's real candidate stories; the simulated reader clicks; the ranker is retrained on
   the clicks it collected (warm-started from round zero, which is trained on the logged data).
-  Thirty rounds, three seeds.
+  Thirty rounds, three seeds. Settled 2026-12-25, before the first run: each round trains on from the
+  last on that round's lists alone; the seven labelled days are taken in order and start again; a
+  story a reader has read is not offered to them again; the seeds draw the readers, the clicks, the
+  random slots and the training order, and share one round-zero model.
 - **Five conditions:** naive retraining; retraining weighted by the known examination
   propensities; five percent of slots filled at random; both; and a diversity re-ranker (MMR)
   applied at serving only, with the model trained naively underneath. The last is there to test

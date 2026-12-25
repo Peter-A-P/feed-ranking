@@ -146,12 +146,13 @@ def candidate_rows(
                    (x.pos - 1)::INTEGER AS position, coalesce(s.story, -1)::INTEGER AS story,
                    x.label, x.t AS time
             FROM (
-                SELECT b.r, b.impression_id, b.user_id, b.t, u.pos,
+                SELECT u.r, u.impression_id, u.user_id, u.t, u.pos,
                        split_part(u.c, '-', 1) AS news_id,
                        coalesce(TRY_CAST(split_part(u.c, '-', 2) AS TINYINT), -1) AS label
-                FROM b CROSS JOIN LATERAL (
-                    SELECT unnest(string_split(b.impressions, ' ')) AS c,
-                           generate_subscripts(string_split(b.impressions, ' '), 1) AS pos
+                FROM (
+                    SELECT r, impression_id, user_id, t, unnest(string_split(impressions, ' ')) AS c,
+                           generate_subscripts(string_split(impressions, ' '), 1) AS pos
+                    FROM b
                 ) u
             ) x
             LEFT JOIN s ON x.news_id = s.news_id

@@ -27,6 +27,8 @@ index_app = typer.Typer(no_args_is_help=True, help="The index benchmark.")
 rerank_app = typer.Typer(no_args_is_help=True, help="The diversity re-ranker.")
 app.add_typer(data_app, name="data")
 app.add_typer(index_app, name="index")
+sim_app = typer.Typer(no_args_is_help=True, help="The reader simulator and the feedback loop.")
+app.add_typer(sim_app, name="sim")
 app.add_typer(ope_app, name="ope")
 app.add_typer(ops_app, name="ops")
 app.add_typer(rank_app, name="rank")
@@ -38,6 +40,7 @@ app.add_typer(rerank_app, name="rerank")
 
 TF_PACKAGES = ("tensorflow", "keras", "numpy", "faiss-cpu")
 OPE_PACKAGES = ("tensorflow", "keras", "xgboost", "numpy", "scipy")
+SIM_PACKAGES = ("tensorflow", "keras", "xgboost", "scikit-learn", "numba", "numpy")
 INDEX_PACKAGES = ("faiss-cpu", "numba", "numpy", "h5py")
 TORCH_PACKAGES = ("torch", "transformers", "tokenizers", "numpy")
 
@@ -673,6 +676,80 @@ def rank_table(size: str = typer.Option("large"), n_boot: int = 1000) -> None:
         typer.echo(f"gate side file {p}")
     for name, r in out["rankers"].items():
         typer.echo(f"{name:<11} ndcg@10 {r['ndcg@10']['point']:.4f} auc {r['auc']['point']:.4f}")
+
+
+@sim_app.command("fit")
+def sim_fit() -> None:
+    """Fit, calibrate and check the simulated reader on MIND-large, and write the loop's world."""
+    from lede.models.prepare import environment, load_mind, load_text_vectors, work_dir
+    from lede.sim import prepare
+
+    m = load_mind("large")
+    model, table, record = prepare.fit_reader(
+        m, load_text_vectors("large", m.stories), log=typer.echo
+    )
+    folder = work_dir("large") / "sim"
+    model.save(folder)
+    w = prepare.world(m, table)
+    prepare.save(w, folder)
+    record["world"] = {"readers": len(w.histories), "stories_by_day": [len(p) for p in w.pools]}
+    record["environment"] = environment(SIM_PACKAGES)
+    _write_json(_results("simulator-reader.json"), record)
+    v = record["validation_day"]
+    typer.echo(
+        f"auc {v['auc']['point']:.4f} ndcg@10 {v['ndcg@10']['point']:.4f} "
+        f"rate {v['predicted_rate']:.4f} against {v['logged_rate']:.4f}, "
+        f"gap by category {v['by_category']['mean_absolute_gap']:.4f}"
+    )
+
+
+@sim_app.command("run")
+def sim_run(
+    condition: str = typer.Argument(..., help="naive, weighted, explore, both or mmr"),
+    eta: float = typer.Option(1.0, help="examination at place r is r to the minus eta"),
+    alpha: float = typer.Option(0.05, help="how far each click moves the reader's interests"),
+    seed: int = typer.Option(0),
+    rounds: int = typer.Option(30),
+    readers: int = typer.Option(50_000),
+    threads: int = typer.Option(2),
+    out: str = typer.Option(
+        "", help="folder for the record; the data directory's runs/sim if empty"
+    ),
+) -> None:
+    """One feed for thirty rounds, in this process. A run already on file is not repeated."""
+    from lede.sim.grid import run_one
+
+    folder = Path(out) if out else data_dir() / "runs" / "sim"
+    path = run_one(folder, condition, eta, alpha, seed, rounds, readers, threads)
+    rec = json.loads(path.read_text(encoding="utf-8"))
+    e = [r["entropy"] for r in rec["rounds"]]
+    typer.echo(f"{path.stem}: entropy {e[0]:.3f} to {e[-1]:.3f}, {rec['seconds']:.0f} s")
+
+
+@sim_app.command("grid")
+def sim_grid(
+    jobs: int = typer.Option(8, help="runs at once"),
+    threads: int = typer.Option(2, help="threads each"),
+    centre: bool = typer.Option(False, "--centre", help="only the centre variant"),
+) -> None:
+    """Five conditions, nine reader variants, three seeds: what is not on file yet."""
+    from lede.sim.grid import run_grid
+
+    failed = run_grid(data_dir() / "runs" / "sim", jobs, threads, centre, log=typer.echo)
+    if failed:
+        raise typer.Exit(1)
+
+
+@sim_app.command("collect")
+def sim_collect() -> None:
+    """The runs on file into one result: counts and measures only."""
+    from lede.models.prepare import environment
+    from lede.sim.grid import collect
+
+    out = collect(data_dir() / "runs" / "sim")
+    out["environment"] = environment(SIM_PACKAGES)
+    _write_json(_results("simulator-runs.json"), out)
+    typer.echo(f"{len(out['runs'])} runs")
 
 
 @app.command("report")
