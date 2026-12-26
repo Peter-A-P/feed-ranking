@@ -37,6 +37,8 @@ app.add_typer(features_app, name="features")
 app.add_typer(train_app, name="train")
 app.add_typer(text_app, name="text")
 app.add_typer(rerank_app, name="rerank")
+site_app = typer.Typer(no_args_is_help=True, help="The static site.")
+app.add_typer(site_app, name="site")
 
 TF_PACKAGES = ("tensorflow", "keras", "numpy", "faiss-cpu")
 OPE_PACKAGES = ("tensorflow", "keras", "xgboost", "numpy", "scipy")
@@ -761,6 +763,19 @@ def report_cmd(
 
     changed = report(repo_root(), check)
     typer.echo("tables updated" if changed else "tables are up to date")
+
+
+@site_app.command("build")
+def site_build() -> None:
+    """Build site/ into site/out/ from manifests/results; nothing is published."""
+    import subprocess
+
+    from lede.site.build import build
+
+    repo = repo_root()
+    log = ["git", "-C", str(repo), "log", "-1", "--format=%h %cs"]
+    version, built = subprocess.run(log, capture_output=True, text=True, check=True).stdout.split()
+    typer.echo(f"built {build(repo, version, built)}")
 
 
 def main() -> None:

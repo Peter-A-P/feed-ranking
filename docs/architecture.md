@@ -2,7 +2,7 @@
 
 The figures behind [PLAN.md](../PLAN.md), drawn before the first line of code so the design
 cannot be shaped to fit the result. Three views: the system, the sealed prediction, and the
-feedback loop. Nothing in them is measured yet; the module names are the plan's.
+feedback loop. The results they led to are in the [README](../README.md).
 
 ## The system
 
@@ -51,7 +51,7 @@ family from the ranker, calibrated to the logged click rates; it examines a stor
 probability r to the power minus eta, and its interests drift toward what it clicks at rate
 alpha (`lede.sim.reader`). The clicks it produced, with their known examination odds, go back
 into training in one of five ways: naive, propensity-weighted, five percent exploration, both,
-or a diversity re-ranker at serving only. Every round the feed's topic entropy, catalogue
+or a diversity re-ranker at serving only. A sixth feed is never retrained, for reference. Every round the feed's topic entropy, catalogue
 coverage, exposure Gini and clicks are measured (`lede.sim.collapse`), and the loop is run under
 nine reader variants, eta at 0.5, 1 and 1.5 by alpha at 0, 0.05 and 0.2; a statement enters the
 README only if all nine agree.

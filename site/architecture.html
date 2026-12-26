@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it's built: Which Story First</title>
+<meta name="description" content="How Which Story First is put together, in three diagrams: the whole system, the sealed prediction, and the feedback loop.">
+<link rel="canonical" href="https://feed.peterparker.ca/architecture.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v={{version}}">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="https://peterparker.ca"><span class="mono-mark" aria-hidden="true">P</span>Peter Parker</a>
+    <p class="top-nav"><a href="https://github.com/Peter-A-P/feed-ranking">Project 19: Which Story First</a></p>
+  </div>
+</header>
+<nav class="tabs" aria-label="This site">
+  <div class="tabs-inner">
+    <a href="index.html">Overview</a>
+    <a href="index.html#loop">Watch it close in</a>
+    <a href="index.html#sealed">Can you trust the score?</a>
+    <a href="index.html#results">Does the ranking work?</a>
+    <a href="index.html#variety">Price of variety</a>
+    <a href="index.html#rejected">What did not work</a>
+    <a href="index.html#limits">Limits</a>
+    <a href="architecture.html" aria-current="page">How it's built</a>
+  </div>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">Architecture</p>
+    <h1>How it's built</h1>
+    <p class="lead">
+      Three pictures: the whole system, the prediction that was locked before the answer was read, and the
+      feed that trains on its own clicks. Select a diagram to open it full size.
+    </p>
+    <p class="hero-note"><a href="index.html">Back to the results</a></p>
+  </header>
+{{architecture_sections}}
+  <p class="arch-back"><a href="index.html">Back to the results</a></p>
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>The same diagrams are in the repository's docs/architecture.md. Source, methods and the full results: <a href="https://github.com/Peter-A-P/feed-ranking">github.com/Peter-A-P/feed-ranking</a>.</p>
+    <ul><li>Type: Newsreader and Inter, SIL Open Font License, served from this host</li></ul>
+  </div>
+</footer>
+</body>
+</html>

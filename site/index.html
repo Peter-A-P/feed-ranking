@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Story First: what a news feed does when it learns from its own clicks</title>
+<meta name="description" content="A news ranking system built and measured on public data: how far a self-trained feed closes in on itself in simulation, whether an offline score picks the right ranker, and what variety costs.">
+<link rel="canonical" href="https://feed.peterparker.ca/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Peter Parker">
+<meta property="og:url" content="https://feed.peterparker.ca/">
+<meta property="og:title" content="Which Story First">
+<meta property="og:description" content="A news ranking system built and measured on public data: how far a self-trained feed closes in on itself in simulation, whether an offline score picks the right ranker, and what variety costs.">
+<meta property="og:image" content="https://feed.peterparker.ca/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A feed that learns from its own clicks closes in on itself.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v={{version}}">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="https://peterparker.ca"><span class="mono-mark" aria-hidden="true">P</span>Peter Parker</a>
+    <p class="top-nav"><a href="https://github.com/Peter-A-P/feed-ranking">Project 19: Which Story First</a></p>
+  </div>
+</header>
+<nav class="tabs" aria-label="This site">
+  <div class="tabs-inner">
+    <a href="index.html" aria-current="page">Overview</a>
+    <a href="#loop">Watch it close in</a>
+    <a href="#sealed">Can you trust the score?</a>
+    <a href="#results">Does the ranking work?</a>
+    <a href="#variety">Price of variety</a>
+    <a href="#rejected">What did not work</a>
+    <a href="#limits">Limits</a>
+    <a href="architecture.html">How it's built</a>
+  </div>
+</nav>
+<main>
+
+  <header class="hero">
+    <p class="eyebrow">Two questions every team with a feed runs into, measured</p>
+    <h1>In simulation, a news feed trained on its own clicks ends up <span class="hl">choosing from {{share_end}} of the day's stories.</span></h1>
+    <p class="lead">
+      Every feed decides which story each reader sees first, then learns from what they click. But
+      people can only click what they were shown. This project builds a standard news ranking system on
+      public data and asks two things: <strong>what happens when it keeps retraining on its own
+      clicks</strong>, tested in a simulator, and <strong>whether the usual offline score picks the
+      right model before launch</strong>, tested against views that were handed out at random.
+    </p>
+    <p class="hero-cta"><a class="button" href="#loop">Watch the feed close in</a></p>
+    <div class="hero-points">
+      <div class="point">
+        <span class="point-figure">{{share_end}}</span>
+        <span class="point-unit">of the day's stories still being picked</span>
+        <span class="point-label">After thirty rounds of retraining in the simulator, down from {{share_start}}. It fell under all nine sets of reader assumptions.</span>
+      </div>
+      <div class="point violet">
+        <span class="point-figure">{{wrong_estimates}}</span>
+        <span class="point-unit">offline estimates ranked the best model last</span>
+        <span class="point-label">Five models, with every estimate locked before the true answer was read.</span>
+      </div>
+      <div class="point good">
+        <span class="point-figure">{{gate_gain}}</span>
+        <span class="point-unit">from adding a second ranking stage</span>
+        <span class="point-label">A clicked story in the top five for {{gate_new}} of page views, against {{gate_old}}. An older reference model still beats both.</span>
+      </div>
+    </div>
+    <p class="hero-note">
+      The ranking is tested on {{impressions}} real page views from Microsoft's MIND news dataset. The
+      feedback loop is a simulation, because the public logs do not show one feed with and
+      without retraining. <a href="architecture.html">See how it's built</a>, in three diagrams.
+    </p>
+  </header>
+
+  <nav class="toc" aria-label="On this page">
+    <p class="eyebrow">On this page</p>
+    <ol>
+      <li><a href="#loop">Watch the feed close in</a></li>
+      <li><a href="#picture">The whole idea in one picture</a></li>
+      <li><a href="#nine">Is it the feed, or the simulated reader?</a></li>
+      <li><a href="#sealed">Can you trust the score before launch?</a></li>
+      <li><a href="#results">Does the ranking itself work?</a></li>
+      <li><a href="#variety">What does variety cost?</a></li>
+      <li><a href="#machines">Does it need big machines?</a></li>
+      <li><a href="#rejected">What did not work</a></li>
+      <li><a href="#limits">What this does not do</a></li>
+      <li><a href="#engineering">How it is engineered</a></li>
+      <li><a href="#built">How this was built</a></li>
+    </ol>
+  </nav>
+
+  <noscript>
+    <p class="warning">
+      The charts are drawn in the browser, so they need JavaScript. The words work without it, and
+      every number is also a table in the repository's README.
+    </p>
+  </noscript>
+  <p class="warning" id="failure" hidden></p>
+
+  <section class="section" id="loop">
+    <h2>Watch the feed close in</h2>
+    <p class="section-lead">
+      Each square is one percent of the day's stories. A filled square is stories the model still puts
+      in at least one reader's top ten, out of 50,000 simulated readers. Move the slider to retrain it,
+      round after round, on the clicks it earned.
+    </p>
+    <div class="controls">
+      <div class="control wide">
+        <label for="round">Round of retraining: <output id="round-out" for="round">30</output></label>
+        <input type="range" id="round" min="0" max="30" value="30" step="1">
+      </div>
+      <div class="control">
+        <label for="fix">Compare with <span class="hint">what a team might try instead</span></label>
+        <select id="fix"></select>
+      </div>
+      <div class="control">
+        <label for="eta">How readers look <span class="hint">an assumption, not a measurement</span></label>
+        <select id="eta">
+          <option value="0.5">Read well down the page</option>
+          <option value="1" selected>Mostly read the top half</option>
+          <option value="1.5">Rarely pass the first few</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="alpha">How their tastes move <span class="hint">an assumption, not a measurement</span></label>
+        <select id="alpha">
+          <option value="0">Never change</option>
+          <option value="0.05" selected>Drift slowly to their clicks</option>
+          <option value="0.2">Drift quickly to their clicks</option>
+        </select>
+      </div>
+    </div>
+    <div class="grids">
+      <figure class="grid-figure">
+        <p class="grid-title">Plain retraining</p>
+        <div id="grid-naive"></div>
+        <p class="grid-value" id="grid-naive-value"></p>
+      </figure>
+      <figure class="grid-figure">
+        <p class="grid-title" id="grid-fix-title"></p>
+        <div id="grid-fix"></div>
+        <p class="grid-value" id="grid-fix-value"></p>
+      </figure>
+    </div>
+    <figure class="chart-figure">
+      <p class="grid-title">Share of the day's stories in the model's own picks</p>
+      <div id="coverage-chart" class="chart"></div>
+      <p class="grid-title">Variety of topics in each reader's own list</p>
+      <div id="entropy-chart" class="chart"></div>
+      <p class="readout" id="loop-readout"></p>
+      <div class="legend" id="loop-legend"></div>
+      <figcaption>
+        The feed can narrow in two ways, and they do not move together. Under plain retraining, everyone
+        is served from the same shrinking pool while each reader's own list usually stays at least as
+        varied as it was. Never retraining does the reverse. Shaded bands are 95% intervals over three runs.
+      </figcaption>
+    </figure>
+    <div class="verdict">
+      <p>
+        <strong>Retraining closes the pool of stories, and no way of retraining tried here stops it.</strong>
+        In the central case the model's picks go from {{share_start}} of the day's stories to
+        {{share_end}} ({{share_end_ci}}). Never retraining keeps {{frozen_share}} in play, but it earns
+        {{clicks_low}} to {{clicks_high}} fewer clicks, and each reader's own list narrows to under half
+        its starting variety.
+      </p>
+    </div>
+    <details class="disclose">
+      <summary>For the technical reader: the loop and the measures</summary>
+      <p>
+        Each round a two-tower model ranks one real day's stories for every reader, the feed shows ten,
+        a click model decides what is clicked, and the two-tower trains on from its last weights on that
+        round's lists alone (three passes, softmax over the ten shown). The seven labelled days of MIND
+        repeat. Variety is the entropy of story categories in a reader's ten, averaged over readers.
+      </p>
+      <p>
+        The charts show the model's own first ten, before any fix touches the list. That matters for the
+        random stories: five random slots in a hundred put at least {{explore_shown}} of the day's stories in
+        front of someone without the model choosing any more widely.
+      </p>
+    </details>
+  </section>
+
+  <div class="part">
+    <p class="eyebrow">How it works</p>
+    <h2 class="part-title">From two public click logs to an answer you can check</h2>
+    <p class="lead">
+      The rest of the page is the method, in plain language first. The detail for someone who does this
+      for a living is folded away under <strong>For the technical reader</strong>.
+    </p>
+  </div>
+
+  <section class="section" id="picture">
+    <h2>The whole idea in one picture</h2>
+    <p class="section-lead">
+      A feed is a loop. The model picks, readers click, and the clicks teach the model what to pick next.
+    </p>
+    <ol class="pipeline steps-6">
+      <li><span class="step">1</span><strong>Find</strong><span>A fast first stage pulls likely stories for each reader.</span></li>
+      <li><span class="step">2</span><strong>Order</strong><span>A slower second stage reads them closely and sorts the short list.</span></li>
+      <li><span class="step">3</span><strong>Score</strong><span>Both are tested on a day of real clicks they never saw.</span></li>
+      <li class="key"><span class="step">4</span><strong>Lock</strong><span>Offline estimates for five models are fixed before the truth is read.</span></li>
+      <li><span class="step">5</span><strong>Reveal</strong><span>Views handed out at random show which model was best.</span></li>
+      <li class="key"><span class="step">6</span><strong>Loop</strong><span>A simulated feed retrains on its own clicks for thirty rounds.</span></li>
+    </ol>
+    <div class="verdict">
+      <p>
+        <strong>Step 4 has to come before step 5.</strong> The estimates were
+        committed as a fingerprint (<code>{{seal_commit}}</code>) before the random views were opened, so
+        they could not be adjusted to fit.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="nine">
+    <h2>Is it the feed, or the simulated reader?</h2>
+    <p class="section-lead">
+      A simulator can produce any result if you pick the right reader. So the same experiment was run
+      with nine different kinds of reader, and a claim counts here only if it holds for all nine.
+    </p>
+    <figure class="chart-figure">
+      <div id="nine-chart" class="chart"></div>
+      <p class="readout" id="nine-readout"></p>
+      <div class="legend" id="nine-legend"></div>
+      <figcaption>
+        Share of the day's stories in the model's own picks after thirty rounds, for each kind of reader.
+        Both started at {{share_start}}. Whiskers are 95% intervals over three runs.
+      </figcaption>
+    </figure>
+    <div class="verdict">
+      <p>
+        <strong>The pool shrank for every kind of reader,</strong> to between {{share_low}} and
+        {{share_high}} of the day's stories, including for readers whose tastes never change.
+      </p>
+    </div>
+    <div class="assumption">
+      <p>
+        <strong>The plan expected something else.</strong> It predicted that each reader's own list would
+        shrink to a few topics. Under plain retraining that happened for {{collapsed}} kind of reader in nine: the
+        kind who reads far down the page and whose tastes move quickly.
+      </p>
+    </div>
+    <details class="disclose">
+      <summary>For the technical reader: how good the simulated reader is</summary>
+      <p>
+        It is a gradient-boosted click model, a different family from the ranker, fitted on
+        {{reader_views}} logged views and calibrated on a held-out day. On the validation day its AUC is {{reader_auc}}, so
+        it is a rough stand-in. The nine kinds cross three strengths of position bias (examination falls as
+        place to the power minus 0.5, 1 or 1.5) with three rates of interest drift (0, 0.05 and 0.2 per
+        click). There were {{sim_runs}} runs: six feeds, nine kinds of reader, three seeds.
+      </p>
+    </details>
+  </section>
+
+  <section class="section" id="sealed">
+    <h2>Can you trust the score before launch?</h2>
+    <p class="section-lead">
+      A team with five candidate models usually scores them on clicks it already has. Those clicks came
+      from the old feed, which chose who saw what. KuaiRand, a public log from a video app, also has videos
+      shown to people <span class="term" tabindex="0" data-note="The app inserted videos chosen by chance, so clicks on them are not coloured by its own recommendations.">at random</span>,
+      so the right answer is known. The estimates were locked first.
+    </p>
+    <div class="controls">
+      <div class="control">
+        <label for="estimator">Offline estimate <span class="hint">how the old feed's bias is corrected</span></label>
+        <select id="estimator"></select>
+      </div>
+    </div>
+    <figure class="chart-figure">
+      <div id="sealed-chart" class="chart"></div>
+      <p class="readout" id="sealed-readout"></p>
+      <div class="legend" id="sealed-legend"></div>
+      <figcaption>
+        Models are listed best first, by the truth. If the estimate worked, its diamonds would sit on the
+        circles, or at least step down in the same order.
+      </figcaption>
+    </figure>
+    <div class="verdict">
+      <p>
+        <strong>On this data the score would have picked the wrong model.</strong> Plain popularity was
+        truly best, with a click rate of {{best_truth}}, and {{wrong_estimates}} estimates put it last. The
+        most elaborate correction, doubly robust, missed by {{dr_miss}} on average ({{dr_miss_ci}}), little
+        better than no correction at {{naive_miss}}.
+      </p>
+    </div>
+    <div class="assumption">
+      <p>
+        <strong>Inverse propensity ranks popularity first, for a poor reason.</strong> Its weights add up to
+        too little, which drags every estimate down towards a truth that happens to be low. Repairing the
+        weights removes the advantage. A platform that records how likely it was to show each item might do
+        better; this one does not publish that.
+      </p>
+    </div>
+    <details class="disclose">
+      <summary>For the technical reader: what is being estimated</summary>
+      <p>
+        The value is the discount-weighted click rate of a model's first ten out of a hundred videos drawn
+        at random. Propensities are a video's share of views within fifths of people by activity, the best an
+        outsider can do. The platform knew far more: the same videos were clicked {{audience_platform}} of the time when it
+        chose the audience, and {{audience_chance}} when chance did. No propensity built from the public log can see that.
+      </p>
+    </details>
+  </section>
+
+  <section class="section" id="results">
+    <h2>Does the ranking itself work?</h2>
+    <p class="section-lead">
+      Six ways of ordering the same stories, scored on one day of real clicks none of them had seen. The
+      score runs from 0 to 1 and is higher when the story a reader clicked sits nearer the top.
+    </p>
+    <figure class="chart-figure">
+      <div id="ranking-chart" class="chart"></div>
+      <p class="readout" id="ranking-readout"></p>
+      <div class="legend" id="ranking-legend"></div>
+      <figcaption>
+        The two-stage system beats every simple baseline. It does not beat NRMS, a news model published in
+        2019. The 95% intervals are drawn, and are narrower than the marks can show.
+      </figcaption>
+    </figure>
+    <div class="headline">
+      <div class="stat up"><span class="figure">{{gate_new}}</span><span class="caption">of page views have a clicked story in the first five, with the second stage</span></div>
+      <div class="stat"><span class="figure">{{gate_old}}</span><span class="caption">with the first stage alone</span></div>
+      <div class="stat up"><span class="figure">{{gate_gain}}</span><span class="caption">difference, on the same {{impressions}} page views</span><span class="range">{{gate_ci}}</span></div>
+    </div>
+    <div class="verdict">
+      <p>
+        <strong>The second stage earns its place, and the older model is still ahead.</strong> The system
+        scores {{stack_score}} and NRMS {{nrms_score}}, a gap of {{nrms_gap}}.
+      </p>
+    </div>
+    <div class="assumption">
+      <p>
+        <strong>The first stage is weak.</strong> Out of all {{pool}} stories shown that day, the 200 it rates
+        highest for a reader hold {{recall_200}} of the stories they clicked. Chance would hold {{recall_chance}}.
+      </p>
+    </div>
+    <details class="disclose">
+      <summary>For the technical reader: the models and the test</summary>
+      <p>
+        The first stage is a two-tower in Keras 3 with an in-batch sampled softmax; the second is a MiniLM
+        cross-encoder reading the reader's last five titles beside the candidate. The chart is nDCG@10 on
+        MIND-large's labelled validation day, with 1,000 bootstrap resamples over readers. Every choice was made
+        on the last day of the training week. A test on every build fails if a reader's history holds a click
+        from after the page view it is paired with.
+      </p>
+      <p>
+        The stat tiles are a separate release check, through this portfolio's AI Release Gate, with
+        its margin fixed beforehand.
+      </p>
+    </details>
+  </section>
+
+  <section class="section" id="variety">
+    <h2>What does variety cost?</h2>
+    <p class="section-lead">
+      A feed can be told to avoid putting similar stories side by side. Push that harder and lists get
+      more varied and less relevant. This curve is the whole trade, for someone who owns the product to choose from.
+    </p>
+    <figure class="chart-figure">
+      <div id="variety-chart" class="chart"></div>
+      <p class="readout" id="variety-readout"></p>
+      <figcaption>
+        Each point is one setting of the variety weight, from 0 (relevance only) at the top left to 1 at the
+        bottom right. The vertical scale does not start at zero.
+      </figcaption>
+    </figure>
+    <div class="verdict">
+      <p>
+        <strong>The first half of the dial costs little, and the last part costs a lot.</strong> Going halfway takes the
+        relevance score from {{variety_first}} to {{variety_mid}} and the topics in a list from {{cats_first}}
+        to {{cats_mid}}. Going all the way takes them to {{variety_last}} and {{cats_last}}.
+      </p>
+    </div>
+    <details class="disclose">
+      <summary>For the technical reader: how the list is re-ordered</summary>
+      <p>
+        Maximal marginal relevance over the second stage's scores, scaled within each page view, with
+        similarity taken from frozen sentence vectors. The horizontal axis is the mean cosine distance between
+        the first ten stories.
+      </p>
+    </details>
+  </section>
+
+  <section class="section" id="machines">
+    <h2>Does it need big machines?</h2>
+    <p class="section-lead">
+      Two pieces of heavy machinery usually come with a feed: a search index that finds the nearest items
+      among millions, and a data cluster. Both were measured on one rented 16-core machine.
+    </p>
+    <figure class="chart-figure">
+      <p class="grid-title">Search: share of the true nearest ten found, against time per search</p>
+      <div id="index-chart" class="chart"></div>
+      <p class="readout" id="index-readout"></p>
+      <div class="legend" id="index-legend"></div>
+      <figcaption>
+        {{vectors}} vectors, one search at a time. Up and to the left is better. The index written from scratch for
+        this project tracks FAISS, the library most teams use.
+      </figcaption>
+    </figure>
+    <figure class="chart-figure">
+      <p class="grid-title">Data preparation: seconds, from start to finish</p>
+      <div id="engines-chart" class="chart"></div>
+      <p class="readout" id="engines-readout"></p>
+      <div class="legend" id="engines-legend"></div>
+      <figcaption>
+        The same SQL on both engines, with outputs checked to match. The two smaller sizes are the middle of three
+        runs, with the range drawn; the largest was run once.
+      </figcaption>
+    </figure>
+    <div class="verdict">
+      <p>
+        <strong>This much data did not need Spark.</strong> DuckDB was {{spark_ratio}} times faster at every size. At
+        {{engine_rows}} rows it took {{duck_16}} seconds, against {{spark_16}}.
+      </p>
+    </div>
+    <details class="disclose">
+      <summary>For the technical reader: what was compared</summary>
+      <p>
+        The index is HNSW in NumPy and Numba, on the public GloVe-100 benchmark; at the same settings its recall is
+        within {{index_gap}} points of FAISS's. Spark ran in local mode on the same machine, so this says nothing about
+        data too big for one machine. CPU: {{cpu}}.
+      </p>
+    </details>
+  </section>
+
+  <section class="section" id="rejected">
+    <h2>What did not work</h2>
+    <p class="section-lead">
+      Six beliefs that the measurements went against. The first is written up in full in the repository.
+    </p>
+    <div class="cards">
+      <article class="card-note"><h3>Choosing a model from old clicks</h3><p>Corrected offline scores are standard before a launch. With the answer sealed, {{wrong_estimates}} put the best model last.</p></article>
+      <article class="card-note"><h3>Random stories keep a feed open</h3><p>Five percent random slots reached nearly every story, but the model's own picks were clearly broader for {{explore_wider}} of the nine kinds of reader.</p></article>
+      <article class="card-note"><h3>Re-order for variety, fix the loop</h3><p>Lists were more varied for {{mmr_wider}} kinds of reader in nine. The pool the model chose from shrank all the same.</p></article>
+      <article class="card-note"><h3>The feed narrows each reader</h3><p>That was the plan's first sentence. What shrank was the pool shared by everyone, so the sentence was changed.</p></article>
+      <article class="card-note"><h3>The textbook training correction</h3><p>Adjusting for how often a story appears is the usual advice. On the tuning day it scored {{logq_with}}, against {{logq_without}} without it.</p></article>
+      <article class="card-note"><h3>Two stages beat one older model</h3><p>They did not: {{stack_score}} against {{nrms_score}}. It was reported and left alone, because closing the gap would have meant tuning on the test day.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="limits">
+    <h2>What this does not do</h2>
+    <ul class="checks">
+      <li><strong>It does not watch real readers.</strong> The feedback loop is a simulation fitted to 2019 clicks. It shows what can happen to a feed like this one, and by how much under stated assumptions.</li>
+      <li><strong>It does not test long memories.</strong> Each round trains on that round's clicks alone. A team that keeps months of clicks in its training data may see less of this.</li>
+      <li><strong>It does not run a live test.</strong> The random views were collected by KuaiRand's authors, on short videos and not news.</li>
+      <li><strong>It does not show any MIND story.</strong> The licence does not allow it, so this page has only counts, shares and scores.</li>
+      <li><strong>It does not rule out a small effect.</strong> The simulator ran three times per setting, so some differences are too uncertain to call either way.</li>
+    </ul>
+  </section>
+
+  <section class="section" id="engineering">
+    <h2>How it is engineered</h2>
+    <p class="section-lead">
+      The code is typed and tested, and the tables and this page are built from the same result files.
+    </p>
+    <div class="headline">
+      <div class="stat"><span class="figure">{{tests}}</span><span class="caption">test functions, including one that fails if a future click leaks into training</span></div>
+      <div class="stat"><span class="figure">{{code_lines}}</span><span class="caption">lines of Python under strict type checking</span></div>
+      <div class="stat"><span class="figure">1</span><span class="caption">command to rebuild every table and every number here from the saved results</span></div>
+    </div>
+    <ul class="chips" aria-label="Tools and techniques">
+      <li>Python</li><li>TensorFlow and Keras 3</li><li>PyTorch</li><li>Two-tower retrieval</li><li>Cross-encoder re-ranking</li><li>FAISS</li><li>HNSW from scratch</li><li>Numba</li><li>XGBoost</li><li>Off-policy evaluation</li><li>Doubly robust estimation</li><li>Feedback-loop simulation</li><li>Bootstrap intervals</li><li>DuckDB</li><li>PySpark</li><li>AWS spot instances</li><li>RunPod GPUs</li>
+    </ul>
+    <details class="disclose">
+      <summary>For the technical reader: the choices that are easy to get wrong</summary>
+      <ul>
+        <li>The loader for the random views refuses to run until the hash of the estimates is in the committed history and the file matches it. It cannot stop a person opening the file by hand; the commit order is the evidence.</li>
+        <li>The rented CPU machine turns itself off after thirty idle minutes, and picks its queue up again after a spot interruption.</li>
+        <li>No offline policy estimate is made on MIND, because its stories are shuffled and carry no record of how they were chosen.</li>
+        <li>The definition of a collapsed feed was kept after a short trial went against the plan. What was added before the full run is listed in the repository.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="section" id="built">
+    <h2>How this was built</h2>
+    <p>
+      I designed this project and made the calls in it: what to measure, what would count as an answer, and
+      what to do when the answer went against the plan. Two rules did most of the work. The offline estimates
+      had to be locked before anyone read the truth, and a result from the simulator had to hold for all nine
+      kinds of reader before it could be a headline. The second rule cost me the headline I had planned. I
+      expected each reader's list to narrow, and it did for {{collapsed}} kind of reader in nine, so the page says what
+      happened instead.
+    </p>
+    <p>
+      I used an AI coding assistant (Claude Code) for implementation and drafting, which is now standard
+      practice in software, data science and machine learning work. Every number on this page can be
+      reproduced from <a href="https://github.com/Peter-A-P/feed-ranking">the repository</a>.
+    </p>
+    <details class="disclose">
+      <summary>Glossary</summary>
+      <dl class="glossary">
+        <dt>Ranker</dt><dd>The model that decides the order of stories for each reader.</dd>
+        <dt>Two-tower</dt><dd>A model that turns readers and stories into points in the same space, so that likely stories are the nearest ones. Fast, and less exact.</dd>
+        <dt>Cross-encoder</dt><dd>A language model that reads a reader's recent titles and one story together. Slower, so it only sorts a short list.</dd>
+        <dt>Retraining</dt><dd>Continuing to teach a model with new data, here the clicks its own feed produced.</dd>
+        <dt>Offline score</dt><dd>A test of a model on clicks already collected, without showing it to anyone.</dd>
+        <dt>Propensity</dt><dd>The chance that the old feed showed an item. Dividing by it is the usual way to correct for what the feed chose.</dd>
+        <dt>Doubly robust</dt><dd>A correction that combines propensities with a model of the clicks, and is right if either one is.</dd>
+        <dt>nDCG@10</dt><dd>A score from 0 to 1 for the first ten places of a list, higher when clicked stories are nearer the top.</dd>
+        <dt>95% interval</dt><dd>The range the result would be expected to fall in if the test were repeated on similar data.</dd>
+        <dt>Entropy</dt><dd>A measure of how evenly a list is spread over topics. Zero means one topic.</dd>
+      </dl>
+    </details>
+  </section>
+
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <p>Source, methods and the full results: <a href="https://github.com/Peter-A-P/feed-ranking">github.com/Peter-A-P/feed-ranking</a>.</p>
+    <ul>
+      <li>Data: MIND (Microsoft), KuaiRand (Kuaishou and USTC), GloVe (Stanford)</li>
+      <li>Type: Newsreader and Inter, SIL Open Font License, served from this host</li>
+      <li>Built {{built}}</li>
+    </ul>
+  </div>
+</footer>
+<script src="app.js?v={{version}}"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Plan: Which Story First (working title)
 
-**Written:** 2026-11-07. **Status:** approved 2026-11-07; weeks 1 to 4 measured by 2026-12-26, week 5 (the site and the release) to come. **Build:** four weeks of
+**Written:** 2026-11-07. **Status:** approved 2026-11-07; weeks 1 to 4 measured by 2026-12-26, the rejected approach written and the site drafted the same day; publishing and the release to come. **Build:** four weeks of
 evenings and weekends plus one of slack, starting when this plan is approved, alongside the
 serving project; the weeks in section 6 are relative, not
 dated. **Package:** `lede`. **Repository:** `feed-ranking`.
@@ -210,7 +210,9 @@ the laptop: it needs Java and Hadoop shims on Windows, and the repository lives 
 feed.peterparker.ca (proposed) is a static site on Azure Static Web Apps, the 01, 08, 16 and 17
 pattern: the collapse curves per condition, with a slider through the rounds showing one
 synthetic reader's feed narrowing or not; the price-of-variety frontier; the sealed-against-true
-chart. Nothing is modelled in the browser. MIND's licence does not allow redistribution, so the
+chart. (Changed 2026-12-26: the slider shows the share of the day's stories the model still picks, as
+squares, and not one reader's feed. The runs kept each round's averages and no single reader's list, and
+the narrowing they found is across readers.) Nothing is modelled in the browser. MIND's licence does not allow redistribution, so the
 site shows story categories and counts from the simulator, never MIND's titles or text.
 
 ### 2.9 Out of scope, on purpose
