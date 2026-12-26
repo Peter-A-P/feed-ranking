@@ -67,8 +67,8 @@ bootstrap intervals over users, paired deltas on identical impressions.
 <!-- /table:ranking -->
 
 It does, and it loses to the reference. The two stages together beat the best simple baseline and
-the two-tower alone (+0.0201 [+0.0191, +0.0210] nDCG@10), but NRMS, one model built for this dataset
-and published in 2019, is ahead of them by 0.0232 [0.0224, 0.0241].
+the two-tower alone (+0.0201 [+0.0191, +0.0210] nDCG@10), but NRMS, a news model published in
+2019, is ahead of them by 0.0232 [0.0224, 0.0241].
 
 **Does the first stage find the clicked story at all? Seldom.** The share of a reader's clicks found
 among the stories nearest to them, out of all 6,997 shown on the validation day. It is four to six
@@ -195,7 +195,8 @@ intervals over users. A second loop retrains a ranker on the clicks its own feed
 calibrated reader simulator, under five conditions and nine reader assumptions, and measures how
 the feed's variety changes. A third path estimates rankers offline, seals the estimates in a
 commit, and only then lets the randomly exposed logs be read. The design is in
-[PLAN.md](PLAN.md); the figures are in [docs/architecture.md](docs/architecture.md).
+[PLAN.md](PLAN.md); the figures are in [docs/architecture.md](docs/architecture.md), and what was tried and
+rejected in [docs/rejected.md](docs/rejected.md).
 
 ## Part of a portfolio
 
