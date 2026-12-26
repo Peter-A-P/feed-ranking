@@ -57,8 +57,12 @@ def test_this_repositorys_readme_matches_its_results() -> None:
         readme.index(r),
         readme.engines(r),
         readme.sealed_rankers(r),
+        readme.collapse(r),
     ):
         assert body in text
+    page = (repo / "docs" / "simulator.md").read_text(encoding="utf-8")
+    grid = readme.simulator_grid(r)
+    assert grid and all(body in page for body in grid.values())
 
 
 def test_the_engine_table_gives_the_median_and_the_worst_memory(tmp_path: Path) -> None:

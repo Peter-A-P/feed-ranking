@@ -754,13 +754,13 @@ def sim_collect() -> None:
 
 @app.command("report")
 def report_cmd(
-    check: bool = typer.Option(False, "--check", help="Refuse a README that is out of date"),
+    check: bool = typer.Option(False, "--check", help="Refuse a page that is out of date"),
 ) -> None:
-    """Fill the README's tables from manifests/results."""
+    """Fill the tables in the README and docs/simulator.md from manifests/results."""
     from lede.report.readme import report
 
     changed = report(repo_root(), check)
-    typer.echo("README.md updated" if changed else "README.md is up to date")
+    typer.echo("tables updated" if changed else "tables are up to date")
 
 
 def main() -> None:

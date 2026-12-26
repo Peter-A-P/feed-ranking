@@ -224,6 +224,11 @@ def collapse(results: Path) -> str:
     return _table(simulator.HEAD, simulator.rows(_read(results, "simulator-runs.json"), _iv))
 
 
+def simulator_grid(results: Path) -> dict[str, str]:
+    d = _read(results, "simulator-runs.json")
+    return {} if d is None else {n: _table(*t) for n, t in simulator.grid(d, _iv).items()}
+
+
 def first_commit(repo: Path) -> Callable[[str], str]:
     """The short hash of the commit that added a file, or empty where history is missing."""
 
@@ -258,19 +263,24 @@ def fill(text: str, made: Mapping[str, str]) -> str:
     for name, body in made.items():
         a, b = f"<!-- table:{name} -->", f"<!-- /table:{name} -->"
         if text.count(a) != 1 or text.count(b) != 1 or text.index(a) > text.index(b):
-            raise ValueError(f"the README needs one {a} ... {b}")
+            raise ValueError(f"the page needs one {a} ... {b}")
         head, rest = text.split(a)
         text = f"{head}{a}\n{body}\n{b}{rest.split(b)[1]}"
     return text
 
 
 def report(repo: Path, check: bool = False) -> bool:
-    """Fill the README; True if it changed. With `check`, refuse instead of writing."""
-    path = repo / "README.md"
-    old = path.read_text(encoding="utf-8")
-    new = fill(old, tables(repo))
-    if check and new != old:
-        raise StaleReadme("README.md differs from manifests/results; run `lede report`")
-    if new != old:
-        path.write_text(new, encoding="utf-8", newline="\n")
-    return new != old
+    """Fill the README and the simulator's page; True if either changed. With `check`, refuse
+    instead of writing."""
+    grid = simulator_grid(repo / "manifests" / "results")
+    changed = False
+    for name, made in (("README.md", tables(repo)), ("docs/simulator.md", grid)):
+        path = repo / name
+        old = path.read_text(encoding="utf-8")
+        new = fill(old, made)
+        if check and new != old:
+            raise StaleReadme(f"{name} differs from manifests/results; run `lede report`")
+        if new != old:
+            path.write_text(new, encoding="utf-8", newline="\n")
+        changed |= new != old
+    return changed

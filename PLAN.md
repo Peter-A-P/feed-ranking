@@ -1,6 +1,6 @@
 # Plan: Which Story First (working title)
 
-**Written:** 2026-11-07. **Status:** approved 2026-11-07; week 1 started (the laptop half). **Build:** four weeks of
+**Written:** 2026-11-07. **Status:** approved 2026-11-07; weeks 1 to 4 measured by 2026-12-26, week 5 (the site and the release) to come. **Build:** four weeks of
 evenings and weekends plus one of slack, starting when this plan is approved, alongside the
 serving project; the weeks in section 6 are relative, not
 dated. **Package:** `lede`. **Repository:** `feed-ranking`.
@@ -166,6 +166,11 @@ The simulator is the most interesting part of this project and the most open to 
 - **The rule for the headline:** a statement about which condition collapses faster goes in the
   README only if it holds in all nine reader variants; the full grid is in
   `docs/simulator.md`, and any variant where it fails is named under the table.
+- **What came back (2026-12-26).** The opening sentence of section 1 was wrong for this simulator: a
+  reader's own list did not narrow under retraining in most variants. The narrowing is across readers, in the
+  share of the day's stories the model chooses, in all nine and under every condition. The model's own share is
+  therefore reported beside the share shown, which random slots fill by themselves. The definition of
+  collapse is as it was.
 
 ### 2.5 The price of variety is a frontier, not a setting
 
@@ -400,6 +405,9 @@ takes away, with the collapse figure.
    stays varied while the model's own top ten narrows as fast as under naive retraining, so the
    day the re-ranker's weight is turned down the feed is already collapsed; exploration is what
    keeps the model's preferences open. The clearest figure the project can produce.
+   **Result (2026-12-26): neither part was borne out.** The model's own ten under the re-ranker were less varied than
+   naive retraining's in none of the nine variants, and exploration made the model's own choice of
+   stories clearly broader in none, and narrower in two.
 3. **A cross-encoder re-ranker is worth its cost over a well-tuned two-tower.** Expected: one or
    two points of nDCG@10, with an interval that may cross zero, at tens of times the scoring
    latency; reported with the latency beside it.

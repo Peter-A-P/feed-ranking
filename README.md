@@ -1,9 +1,9 @@
 # Which Story First
 
-A news feed that learns from its own clicks narrows what each reader sees, round after round,
-and the usual offline score cannot tell you which ranker will do better live. This project
-measures both: how many retraining rounds it takes for a feed to collapse onto a few topics,
-and what stops it; how wrong an offline estimate of a ranker is when it is sealed before the
+In simulation, a news feed that keeps learning from its own clicks ends up choosing from a small
+share of the day's stories, and in logs the usual offline score cannot tell you which ranker will do better live. This
+project measures both: what thirty rounds of retraining do to a simulated feed, and whether the
+usual fixes stop it; how wrong an offline estimate of a ranker is when it is sealed before the
 randomised truth is opened; and what relevance a reader gives up for each step of variety.
 
 Every feed, from a news app to a government notice board, makes the same decision for each
@@ -11,14 +11,14 @@ reader: which story first. The standard way to build one is a retriever that fin
 an index that makes the search fast, and a re-ranker that orders the short list, judged by an
 offline score on logged clicks. This project builds that stack on 2.6 million labelled news
 impressions and measures it, then measures the two things the offline score hides: a model
-trained on the clicks its own feed produced, which can teach itself to show less and less; and
+trained on the clicks its own feed produced, which can teach itself to choose from less and less; and
 an offline estimate that rewards whatever the old system already did. The off-policy check is
 made on a second dataset where some items were shown at random, so the truth exists, and the
 estimates are committed before that truth is read.
 
 ## Result
 
-The first two questions have answers; the feedback loop is not run yet. `lede report` fills every
+All three questions have answers, the feedback loop's from a simulator. `lede report` fills every
 table from `manifests/results/`, and a cell with no result is empty.
 
 **Does an offline estimate pick the right ranker? On this data, no.** Five rankers were trained on
@@ -110,19 +110,35 @@ an index.
 | FAISS exact search | 0.0 s (1) | 51 MB | all | 0.999 [0.998, 1.000] | 2.83 ms | 3.27 ms |
 <!-- /table:index-mind -->
 
-**How fast does a self-trained feed narrow?** A simulator fitted to MIND: rounds until mean
-per-reader topic entropy falls below half its starting value, thirty rounds at most, intervals
-over seeds; the headline holds only if it holds under all nine reader assumptions.
+**Does a feed that learns from its own clicks close in? Yes, but not the way the plan expected.** This is a
+simulation fitted to MIND's clicks, not real readers. After thirty rounds of retraining, the model's own
+picks covered far fewer of the day's stories, 14 percent against 99 at the start in the central case,
+and all readers' lists together covered fewer topics. That held under all nine sets of reader
+assumptions, and with every fix tried. The plan expected each reader's own list to shrink to a few
+topics; under naive retraining that happened in one of the nine.
+
+- **Five percent random stories** put over nine in ten of the day's stories in front of someone, in all nine.
+  The random slots do that alone: the model's own picks were clearly broader in none of them, and
+  narrower in two.
+- **Never retraining** kept most stories in view but earned 34 to 47 percent fewer clicks, and each
+  reader's own list then shrank to under half its topic entropy, in all nine.
+- **No fix** clearly made each reader's list more varied, or the model's own picks broader, in all nine.
+
+The table is the central case, with intervals over three seeds; collapse is the first round in which mean
+topic entropy per reader is under half its starting value. The simulated reader tells a clicked story
+from an unclicked one with an AUC of 0.652 [0.651, 0.653], and its click rate by category is off by 0.7
+points on average, on a rate of 4.1 percent. Every variant and exception is in
+[docs/simulator.md](docs/simulator.md).
 
 <!-- table:collapse -->
-| Condition | Rounds to collapse | Topic entropy, round 0 | Round 30 | Round 30, the model's own ten | Share of stories shown, round 30 | Clicks, rounds 1 to 30 | Topic entropy against naive, nine reader variants | Stories shown against naive, nine variants |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Naive retraining |  |  |  |  |  |  |  |  |
-| Propensity-weighted retraining |  |  |  |  |  |  |  |  |
-| Five percent exploration |  |  |  |  |  |  |  |  |
-| Weighted and exploration |  |  |  |  |  |  |  |  |
-| Diversity re-ranker at serving only |  |  |  |  |  |  |  |  |
-| Never retrained (reference) |  |  |  |  |  |  |  |  |
+| Condition | Rounds to collapse | Topic entropy, round 0 | Round 30 | Round 30, the model's own ten | Share of stories shown, round 30 | Share in the model's own ten | Clicks, rounds 1 to 30 | Topic entropy against naive, nine reader variants | Stories shown against naive, nine variants | Stories in the model's own ten against naive, nine variants |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Naive retraining | more than 30 | 0.56 [0.55, 0.57] | 0.94 [0.62, 1.26] | 0.94 [0.62, 1.26] | 0.136 [0.110, 0.161] | 0.136 [0.110, 0.161] | 641,019 [634,004, 648,035] | baseline | baseline | baseline |
+| Propensity-weighted retraining | more than 30 | 0.56 [0.55, 0.57] | 0.77 [0.75, 0.79] | 0.77 [0.75, 0.79] | 0.176 [0.140, 0.211] | 0.176 [0.140, 0.211] | 664,927 [653,510, 676,345] | no: less in 2, neither in 7 | no: more in 4, less in 1, neither in 4 | no: more in 4, less in 1, neither in 4 |
+| Five percent exploration | more than 30 | 0.66 [0.65, 0.66] | 1.07 [0.99, 1.16] | 1.02 [0.93, 1.11] | 0.935 [0.930, 0.939] | 0.155 [0.091, 0.220] | 617,337 [611,276, 623,397] | no: more in 1, neither in 8 | more in all nine | no: less in 2, neither in 7 |
+| Weighted and exploration | more than 30 | 0.66 [0.65, 0.66] | 0.65 [0.45, 0.84] | 0.56 [0.35, 0.77] | 0.933 [0.922, 0.944] | 0.131 [0.048, 0.215] | 656,252 [644,772, 667,732] | no: less in 2, neither in 7 | more in all nine | no: more in 2, less in 2, neither in 5 |
+| Diversity re-ranker at serving only | more than 30 | 0.70 [0.69, 0.71] | 1.29 [1.14, 1.44] | 1.14 [1.08, 1.20] | 0.117 [0.074, 0.161] | 0.103 [0.060, 0.146] | 579,148 [559,758, 598,538] | no: more in 5, neither in 4 | no: less in 2, neither in 7 | no: less in 2, neither in 7 |
+| Never retrained (reference) | 17 | 0.56 [0.55, 0.57] | 0.21 [0.21, 0.21] | 0.21 [0.21, 0.21] | 0.908 [0.902, 0.913] | 0.908 [0.902, 0.913] | 380,843 [378,489, 383,198] | no: less in 8, neither in 1 | more in all nine | more in all nine |
 <!-- /table:collapse -->
 
 **What does variety cost?** The re-ranker's list re-ordered with a growing weight on being
@@ -177,7 +193,7 @@ A two-tower retriever written in Keras 3 finds candidates through an index, a cr
 re-orders the short list, and one evaluator scores every ranker on the same impressions with
 intervals over users. A second loop retrains a ranker on the clicks its own feed earns in a
 calibrated reader simulator, under five conditions and nine reader assumptions, and measures how
-the feed's variety falls. A third path estimates rankers offline, seals the estimates in a
+the feed's variety changes. A third path estimates rankers offline, seals the estimates in a
 commit, and only then lets the randomly exposed logs be read. The design is in
 [PLAN.md](PLAN.md); the figures are in [docs/architecture.md](docs/architecture.md).
 

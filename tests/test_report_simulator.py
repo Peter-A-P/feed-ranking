@@ -13,7 +13,7 @@ from lede.sim.conditions import CONDITIONS
 def _run(condition: str, eta: float, alpha: float, seed: int, end: float) -> dict[str, Any]:
     def one(r: int, e: float) -> dict[str, Any]:
         m = {"entropy": e, "coverage": 0.5}
-        return {"round": r, "clicks": 100 + seed, **m, "model": m}
+        return {"round": r, "clicks": 100 + seed, "entropy_everyone": e, **m, "model": m}
 
     steps = [2.0 + (end - 2.0) * r / 30 for r in range(31)]
     rounds = [one(r, e) for r, e in enumerate(steps)]
@@ -55,6 +55,32 @@ def test_the_table_reads_collapse_and_clicks() -> None:
     t = rs.rows(d, lambda v, n, sign=False: f"{v['point']:.{n}f}")
     assert t[0][:4] == ["Naive retraining", "21", "2.00", "0.50"]
     assert t[1][1] == "more than 30"
-    assert t[0][6].startswith("3,030 [")
-    assert t[0][7:] == ["baseline", "baseline"]
+    assert t[0][7].startswith("3,030 [")
+    assert t[0][8:] == ["baseline"] * 3
     assert all(len(r) == len(rs.HEAD) for r in t + rs.rows(None, str))
+
+
+def test_exploration_is_judged_on_the_models_own_ten_as_well() -> None:
+    d = _data({"naive": 0.5, "explore": 0.5})
+    for r in d["runs"]:
+        if r["condition"] == "explore":  # random slots show everything; the model picks as before
+            r["rounds"][-1]["coverage"] = 0.95
+    runs = rs.group(d)
+    assert rs.verdict(rs.signs(runs, "explore", rs.coverage)) == "more in all nine"
+    assert rs.signs(runs, "explore", rs.model_coverage) == [0] * 9
+
+
+def test_the_change_since_round_zero_is_per_condition() -> None:
+    runs = rs.group(_data({"naive": 0.5, "both": 2.5}))
+    assert rs.since_zero(runs, "naive", lambda r: float(r["entropy"])) == [-1] * 9
+    assert rs.since_zero(runs, "both", lambda r: float(r["entropy"])) == [1] * 9
+    assert rs.since_zero(runs, "mmr", lambda r: float(r["entropy"])) == [0] * 9
+
+
+def test_the_grid_has_a_row_a_variant_and_marks_what_differs() -> None:
+    d = _data({c.name: 0.5 if c.name == "naive" else 1.5 for c in CONDITIONS})
+    t = rs.grid(d, lambda v, n, sign=False: f"{v['point']:.{n}f}")
+    head, body = t["sim-entropy"]
+    assert len(body) == 9 and all(len(r) == len(head) for r in body)
+    assert body[0][2:4] == ["0.50", "**1.50**"]
+    assert t["sim-rounds"][1][0][2:4] == ["21", "more than 30"]
