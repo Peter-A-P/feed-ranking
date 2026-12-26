@@ -114,6 +114,8 @@ def measure(shown: I64, pool: I64, t: StoryTable) -> dict[str, float]:
     return {
         "entropy": float(collapse.list_entropy(t.category[shown]).mean()),
         "entropy_subcategory": float(collapse.list_entropy(t.subcategory[shown]).mean()),
+        # Topics over everyone's lists together: a feed can widen each list and still narrow this.
+        "entropy_everyone": float(collapse.list_entropy(t.category[shown].reshape(1, -1))[0]),
         **collapse.exposure(shown, pool),
     }
 
@@ -162,16 +164,19 @@ def run(
         hit = clicks(shown, interests, t, attraction, eta, draw)
         record: dict[str, Any] = {"round": r, "clicks": int(hit.sum()), **measure(shown, pool, t)}
         record["model"] = measure(own, pool, t)
+        chance = pool[np.random.default_rng([seed, 3, r]).integers(len(pool), size=(5000, PLACES))]
+        record["random_entropy"] = float(collapse.list_entropy(t.category[chance]).mean())
         record["clicks_by_place"] = hit.sum(axis=0).tolist()
         if r < rounds:
-            with_click = np.flatnonzero(hit.any(axis=1))
-            weight = 1 / seen_odds if condition.weighted else np.ones(PLACES)
-            record["loss"] = ranker.train(
-                histories[with_click],
-                shown[with_click],
-                (hit[with_click] * weight).astype(np.float32),
-                seed * 1000 + r,
-            )
+            if condition.retrain:
+                with_click = np.flatnonzero(hit.any(axis=1))
+                weight = 1 / seen_odds if condition.weighted else np.ones(PLACES)
+                record["loss"] = ranker.train(
+                    histories[with_click],
+                    shown[with_click],
+                    (hit[with_click] * weight).astype(np.float32),
+                    seed * 1000 + r,
+                )
             a, b = np.nonzero(hit)
             interests.drift(a, shown[a, b], t, alpha)
             add_clicks(histories, shown, hit)

@@ -705,7 +705,7 @@ def sim_fit() -> None:
 
 @sim_app.command("run")
 def sim_run(
-    condition: str = typer.Argument(..., help="naive, weighted, explore, both or mmr"),
+    condition: str = typer.Argument(..., help="naive, weighted, explore, both, mmr or frozen"),
     eta: float = typer.Option(1.0, help="examination at place r is r to the minus eta"),
     alpha: float = typer.Option(0.05, help="how far each click moves the reader's interests"),
     seed: int = typer.Option(0),
@@ -732,7 +732,7 @@ def sim_grid(
     threads: int = typer.Option(2, help="threads each"),
     centre: bool = typer.Option(False, "--centre", help="only the centre variant"),
 ) -> None:
-    """Five conditions, nine reader variants, three seeds: what is not on file yet."""
+    """Six feeds, nine reader variants, three seeds: what is not on file yet."""
     from lede.sim.grid import run_grid
 
     failed = run_grid(data_dir() / "runs" / "sim", jobs, threads, centre, log=typer.echo)

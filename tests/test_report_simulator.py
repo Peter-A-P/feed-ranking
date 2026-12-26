@@ -40,7 +40,7 @@ def test_a_direction_needs_every_variant() -> None:
     flipped = rs.signs(rs.group(_data(ends, flip=True)), "both", rs.last)
     assert flipped == [1] * 8 + [-1]
     assert rs.verdict(flipped) == "no: more in 8, less in 1"
-    assert rs.verdict([1] * 9) == "more varied in all nine"
+    assert rs.verdict([1] * 9) == "more in all nine"
     assert rs.verdict([0] * 9).startswith("no")
 
 
@@ -56,4 +56,5 @@ def test_the_table_reads_collapse_and_clicks() -> None:
     assert t[0][:4] == ["Naive retraining", "21", "2.00", "0.50"]
     assert t[1][1] == "more than 30"
     assert t[0][6].startswith("3,030 [")
-    assert t[0][7] == "baseline"
+    assert t[0][7:] == ["baseline", "baseline"]
+    assert all(len(r) == len(rs.HEAD) for r in t + rs.rows(None, str))

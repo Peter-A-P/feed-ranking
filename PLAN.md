@@ -150,7 +150,9 @@ The simulator is the most interesting part of this project and the most open to 
   Thirty rounds, three seeds. Settled 2026-12-25, before the first run: each round trains on from the
   last on that round's lists alone; the seven labelled days are taken in order and start again; a
   story a reader has read is not offered to them again; the seeds draw the readers, the clicks, the
-  random slots and the training order, and share one round-zero model.
+  random slots and the training order, and share one round-zero model. Added after a four-round trial
+  and before the grid: a sixth feed that never retrains, as the reference that separates retraining from
+  the day's news.
 - **Five conditions:** naive retraining; retraining weighted by the known examination
   propensities; five percent of slots filled at random; both; and a diversity re-ranker (MMR)
   applied at serving only, with the model trained naively underneath. The last is there to test

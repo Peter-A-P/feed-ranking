@@ -111,13 +111,14 @@ per-reader topic entropy falls below half its starting value, thirty rounds at m
 over seeds; the headline holds only if it holds under all nine reader assumptions.
 
 <!-- table:collapse -->
-| Condition | Rounds to collapse | Topic entropy, round 0 | Round 30 | Round 30, the model's own ten | Share of stories shown, round 30 | Clicks, rounds 1 to 30 | Against naive, over the nine reader variants |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Naive retraining |  |  |  |  |  |  |  |
-| Propensity-weighted retraining |  |  |  |  |  |  |  |
-| Five percent exploration |  |  |  |  |  |  |  |
-| Weighted and exploration |  |  |  |  |  |  |  |
-| Diversity re-ranker at serving only |  |  |  |  |  |  |  |
+| Condition | Rounds to collapse | Topic entropy, round 0 | Round 30 | Round 30, the model's own ten | Share of stories shown, round 30 | Clicks, rounds 1 to 30 | Topic entropy against naive, nine reader variants | Stories shown against naive, nine variants |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Naive retraining |  |  |  |  |  |  |  |  |
+| Propensity-weighted retraining |  |  |  |  |  |  |  |  |
+| Five percent exploration |  |  |  |  |  |  |  |  |
+| Weighted and exploration |  |  |  |  |  |  |  |  |
+| Diversity re-ranker at serving only |  |  |  |  |  |  |  |  |
+| Never retrained (reference) |  |  |  |  |  |  |  |  |
 <!-- /table:collapse -->
 
 **What does variety cost?** The re-ranker's list re-ordered with a growing weight on being

@@ -214,6 +214,14 @@ def test_conditions_share_round_zero_and_weights_are_one_over_examination() -> N
     assert np.allclose(b.seen[0][2][b.seen[0][2] > 0], place + 1)
 
 
+def test_the_reference_never_trains_and_starts_from_the_same_feed() -> None:
+    (naive, _), (frozen, ranker) = _run("naive"), _run("frozen")
+    assert ranker.seen == []
+    assert "loss" not in frozen[0]
+    assert frozen[0]["entropy"] == naive[0]["entropy"]
+    assert frozen[0]["clicks"] == naive[0]["clicks"]
+
+
 def test_variety_changes_the_feed_and_not_the_rankers_own_first_ten() -> None:
     naive, mmr = _run("naive")[0], _run("mmr")[0]
     assert mmr[0]["model"] == naive[0]["model"]
@@ -255,7 +263,7 @@ def test_the_grid_is_every_combination_once_and_the_centre_first() -> None:
     from lede.sim.grid import name, plan
 
     runs = plan()
-    assert len(runs) == len({name(*r) for r in runs}) == 5 * 9 * 3
-    assert {r[1:3] for r in runs[:15]} == {(1.0, 0.05)}
-    assert plan(centre=True) == runs[:15]
+    assert len(runs) == len({name(*r) for r in runs}) == 6 * 9 * 3
+    assert {r[1:3] for r in runs[:18]} == {(1.0, 0.05)}
+    assert plan(centre=True) == runs[:18]
     assert {r[2] for r in runs} == {0.0, 0.05, 0.2}

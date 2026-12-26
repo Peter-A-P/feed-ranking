@@ -87,7 +87,7 @@ def signs(runs: Runs, condition: str, f: Callable[[list[dict[str, Any]]], float]
 
 def verdict(s: list[int]) -> str:
     if len(set(s)) == 1 and s[0]:
-        return f"{'more' if s[0] > 0 else 'less'} varied in all nine"
+        return f"{'more' if s[0] > 0 else 'less'} in all nine"
     parts = [(s.count(1), "more"), (s.count(-1), "less"), (s.count(0), "neither")]
     return "no: " + ", ".join(f"{word} in {n}" for n, word in parts if n)
 
@@ -99,7 +99,7 @@ def _rounds(found: list[int | None]) -> str:
 def rows(data: Mapping[str, Any] | None, show: Callable[..., str]) -> list[list[str]]:
     """The README's table at the centre variant. `show` prints a point with its interval."""
     if data is None:
-        return [[c.label, *[""] * 7] for c in CONDITIONS]
+        return [[c.label, *[""] * 8] for c in CONDITIONS]
     runs = group(data)
     out = []
     for c in CONDITIONS:
@@ -115,7 +115,10 @@ def rows(data: Mapping[str, Any] | None, show: Callable[..., str]) -> list[list[
                 show(over_seeds(runs, key, last_model), 2),
                 show(over_seeds(runs, key, coverage), 3),
                 "" if clicks is None else "{point:,.0f} [{low:,.0f}, {high:,.0f}]".format(**clicks),
-                "baseline" if c.name == "naive" else verdict(signs(runs, c.name, last)),
+                *(
+                    "baseline" if c.name == "naive" else verdict(signs(runs, c.name, f))
+                    for f in (last, coverage)
+                ),
             ]
         )
     return out
@@ -129,5 +132,6 @@ HEAD = [
     "Round 30, the model's own ten",
     "Share of stories shown, round 30",
     "Clicks, rounds 1 to 30",
-    "Against naive, over the nine reader variants",
+    "Topic entropy against naive, nine reader variants",
+    "Stories shown against naive, nine variants",
 ]

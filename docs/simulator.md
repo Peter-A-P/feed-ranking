@@ -2,7 +2,8 @@
 
 **This is a simulation fitted to logs, not an observation of readers.** It asks what a ranker does to
 its own feed when it goes on learning from the clicks that feed produced ([PLAN.md](../PLAN.md)
-section 2.4). Everything on this page down to "Results" was written before the first run.
+section 2.4). Everything on this page down to "How good the reader is" was
+written before the first run.
 
 ## The simulated reader
 
@@ -53,5 +54,45 @@ differences between them are not.
 half its value in round zero. It is measured on the list shown and on the model's own first ten before the
 condition touches them. Entropy over subcategories, the share of the day's stories shown to anyone, the
 Gini coefficient of exposure and the clicks are kept beside it. Nine reader variants (eta 0.5, 1, 1.5
-by alpha 0, 0.05, 0.2) by five conditions by three seeds make 135 runs. A comparison between conditions
+by alpha 0, 0.05, 0.2) by five conditions by three seeds make 135 runs (162 with the reference below). A comparison between conditions
 goes in the README only if it holds in all nine.
+
+## How good the reader is
+
+Fitted on 66,107,268 stories shown and 2,712,612 clicks; checked on the validation day's 14,085,557, which
+neither the fit nor the calibration saw (`manifests/results/simulator-reader.json`).
+
+- **AUC 0.652** [0.651, 0.653], over readers.
+- **Click rate** 3.9 percent predicted, 4.1 percent logged. Over tenths of the predicted chance the mean
+  gap is 0.2 points.
+- **By category** the mean gap is 0.7 points on a rate of 4.1, which is about a sixth of it. The reader
+  puts too little on sports and lifestyle that day and too much on finance: the rates come from the days before.
+
+| Category | Stories shown | Predicted | Logged |
+|---|---|---|---|
+| news | 3,278,465 | 3.9% | 4.1% |
+| lifestyle | 1,855,233 | 4.1% | 5.2% |
+| sports | 1,798,273 | 5.7% | 7.4% |
+| finance | 1,160,279 | 3.2% | 1.8% |
+| foodanddrink | 1,047,427 | 2.8% | 3.3% |
+| health | 709,756 | 3.4% | 3.3% |
+| travel | 676,025 | 2.8% | 2.0% |
+| tv | 655,131 | 4.7% | 4.4% |
+| entertainment | 590,160 | 3.5% | 2.5% |
+| movies | 570,092 | 3.6% | 3.1% |
+| autos | 566,446 | 2.7% | 2.6% |
+| music | 459,201 | 4.6% | 4.2% |
+| video | 452,319 | 3.3% | 3.2% |
+| weather | 266,734 | 2.7% | 3.3% |
+
+## What a trial changed before the grid
+
+Two runs of four rounds at the centre variant (naive, and the diversity re-ranker) were made to time the
+loop. They went against the plan's expectation: a reader's list was already narrow in round zero and became
+a little wider, while the share of the day's stories shown to anyone fell. After seeing that:
+
+- **The definition of collapse was not changed**, nor any condition, setting or reader variant.
+- **A sixth feed was added as a reference: never retrained.** Its readers still click and their histories
+  still grow, so what separates it from the naive feed is the retraining and not the day's news.
+- **Two measures were added**: the topic entropy of all lists taken together, and that of ten stories drawn at
+  random from the day. **The nine-variant check was extended** to the share of stories shown.

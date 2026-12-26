@@ -1,4 +1,4 @@
-"""The grid: five conditions by nine reader variants by three seeds, one process a run.
+"""The grid: six feeds by nine reader variants by three seeds, one process a run.
 
 A finished run is one file, written whole, and is never repeated, so a machine taken back by its owner
 costs only the runs it was in the middle of. The centre variant goes first.
