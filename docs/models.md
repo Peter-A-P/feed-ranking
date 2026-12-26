@@ -201,7 +201,7 @@ of a point on MIND-large. It scored 14,085,557 pairs at about 12,000 a second.
 
 **Against NRMS the stack loses**: nDCG@10 is 0.0232 [0.0224, 0.0241] lower for the re-ranker and 0.0433
 [0.0424, 0.0442] lower for the two-tower, paired over the same impressions (`ranking-mind-large.json`). NRMS reads
-the reader's whole history through a model trained on it; the re-ranker reads five titles and saw one
+the reader's last fifty clicks through a model trained on it; the re-ranker reads five titles and saw one
 million clicks in one pass. Neither was tuned further to close the gap, which would have been tuning on
 the validation day.
 
