@@ -3,13 +3,12 @@
 This repository is Which Story First (working title), package `lede`: a standard news-feed
 ranking stack (two-tower retriever, an index, a cross-encoder re-ranker) built on MIND and
 measured, then three measurements the offline score hides: off-policy estimates of rankers
-sealed before KuaiRand's randomly exposed logs are read, the rounds it takes a self-trained feed
-to collapse onto a few topics in a calibrated reader simulator and what stops it, and the price
+sealed before KuaiRand's randomly exposed logs are read, what thirty rounds of
+retraining on its own clicks do to a feed in a calibrated reader simulator and what stops it, and the price
 of variety in relevance; plus an index benchmark at a million vectors and DuckDB against Spark.
 The plan is in [PLAN.md](PLAN.md); the diagrams in [docs/architecture.md](docs/architecture.md).
-Status: approved and started 2026-11-07. Built: the evaluator, the leakage checks and MIND
-splits, the estimators, the seal and sealed loader, the verified fetch, the RunPod watchdog and
-the idle guard; nothing fetched or rented yet.
+Status: approved and started 2026-11-07. Weeks 1 to 4 are measured (2026-12-26): every table in the
+README is filled. Left: `docs/rejected.md`, the site, `v0.1.0` and making the repository public.
 
 Run tests on the laptop with `uv run --no-sync pytest` (after one `uv sync`); a PyPI query from
 the laptop needs `truststore` because the network inspects TLS.
