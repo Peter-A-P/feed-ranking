@@ -245,6 +245,9 @@ deltas over users are the numbers to read, and the gate's record is the decision
 story is in the first five for 53.5 percent of impressions against 42.8, a difference of +10.7 points
 [+10.5, +10.9] over 376,471 impressions, seed 0.
 
+**Re-ranker against two-tower: pass** (2026-12-26, record `92dc7a54`). 57.1 percent against 53.5, a difference
+of +3.6 points [+3.5, +3.8] over the same impressions.
+
 ## NRMS, the reference: its own environment
 
 **Found 2026-11-07.** Microsoft's `recommenders` package, which holds the NRMS reference code,
