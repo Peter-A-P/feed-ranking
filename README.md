@@ -59,12 +59,16 @@ bootstrap intervals over users, paired deltas on identical impressions.
 | Ranker | AUC | MRR | nDCG@5 | nDCG@10 | Delta nDCG@10 vs popularity |
 | --- | --- | --- | --- | --- | --- |
 | Popularity | 0.5385 [0.5377, 0.5393] | 0.2338 [0.2329, 0.2347] | 0.2455 [0.2443, 0.2465] | 0.3079 [0.3068, 0.3089] | baseline |
-| Recency-weighted popularity | 0.5493 [0.5484, 0.5501] | 0.2423 [0.2414, 0.2432] | 0.2568 [0.2557, 0.2579] | 0.3198 [0.3187, 0.3208] |  |
-| Category prior | 0.6010 [0.6000, 0.6021] | 0.2724 [0.2714, 0.2735] | 0.2929 [0.2917, 0.2941] | 0.3549 [0.3538, 0.3561] |  |
-| NRMS (reference model, rerun here) | 0.6821 [0.6811, 0.6830] | 0.3327 [0.3317, 0.3338] | 0.3672 [0.3661, 0.3684] | 0.4325 [0.4315, 0.4336] |  |
-| Two-tower retriever |  |  |  |  |  |
-| Two-tower plus cross-encoder |  |  |  |  |  |
+| Recency-weighted popularity | 0.5493 [0.5484, 0.5501] | 0.2423 [0.2414, 0.2432] | 0.2568 [0.2557, 0.2579] | 0.3198 [0.3187, 0.3208] | +0.0119 [+0.0114, +0.0124] |
+| Category prior | 0.6010 [0.6000, 0.6021] | 0.2724 [0.2714, 0.2735] | 0.2929 [0.2917, 0.2941] | 0.3549 [0.3538, 0.3561] | +0.0471 [+0.0460, +0.0481] |
+| NRMS (reference model, rerun here) | 0.6821 [0.6811, 0.6830] | 0.3327 [0.3317, 0.3338] | 0.3672 [0.3661, 0.3684] | 0.4325 [0.4315, 0.4336] | +0.1247 [+0.1236, +0.1257] |
+| Two-tower retriever | 0.6305 [0.6296, 0.6314] | 0.3008 [0.2999, 0.3017] | 0.3255 [0.3245, 0.3266] | 0.3892 [0.3882, 0.3903] | +0.0814 [+0.0803, +0.0824] |
+| Two-tower plus cross-encoder | 0.6589 [0.6580, 0.6599] | 0.3129 [0.3119, 0.3140] | 0.3459 [0.3447, 0.3471] | 0.4093 [0.4082, 0.4105] | +0.1014 [+0.1004, +0.1025] |
 <!-- /table:ranking -->
+
+It does, and it loses to the reference. The two stages together beat the best simple baseline and
+the two-tower alone (+0.0201 [+0.0191, +0.0210] nDCG@10), but NRMS, one model built for this dataset
+and published in 2019, is ahead of them by 0.0232 [0.0224, 0.0241].
 
 **Does the first stage find the clicked story at all? Seldom.** The share of a reader's clicks found
 among the stories nearest to them, out of all 6,997 shown on the validation day. It is four to six

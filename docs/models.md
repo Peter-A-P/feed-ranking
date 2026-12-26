@@ -159,6 +159,18 @@ negative, so the choice may have cost recall. `lede train twotower --stage recal
 tuning day's pool, beside popularity and chance. It was added after the validation-day recall was
 read, and it changes no choice.
 
+**It cost nothing: the chosen configuration also has the best recall** (2026-12-26, one seed, 9,107 stories,
+`twotower-tuning-recall-mind-large.json`). So the low recall on the validation day is not the price of this choice.
+
+| Configuration | Recall@50 | Recall@100 | Recall@200 |
+|---|---|---|---|
+| Temperature 0.05, corrected | 0.031 [0.030, 0.031] | 0.056 [0.055, 0.056] | 0.098 [0.097, 0.098] |
+| Temperature 0.1, corrected | 0.034 [0.033, 0.034] | 0.061 [0.061, 0.062] | 0.104 [0.104, 0.105] |
+| Temperature 0.05, not corrected | 0.057 [0.056, 0.057] | 0.091 [0.090, 0.091] | 0.140 [0.139, 0.141] |
+| **Temperature 0.1, not corrected (chosen)** | 0.060 [0.060, 0.061] | 0.095 [0.094, 0.096] | 0.146 [0.145, 0.147] |
+| Popularity | 0.012 [0.011, 0.012] | 0.023 [0.022, 0.023] | 0.053 [0.052, 0.054] |
+| Chance | 0.005 | 0.011 | 0.022 |
+
 ## The re-ranker: a fine-tuned cross-encoder
 
 `lede/models/crossenc.py`. Each pair is `[CLS] history [SEP] candidate [SEP]` in the order the
@@ -186,6 +198,12 @@ the first run's numbers, and the rerun uses the same seed. The model is now save
 **The rerun** (same day, RTX 3090, `crossenc-run-mind-large.json`): 8,603,967 different scores and 0.003
 percent of candidates tied. nDCG@10 is 0.4093, against 0.4081 rounded, so the rounding cost about a tenth
 of a point on MIND-large. It scored 14,085,557 pairs at about 12,000 a second.
+
+**Against NRMS the stack loses**: nDCG@10 is 0.0232 [0.0224, 0.0241] lower for the re-ranker and 0.0433
+[0.0424, 0.0442] lower for the two-tower, paired over the same impressions (`ranking-mind-large.json`). NRMS reads
+the reader's whole history through a model trained on it; the re-ranker reads five titles and saw one
+million clicks in one pass. Neither was tuned further to close the gap, which would have been tuning on
+the validation day.
 
 ## Retrieval recall and the index
 
