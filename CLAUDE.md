@@ -9,7 +9,7 @@ of variety in relevance; plus an index benchmark at a million vectors and DuckDB
 The plan is in [PLAN.md](PLAN.md); the diagrams in [docs/architecture.md](docs/architecture.md).
 Status: approved and started 2026-11-07. Weeks 1 to 4 are measured (2026-12-26): every table in the
 README is filled, `docs/rejected.md` is written and the site is drafted (`site/`, built into `site/out/` by
-`lede site build`). Left: Peter's review of the site, publishing it, `v0.1.0` and making the repository public.
+`lede site build`). Published 2026-12-29 with `v0.1.0`; the site deploys from `main` ([docs/deploy.md](docs/deploy.md)).
 
 Run tests on the laptop with `uv run --no-sync pytest` (after one `uv sync`); a PyPI query from
 the laptop needs `truststore` because the network inspects TLS.

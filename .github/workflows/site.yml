@@ -1,0 +1,47 @@
+name: website
+
+# The site at feed.peterparker.ca (docs/deploy.md), built from site/ and the committed results by
+# `lede site build` and uploaded to Azure Static Web Apps on every push to main that changes
+# either. The build refuses a number nothing supplies; tests/test_site.py checks the pages. The
+# upload token is the repository secret AZURE_STATIC_WEB_APPS_API_TOKEN, never a file here.
+#
+# Runs only while the repository variable SITE is on; otherwise it skips.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - lede/**
+      - manifests/results/**
+      - docs/architecture.md
+      - docs/architecture/**
+      - .github/workflows/site.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.SITE == 'on' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - run: uv run pytest tests/test_site.py
+      - run: uv run lede site build
+      - name: Deploy to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: site/out
+          skip_app_build: true

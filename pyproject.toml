@@ -1,6 +1,6 @@
 [project]
 name = "lede"
-version = "0.0.1"
+version = "0.1.0"
 description = "Which Story First: a news-feed ranking stack on MIND, measured for what the offline score hides."
 readme = "README.md"
 license = "MIT"

@@ -1,6 +1,6 @@
 # Plan: Which Story First (working title)
 
-**Written:** 2026-11-07. **Status:** approved 2026-11-07; weeks 1 to 4 measured by 2026-12-26, the rejected approach written and the site drafted the same day; publishing and the release to come. **Build:** four weeks of
+**Written:** 2026-11-07. **Status:** approved 2026-11-07; weeks 1 to 4 measured by 2026-12-26, the rejected approach written and the site drafted the same day; published with `v0.1.0` on 2026-12-29. **Build:** four weeks of
 evenings and weekends plus one of slack, starting when this plan is approved, alongside the
 serving project; the weeks in section 6 are relative, not
 dated. **Package:** `lede`. **Repository:** `feed-ranking`.
@@ -207,7 +207,7 @@ the laptop: it needs Java and Hadoop shims on Windows, and the repository lives 
 
 ### 2.8 The demo shows the loop, and models nothing live
 
-feed.peterparker.ca (proposed) is a static site on Azure Static Web Apps, the 01, 08, 16 and 17
+feed.peterparker.ca is a static site on Azure Static Web Apps, the 01, 08, 16 and 17
 pattern: the collapse curves per condition, with a slider through the rounds showing one
 synthetic reader's feed narrowing or not; the price-of-variety frontier; the sealed-against-true
 chart. (Changed 2026-12-26: the slider shows the share of the day's stories the model still picks, as
