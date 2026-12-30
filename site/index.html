@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Which Story First: what happens when a news feed learns from your clicks</title>
-<meta name="description" content="A news feed that learns from its own clicks, built from public data and run on 50,000 simulated readers: most of the news stops reaching anyone. And why the usual test before a launch can pick the wrong system.">
+<meta name="description" content="A news feed that learned from its own clicks got far more of them, in a simulation of 50,000 readers, while most of its stories stopped reaching anyone. What that means for a business, and what to do about it.">
 <link rel="canonical" href="https://feed.peterparker.ca/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Peter Parker">
 <meta property="og:url" content="https://feed.peterparker.ca/">
 <meta property="og:title" content="Which Story First">
-<meta property="og:description" content="A news feed that learns from its own clicks, built from public data and run on 50,000 simulated readers: most of the news stops reaching anyone. And why the usual test before a launch can pick the wrong system.">
+<meta property="og:description" content="A news feed that learned from its own clicks got far more of them, in a simulation of 50,000 readers, while most of its stories stopped reaching anyone. What that means for a business, and what to do about it.">
 <meta property="og:image" content="https://feed.peterparker.ca/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A news feed that learns from its own clicks stops showing most of the news.">
+<meta property="og:image:alt" content="A news feed chased clicks and got them. Most of its stories reached nobody.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css?v={{version}}">
 </head>
@@ -41,36 +41,46 @@
 <main>
 
   <header class="hero">
-    <p class="eyebrow">What a news app does when it learns from your clicks</p>
-    <h1>I let a simulated news feed learn from its own clicks. In a month, {{unseen}} of the news <span class="hl">stopped reaching anyone.</span></h1>
+    <p class="eyebrow">What happens when clicks run your product</p>
+    <h1>In a simulation, a news feed chased clicks and got {{clicks_up}} more. The price: <span class="hl">{{unseen}} of its stories reached nobody.</span></h1>
     <p class="lead">
-      News sites, video apps and online shops watch what you click and use it to decide what to show you
-      next. There is a catch: <strong>you can only click what you were shown.</strong> This project
-      built a news feed from public data, let it run on 50,000 simulated readers for thirty rounds of one
-      day's news each, and watched what happened. Then it asked a second question every such company
-      faces: can you tell which version of a feed is best before you launch it?
+      If your business recommends anything, such as news, videos, products or jobs, software is probably learning from
+      what people click. This project tested where that leads, with 50,000 simulated readers. <strong>On a click report it was a
+      success.</strong> But at the start almost every story was shown to someone, and a month later only {{seen_100}} in 100 were. If your
+      business behaves the same way, <strong>most of what you pay to make or stock goes unseen while the clicks look
+      better than ever.</strong>
     </p>
-    <p class="hero-cta"><a class="button" href="#loop">Watch it happen</a></p>
     <div class="hero-points">
-      <div class="point">
-        <span class="point-figure">{{share_start}} to {{share_end}}</span>
-        <span class="point-unit">of the day's stories shown to at least one reader</span>
-        <span class="point-label">Before the feed started learning from its own clicks, and after thirty rounds of it. This part is a simulation.</span>
-      </div>
-      <div class="point violet">
-        <span class="point-figure">{{wrong_estimates}}</span>
-        <span class="point-unit">standard pre-launch tests put the best system last</span>
-        <span class="point-label">Five systems for picking videos, on real data from a video app. The tests were locked in before the right answer was looked up.</span>
-      </div>
       <div class="point good">
-        <span class="point-figure">{{gate_new}}</span>
-        <span class="point-unit">of real page visits had a clicked story in the feed's first five picks</span>
-        <span class="point-label">Up from {{gate_old}} for its simpler first version, on {{impressions}} visits. A published model from 2019 still ranks stories better.</span>
+        <span class="point-tag">Looks like good news</span>
+        <span class="point-figure">+{{clicks_up}} clicks</span>
+        <span class="point-unit">by the fourth week, against the first</span>
+        <span class="point-label">The feed learned what gets clicked and showed more of it. Any weekly report would call this a win.</span>
+      </div>
+      <div class="point bad">
+        <span class="point-tag">The hidden cost</span>
+        <span class="point-figure">{{unseen_100}} in 100 stories</span>
+        <span class="point-unit">were shown to no reader at all</span>
+        <span class="point-label">Written, paid for and never offered to anyone. The usual fixes did not bring them back.</span>
+      </div>
+      <div class="point bad">
+        <span class="point-tag">The expensive mistake</span>
+        <span class="point-figure">{{wrong_cost}} fewer clicks</span>
+        <span class="point-unit">from launching the version the usual test recommends</span>
+        <span class="point-label">On real data from a video app, {{wrong_estimates}} standard tests chose the same wrong version and put the best one last.</span>
       </div>
     </div>
+    <div class="actions">
+      <h2>What to do about it</h2>
+      <ol>
+        <li><strong>Put a second number beside clicks:</strong> the share of what you publish or sell that at least one customer was shown. It would have exposed the hidden cost.</li>
+        <li><strong>Show a small share of items at random,</strong> and choose between new versions on those views only. That is how the best version was found here.</li>
+      </ol>
+    </div>
+    <p class="hero-cta"><a class="button" href="#loop">Watch it happen</a></p>
     <p class="hero-note">
-      You need no background to follow this page. Anything technical is folded away under
-      "For the technical reader", and there are <a href="architecture.html">diagrams of how it's built</a>.
+      The first two figures come from a simulation, the third from real clicks. You need no background to follow
+      this page; the technical detail is folded away.
     </p>
   </header>
 
@@ -97,7 +107,7 @@
   <noscript>
     <p class="warning">
       The charts are drawn in the browser, so they need JavaScript. The words work without it, and
-      every number is also a table in the repository's README.
+      the main results are also tables in the repository's README.
     </p>
   </noscript>
   <p class="warning" id="failure" hidden></p>
@@ -131,8 +141,13 @@
     <div class="verdict">
       <p>
         <strong>The feed that learns goes from {{share_start}} of the day's stories to {{share_end}}</strong>
-        ({{share_end_ci}}). The other {{unseen}} are published and picked for nobody.
+        ({{share_end_ci}}), while its clicks rise {{clicks_up}} between the first week and the fourth ({{clicks_up_ci}}). Both weeks
+        show the same seven days of news, so the comparison is fair.
       </p>
+    </div>
+    <div class="meaning">
+      <p><strong>What it means in practice.</strong> The team running this feed would see clicks climbing and call it a success. The newsroom would be
+        paying for 100 stories to have {{seen_100}} shown. Nobody would find out unless they counted the stories that reached no one.</p>
     </div>
     <div class="assumption">
       <p>
@@ -241,6 +256,10 @@
         rut of their own, each seeing under half the variety of topics they began with.
       </p>
     </div>
+    <div class="meaning">
+      <p><strong>What it means in practice.</strong> Neither option is comfortable. With learning left on, most of the stories went unseen. With it
+        switched off, at least {{clicks_low}}% of the clicks were lost. Do not assume a standard fix has solved it: measure it.</p>
+    </div>
   </section>
 
   <section class="section" id="nine">
@@ -263,6 +282,10 @@
         <strong>The news shrank for every kind of reader,</strong> to between {{share_low}} and
         {{share_high}} of the day's stories, even when readers' tastes never changed.
       </p>
+    </div>
+    <div class="meaning">
+      <p><strong>What it means in practice.</strong> The exact figure depends on your customers, but the direction did not. Clicks also rose for all nine
+        kinds of reader, by {{clicks_up_low}} to {{clicks_up_high}}, so in every case a click report would have hidden the problem.</p>
     </div>
     <div class="assumption">
       <p>
@@ -301,6 +324,10 @@
         clicks, was truly the best, and the test put it last. Specialists have corrections for this kind of
         test. Counting them, {{wrong_estimates}} versions put the best system last.
       </p>
+    </div>
+    <div class="meaning">
+      <p><strong>What it means in practice.</strong> A team that trusted this test would have launched "Detail hunter", scored {{wrong_cost}} lower on clicks than it
+        could have ({{wrong_cost_range}}), and turned down the best version. It would also never have known.</p>
     </div>
     <h3>Why the test is fooled</h3>
     <p>
@@ -401,6 +428,10 @@
         But NRMS, a news model published in 2019, scores {{nrms_score}} against this project's {{stack_score}}.
       </p>
     </div>
+    <div class="meaning">
+      <p><strong>What it means in practice.</strong> Out of every 1,000 visits, about {{gate_per_1000}} more had something the reader wanted near the top. That is worth
+        having. But a team choosing today should start from the older model, which did better still.</p>
+    </div>
     <details class="disclose">
       <summary>For the technical reader: the models and the test</summary>
       <p>
@@ -440,6 +471,10 @@
         to {{cats_mid}}. Going all the way gives {{cats_last}} topics and a score of {{variety_last}}.
       </p>
     </div>
+    <div class="meaning">
+      <p><strong>What it means in practice.</strong> You can make a feed more varied for about {{variety_cost}} off its score. Past the halfway point each extra bit of
+        variety costs more, so that is where to stop and ask what variety is worth to you.</p>
+    </div>
     <details class="disclose">
       <summary>For the technical reader: how the list is re-ordered</summary>
       <p>
@@ -471,6 +506,10 @@
         {{engine_rows}} rows it took {{duck_16}} seconds, against {{spark_16}}. Spark is made for data too big for one machine, and
         this test does not cover that.
       </p>
+    </div>
+    <div class="meaning">
+      <p><strong>What it means in practice.</strong> Before paying for a cluster of machines, try the job on one. Here a billion and a half rows took
+        little more than a minute.</p>
     </div>
     <details class="disclose">
       <summary>For the technical reader: the engines, and a search index written from scratch</summary>

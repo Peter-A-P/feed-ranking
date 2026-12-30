@@ -151,6 +151,9 @@ runs do not separate those causes.
   found hiding underneath, which the plan expected: the model's own ten were more varied than naive's in three
   variants and less in none. Its clicks were fewer in seven variants.
 - **Weighting by propensity** has no effect with one sign in all nine.
+- **Clicks rise under naive retraining in all nine**, by 27 to 67 percent from the first week (rounds 0 to 6) to
+  the fourth (rounds 21 to 27), which replay the same seven days of news. At the centre variant it is 55 percent [42, 67].
+  So the click count improves while the share of stories falls. Worked out on 2026-12-29, after the runs, for the site.
 - **Never retraining** costs clicks in all nine: 34 to 47 percent fewer than naive retraining.
 
 ### Rounds to collapse

@@ -151,6 +151,11 @@ def _span(lo: float, hi: float, unit: str, digits: int = 1) -> str:
     return f"95% interval {lo:.{digits}f} to {hi:.{digits}f}{unit}"
 
 
+def _weeks(rounds: list[dict[str, Any]]) -> float:
+    """Clicks in the fourth week over the first: rounds 21 to 27 replay the news of rounds 0 to 6."""
+    return float(sum(r["clicks"] for r in rounds[21:28]) / sum(r["clicks"] for r in rounds[:7]) - 1)
+
+
 def _count(root: Path, pattern: str) -> int:
     texts = [p.read_text(encoding="utf-8") for p in sorted(root.rglob("*.py"))]
     return sum(len(re.findall(pattern, t, re.M)) for t in texts)
@@ -171,6 +176,9 @@ def values(repo: Path) -> dict[str, str]:
     ]
     frozen = sim.interval([sim.model_coverage(s) for s in runs[("frozen", *CENTRE)].values()])
 
+    up = sim.interval([_weeks(s) for s in runs[centre].values()])
+    ups = [mean(_weeks(s) for s in runs[("naive", *v)].values()) for v in sim.VARIANTS]
+
     sealed = _load(results, "sealed-kuairand.json")
     h = sealed["headline"]
     scope = sealed["scopes"][h["scope"]]["metrics"][h["metric"]]
@@ -183,6 +191,14 @@ def values(repo: Path) -> dict[str, str]:
         if min(names, key=lambda k, e=e: truth[k] + scope["rankers"][k]["error"][e]["point"])  # type: ignore[misc]
         == best
     ]
+    # What the wrong tests recommend: they must agree on one ranker for the page to name it.
+    picked = set()
+    for e in last:
+        scores = {k: truth[k] + scope["rankers"][k]["error"][e]["point"] for k in names}
+        picked.add(max(names, key=scores.__getitem__))
+    if picked != {"gbdt"}:
+        raise ValueError(f"the page says the wrong tests pick gradient boosting, not {picked}")
+    good, bad = scope["rankers"][best]["truth"], scope["rankers"]["gbdt"]["truth"]
     naive, dr = scope["estimators"]["naive"], scope["estimators"]["dr"]
 
     ranking = _load(results, "ranking-mind-large.json")
@@ -217,6 +233,17 @@ def values(repo: Path) -> dict[str, str]:
     return {
         "share_start": pct(start),
         "share_end": pct(end["point"]),
+        "clicks_up": pct(up["point"]),
+        "clicks_up_ci": _span(100 * up["low"], 100 * up["high"], "%", 0),
+        "clicks_up_low": f"{100 * min(ups):.0f}",
+        "clicks_up_high": pct(max(ups)),
+        "seen_100": f"{100 * end['point']:.0f}",
+        "unseen_100": f"{100 * (1 - end['point']):.0f}",
+        "wrong_cost": pct(1 - bad["point"] / good["point"]),
+        "wrong_cost_range": f"{100 * (1 - bad['hi'] / good['lo']):.0f} to "
+        f"{100 * (1 - bad['lo'] / good['hi']):.0f}% at the far ends of the two 95% intervals",
+        "gate_per_1000": f"{1000 * gate['difference']:.0f}",
+        "variety_cost": pct(1 - variety[5]["ndcg@10"]["point"] / variety[0]["ndcg@10"]["point"]),
         "unseen": pct(1 - end["point"]),
         "share_end_ci": _span(100 * end["low"], 100 * end["high"], "%", 0),
         "share_low": pct(min(per)),

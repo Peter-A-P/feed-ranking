@@ -413,7 +413,7 @@
     })
     .catch(function (error) {
       var box = byId("failure");
-      box.textContent = "The charts could not load (" + error.message + "). Every number is also in the repository's README.";
+      box.textContent = "The charts could not load (" + error.message + "). The main results are also in the repository's README.";
       box.hidden = false;
     });
 })();

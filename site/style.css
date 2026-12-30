@@ -916,3 +916,17 @@ button.button { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
   .guess-card { grid-template-columns: minmax(0, 1fr); row-gap: 0.35rem; }
   .guess-score { grid-column: 1; }
 }
+
+/* The first screen says whether each figure is good or bad news, in words as well as colour. */
+.point.bad { border-top-color: var(--warn); }
+.point.bad .point-figure, .point.bad .point-tag { color: var(--warn); }
+.point-tag { display: block; margin-bottom: 0.35rem; font-size: 0.78rem; font-weight: 700; color: var(--good); }
+.hero .point-figure { font-size: 1.7rem; }
+.actions { margin: 0 0 1.4rem; padding: 1.1rem 1.25rem; background: var(--paper-soft); border: 1px solid var(--line-2); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; }
+.actions h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+.actions ol { margin: 0; padding-left: 1.2rem; }
+.actions li + li { margin-top: 0.45rem; }
+
+/* What a result means for someone running a business, straight after the result. */
+.meaning { margin: -0.6rem 0 1.4rem; padding: 0.9rem 1.1rem; background: var(--paper-soft); border: 1px solid var(--line-2); border-radius: var(--radius); }
+.meaning p { margin: 0; }
