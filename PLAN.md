@@ -430,9 +430,9 @@ Whichever produces the clearest evidence becomes `docs/rejected.md`.
 - [ ] The price-of-variety frontier with intervals
 - [ ] The index table at 1.18 million vectors and at MIND's stories, from-scratch HNSW against FAISS and exact, on one named machine
 - [ ] DuckDB against PySpark at one and four times at least, with the parity check
-- [ ] feed.peterparker.ca (or the name chosen) live with the collapse explorer, the frontier and the sealed chart
-- [ ] One rejected approach documented with evidence (`docs/rejected.md`)
-- [ ] Repository public, `v0.1.0` tagged, the status flip logged on peterparker.ca
+- [x] feed.peterparker.ca live with the collapse explorer, the frontier and the sealed chart
+- [x] One rejected approach documented with evidence (`docs/rejected.md`)
+- [x] Repository public, `v0.1.0` tagged, the status flip logged on peterparker.ca
 
 ## 12. Deferred
 

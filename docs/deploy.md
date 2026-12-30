@@ -31,7 +31,7 @@ gh variable set SITE --body on --repo Peter-A-P/feed-ranking
 
 While `SITE` is anything but `on`, the workflow skips.
 
-## 3. The DNS record, at Cloudflare (by hand, to do)
+## 3. The DNS record, at Cloudflare (done 2026-12-29)
 
 | Type | Name | Target | Proxy status | TTL |
 |---|---|---|---|---|

@@ -16,6 +16,8 @@ an offline estimate that rewards whatever the old system already did. The off-po
 made on a second dataset where some items were shown at random, so the truth exists, and the
 estimates are committed before that truth is read.
 
+The results as charts, with a slider through the thirty rounds: https://feed.peterparker.ca
+
 ## Result
 
 All three questions have answers, the feedback loop's from a simulator. `lede report` fills every
