@@ -51,6 +51,7 @@ def test_this_repositorys_readme_matches_its_results() -> None:
     text = (repo / "README.md").read_text(encoding="utf-8")
     r = repo / "manifests" / "results"
     for body in (
+        readme.summary(repo),
         readme.ranking(r),
         readme.retrieval(r),
         readme.variety(r),

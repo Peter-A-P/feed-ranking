@@ -1,22 +1,34 @@
 # Which Story First
 
-In simulation, a news feed that keeps learning from its own clicks ends up choosing from a small
-share of the day's stories, and in logs the usual offline score cannot tell you which ranker will do better live. This
-project measures both: what thirty rounds of retraining do to a simulated feed, and whether the
-usual fixes stop it; how wrong an offline estimate of a ranker is when it is sealed before the
-randomised truth is opened; and what relevance a reader gives up for each step of variety.
+In a simulation, a news feed that learned from its own clicks got 55% more of them within a month,
+while 86% of its stories stopped reaching anyone. On real data from a video app, the usual test
+before a launch picked a version that scored 23% lower on clicks than the best one. This project
+measures both problems, tries the usual fixes, and shows what would have caught them.
 
-Every feed, from a news app to a government notice board, makes the same decision for each
-reader: which story first. The standard way to build one is a retriever that finds candidates,
-an index that makes the search fast, and a re-ranker that orders the short list, judged by an
-offline score on logged clicks. This project builds that stack on 2.6 million labelled news
-impressions and measures it, then measures the two things the offline score hides: a model
-trained on the clicks its own feed produced, which can teach itself to choose from less and less; and
-an offline estimate that rewards whatever the old system already did. The off-policy check is
-made on a second dataset where some items were shown at random, so the truth exists, and the
-estimates are committed before that truth is read.
+**See it happen:** https://feed.peterparker.ca
 
-The results as charts, with a slider through the thirty rounds: https://feed.peterparker.ca
+<!-- table:summary -->
+| What happened | Result | Why it matters |
+| --- | --- | --- |
+| Clicks went up | +55%, fourth week against first (95% interval 42 to 67%) | A click report would call this a success |
+| Most stories vanished | 14% still shown to anyone, from 99% (95% interval 11 to 16%) | The other 86% are paid for and never seen |
+| The usual test picked the wrong version | It scored 23% lower on clicks than the best (20 to 26% at the far ends of the two 95% intervals) | 3 of 4 standard tests chose the same wrong version |
+<!-- /table:summary -->
+
+The first two rows come from a simulation of 50,000 readers and the third from real clicks.
+
+**What to do about it.** Beside clicks, report the share of what you publish that at least one
+person was shown. Show a small share of items at random, and choose between new versions on those
+views only.
+
+**What it does not show.** No real readers were watched. The simulated feed learns only from each
+round's clicks, so one that keeps months of history may lose fewer stories.
+
+**For engineers.** The project builds a standard ranking system (a two-tower retriever, an index and
+a cross-encoder re-ranker) on 2.6 million labelled news impressions. It then measures what a normal
+offline score hides: what thirty rounds of retraining on its own clicks do to a feed, and how far
+four offline estimates land from a randomised truth they were sealed before. A published 2019 model,
+NRMS, still ranks better than this system.
 
 ## Result
 

@@ -34,6 +34,9 @@ def test_the_page_says_what_the_readme_says() -> None:
     readme = (REPO / "README.md").read_text(encoding="utf-8")
     assert (v["share_end"], v["unseen"]) == ("14%", "86%")
     assert "14 percent against 99" in readme
+    opening = " ".join(readme.split("**See it happen:**")[0].split())
+    assert f"got {v['clicks_up']} more" in opening and f"{v['unseen']} of its stories" in opening
+    assert f"{v['wrong_cost']} lower on clicks" in opening
     simulator = (REPO / "docs" / "simulator.md").read_text(encoding="utf-8")
     assert v["clicks_up"] == "55%" and "55 percent [42, 67]" in simulator
     assert (v["clicks_up_low"], v["clicks_up_high"]) == ("27", "67%")

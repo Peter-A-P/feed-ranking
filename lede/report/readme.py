@@ -244,9 +244,37 @@ def first_commit(repo: Path) -> Callable[[str], str]:
     return look
 
 
+def summary(repo: Path) -> str:
+    """The opening's three findings, from the same values as the site's first screen."""
+    from lede.site.data import values  # it imports this module's row labels
+
+    v = values(repo)
+    return _table(
+        ["What happened", "Result", "Why it matters"],
+        [
+            [
+                "Clicks went up",
+                f"+{v['clicks_up']}, fourth week against first ({v['clicks_up_ci']})",
+                "A click report would call this a success",
+            ],
+            [
+                "Most stories vanished",
+                f"{v['share_end']} still shown to anyone, from {v['share_start']} ({v['share_end_ci']})",
+                f"The other {v['unseen']} are paid for and never seen",
+            ],
+            [
+                "The usual test picked the wrong version",
+                f"It scored {v['wrong_cost']} lower on clicks than the best ({v['wrong_cost_range']})",
+                f"{v['wrong_estimates']} standard tests chose the same wrong version",
+            ],
+        ],
+    )
+
+
 def tables(repo: Path) -> dict[str, str]:
     r = repo / "manifests" / "results"
     return {
+        "summary": summary(repo),
         "ranking": ranking(r),
         "retrieval": retrieval(r),
         "variety": variety(r),
