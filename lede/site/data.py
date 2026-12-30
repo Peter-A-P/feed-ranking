@@ -23,12 +23,12 @@ ESTIMATORS = (
     ("ips", "Inverse propensity"),
 )
 FIXES = {
-    "naive": "Plain retraining",
-    "weighted": "Correct for place on the page",
-    "explore": "Five percent random stories",
-    "both": "Correction and random stories",
-    "mmr": "Re-order each list for variety",
-    "frozen": "Never retrain",
+    "naive": "Learns from its clicks",
+    "weighted": "Allows for place on the page",
+    "explore": "Slips in random stories",
+    "both": "Place and random stories",
+    "mmr": "Mixes up each list",
+    "frozen": "Never learns again",
 }
 WORDS = ("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 Point = dict[str, float]
@@ -76,7 +76,9 @@ def _sealed(sealed: Any) -> dict[str, Any]:
             e: _iv({k: truth + r["error"][e][k] for k in ("point", "lo", "hi")}, 3)
             for e, _ in ESTIMATORS
         }
-        rows.append({"label": label, "truth": _iv(r["truth"], 3), "estimates": estimates})
+        rows.append(
+            {"key": key, "label": label, "truth": _iv(r["truth"], 3), "estimates": estimates}
+        )
     rows.sort(key=lambda r: -r["truth"]["p"])
     return {"estimators": [list(e) for e in ESTIMATORS], "rows": rows}
 
@@ -215,6 +217,7 @@ def values(repo: Path) -> dict[str, str]:
     return {
         "share_start": pct(start),
         "share_end": pct(end["point"]),
+        "unseen": pct(1 - end["point"]),
         "share_end_ci": _span(100 * end["low"], 100 * end["high"], "%", 0),
         "share_low": pct(min(per)),
         "share_high": pct(max(per)),

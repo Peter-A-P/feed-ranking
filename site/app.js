@@ -126,26 +126,107 @@
       ];
       var share = feeds.map(function (f) { return f.series.coverage[round]; });
       byId("round-out").textContent = round;
+      byId("grid-naive-title").textContent = names.naive;
       byId("grid-fix-title").textContent = names[fix];
       squares("grid-naive", share[0][0], "on-naive", names.naive + ": " + pct(share[0][0]) + " of the day's stories");
       squares("grid-fix", share[1][0], "on-fix", names[fix] + ": " + pct(share[1][0]) + " of the day's stories");
-      byId("grid-naive-value").textContent = pct(share[0][0]) + range(pct, share[0][1], share[0][2]);
-      byId("grid-fix-value").textContent = pct(share[1][0]) + range(pct, share[1][1], share[1][2]);
+      byId("grid-naive-value").textContent = pct(share[0][0]) + " of the day's stories";
+      byId("grid-fix-value").textContent = pct(share[1][0]) + " of the day's stories";
       rounds("coverage-chart", feeds, "coverage", 1, [0, 0.25, 0.5, 0.75, 1], pct, round, "Share of the day's stories in the model's own picks, by round");
       rounds("entropy-chart", feeds, "entropy", 2, [0, 0.5, 1, 1.5, 2], fixed(1), round, "Topic entropy of each reader's list, by round");
       byId("loop-readout").textContent = "Round " + round + ". " + feeds.map(function (f) {
-        return f.label + ": " + pct(f.series.coverage[round][0]) + " of stories, topic variety " + f.series.entropy[round][0].toFixed(2);
+        var c = f.series.coverage[round];
+        return f.label + ": " + pct(c[0]) + " of stories" + range(pct, c[1], c[2]) + ", topic variety " + f.series.entropy[round][0].toFixed(2);
       }).join(". ") + ".";
       legend("loop-legend", [["dashed sw-base", names.naive], ["sw-s0", names[fix]]]);
     }
     ["fix", "eta", "alpha", "round"].forEach(function (id) { byId(id).addEventListener("input", draw); });
+
+    /* Play walks the slider from the start; touching the slider, or the button again, stops it. */
+    var playing = null;
+    function stop() {
+      clearInterval(playing);
+      playing = null;
+      byId("play").textContent = "Play from the start";
+    }
+    byId("play").addEventListener("click", function () {
+      if (playing) { stop(); return; }
+      byId("play").textContent = "Pause";
+      byId("round").value = 0;
+      draw();
+      playing = setInterval(function () {
+        byId("round").value = Number(byId("round").value) + 1;
+        draw();
+        if (byId("round").value === "30") { stop(); }
+      }, 220);
+    });
+    byId("round").addEventListener("input", function () { if (playing) { stop(); } });
     return draw;
+  }
+
+  /* What each remedy leaves of the day's news after the last round, for the middle kind of reader. */
+  function fixes(sim) {
+    var rows = sim.fixes.map(function (f) {
+      var c = sim.feeds[f[0] + "|1|0.05"].coverage[30];
+      return { label: f[1], p: c[0], lo: c[1], hi: c[2], cls: f[0] === "frozen" ? "own-model" : "base",
+        sentence: f[1] + ": " + pct(c[0]) + " of the day's stories" + range(pct, c[1], c[2]) };
+    });
+    bars("fixes-chart", "fixes-readout", rows, 1, [0, 0.25, 0.5, 0.75, 1], pct, pct, "Share of the day's stories each feed still picks after thirty rounds");
+  }
+
+  /* The guess: five systems with the score the usual test gave them; choosing one shows them all
+     in the fair test. */
+  var SYSTEMS = {
+    popularity: ["Play the hits", "Show everyone the videos that get the most clicks."],
+    mf: ["People like you", "Show what people with similar clicks enjoyed."],
+    twotower: ["Matchmaker", "Put people and videos on one map and pick the nearest."],
+    twotower_ipw: ["Matchmaker, adjusted", "The same, discounting videos the app pushed hard."],
+    gbdt: ["Detail hunter", "Learn from many small facts about the person and the video."]
+  };
+  var PLACES = ["best", "second", "third", "fourth", "last"];
+
+  function meter(value, cls) {
+    var root = svg("svg", { viewBox: "0 0 100 8", preserveAspectRatio: "none", "aria-hidden": "true", "class": "meter" });
+    root.appendChild(svg("rect", { x: 0, y: 0, width: 100, height: 8, "class": "meter-back" }));
+    root.appendChild(svg("rect", { x: 0, y: 0, width: 100 * value / 0.8, height: 8, "class": "bar " + cls }));
+    return root;
+  }
+  function score(name, value, cls) {
+    var row = el("span", { "class": "guess-score" });
+    row.appendChild(el("span", {}, name));
+    row.appendChild(meter(value.p, cls));
+    row.appendChild(el("span", { "class": "guess-number" }, value.p.toFixed(2)));
+    return row;
+  }
+  function guess(rows) {
+    var box = byId("guess");
+    rows.slice().sort(function (a, b) { return b.estimates.naive.p - a.estimates.naive.p; }).forEach(function (r) {
+      var button = el("button", { type: "button", "class": "guess-card", "aria-pressed": "false" });
+      button.appendChild(el("strong", {}, SYSTEMS[r.key][0]));
+      button.appendChild(el("span", { "class": "guess-what" }, SYSTEMS[r.key][1]));
+      button.appendChild(score("Test on old clicks", r.estimates.naive, "base"));
+      var truth = score("Fair test", r.truth, "own-model");
+      truth.hidden = true;
+      button.appendChild(truth);
+      button.addEventListener("click", function () { choose(r, button); });
+      box.appendChild(button);
+    });
+    function choose(r, button) {
+      box.querySelectorAll(".guess-card").forEach(function (b) { b.setAttribute("aria-pressed", String(b === button)); });
+      box.querySelectorAll(".guess-score").forEach(function (s) { s.hidden = false; });
+      var place = rows.indexOf(r), t = r.truth;
+      byId("guess-answer").textContent = (place === 0
+        ? "Good call, and the test on old clicks would have talked you out of it. \"" + SYSTEMS[r.key][0] + "\" is the best of the five"
+        : "\"" + SYSTEMS[r.key][0] + "\" turns out to be " + PLACES[place] + " of the five") +
+        ". In the fair test it scores " + t.p.toFixed(3) + range(fixed(3), t.lo, t.hi) +
+        (place === 0 ? "." : ", behind \"" + SYSTEMS[rows[0].key][0] + "\" at " + rows[0].truth.p.toFixed(3) + range(fixed(3), rows[0].truth.lo, rows[0].truth.hi) + ".");
+    }
   }
 
   /* Rows of dots with whiskers --------------------------------------------------- */
 
-  var LOOK = { "0.5": "Reads well down the page", "1": "Reads the top half", "1.5": "Reads the first few" };
-  var TASTE = { "0": "tastes fixed", "0.05": "tastes drift slowly", "0.2": "tastes drift quickly" };
+  var LOOK = { "0.5": "Reads far down", "1": "Reads the top half", "1.5": "Reads the first few" };
+  var TASTE = { "0": "tastes never change", "0.05": "tastes drift slowly", "0.2": "tastes drift quickly" };
 
   function dots(target, readout, rows, axis, title) {
     var small = narrow(target), left = small ? 14 : 280, right = room(target) - (small ? 18 : 30), rowH = small ? 48 : 34, top = 14, bottom = top + rows.length * rowH;
@@ -178,11 +259,11 @@
         var p = sim.feeds[feed + "|" + v[0] + "|" + v[1]].coverage[30];
         return { p: p[0], lo: p[1], hi: p[2], name: name, cls: cls, diamond: diamond };
       }
-      return { label: LOOK[v[0]] + ", " + TASTE[v[1]], marks: [mark("naive", "plain retraining", "base"), mark("frozen", "never retrained", "s0", true)] };
+      return { label: LOOK[v[0]] + ", " + TASTE[v[1]], marks: [mark("naive", "learns from its clicks", "base"), mark("frozen", "never learns again", "s0", true)] };
     });
-    dots("nine-chart", "nine-readout", rows, { domain: [0, 1], ticks: [0, 0.25, 0.5, 0.75, 1], format: pct, label: "Share of the day's stories in the model's own picks, round 30" },
+    dots("nine-chart", "nine-readout", rows, { domain: [0, 1], ticks: [0, 0.25, 0.5, 0.75, 1], format: pct, label: "Share of the day's stories still picked after thirty rounds" },
       "Share of stories picked after thirty rounds, for nine kinds of reader");
-    legend("nine-legend", [["solid sw-base", "Plain retraining (circle)"], ["solid sw-s0", "Never retrained (diamond)"]]);
+    legend("nine-legend", [["solid sw-base", "Learns from its clicks (circle)"], ["solid sw-s0", "Never learns again (diamond)"]]);
   }
 
   function sealed(data) {
@@ -235,12 +316,14 @@
     var three = fixed(3);
     var made = rows.map(function (r) {
       var own = r.key === "twotower" || r.key === "reranker";
-      return { label: { nrms: "NRMS, the 2019 reference", twotower: "First stage alone", reranker: "Both stages" }[r.key] || r.label,
+      var label = { popularity: "Most clicked stories", recency: "Most clicked lately", category: "Reader's favourite topics",
+        nrms: "NRMS, a model from 2019", twotower: "This feed, first step only", reranker: "This feed, both steps" }[r.key];
+      return { label: label,
         p: r.p, lo: r.lo, hi: r.hi, cls: own ? "own-model" : r.key === "nrms" ? "anchor" : "base", faint: !own,
-        sentence: r.label + ": " + r.p.toFixed(4) + range(fixed(4), r.lo, r.hi) };
+        sentence: label + ": " + r.p.toFixed(4) + range(fixed(4), r.lo, r.hi) };
     }).sort(function (a, b) { return a.p - b.p; });
     bars("ranking-chart", "ranking-readout", made, 0.45, [0, 0.1, 0.2, 0.3, 0.4], fixed(1), three, "Ranking score of six models");
-    legend("ranking-legend", [["solid sw-base", "Simple baselines"], ["solid sw-s0", "This project"], ["solid sw-anchor", "Reference model"]]);
+    legend("ranking-legend", [["solid sw-base", "Simple baselines"], ["solid sw-s0", "This project"], ["solid sw-anchor", "Published model"]]);
   }
 
   function engines(rows) {
@@ -282,12 +365,12 @@
   function variety(rows) {
     var points = rows.map(function (r, i) {
       return { x: r.diversity.p, y: r.ndcg.p, lo: r.ndcg.lo, hi: r.ndcg.hi, end: i === 10,
-        note: { 0: "Relevance only", 5: "Halfway", 10: "Variety only" }[i],
-        sentence: "Variety weight " + r.weight.toFixed(1) + ": relevance " + r.ndcg.p.toFixed(4) + range(fixed(4), r.ndcg.lo, r.ndcg.hi) + ", " + r.categories.p.toFixed(2) + " topics in the ten" };
+        note: { 0: "Best guess only", 5: "Halfway", 10: "Variety only" }[i],
+        sentence: "Dial at " + r.weight.toFixed(1) + ": score " + r.ndcg.p.toFixed(4) + range(fixed(4), r.ndcg.lo, r.ndcg.hi) + ", " + r.categories.p.toFixed(2) + " topics in a list of ten" };
     });
     curve("variety-chart", "variety-readout", [{ cls: "s0", points: points }],
       { domain: [0.908, 0.976], ticks: [0.91, 0.93, 0.95, 0.97], format: fixed(2), label: "How different the ten stories are from each other" },
-      { domain: [0.32, 0.42], ticks: [0.32, 0.34, 0.36, 0.38, 0.4, 0.42], format: fixed(2) }, "Relevance against variety, eleven settings");
+      { domain: [0.32, 0.42], ticks: [0.32, 0.34, 0.36, 0.38, 0.4, 0.42], format: fixed(2) }, "Score against variety, eleven settings");
   }
 
   function index(rows) {
@@ -312,7 +395,7 @@
     })
     .then(function (data) {
       var charts = [
-        loop(data.simulator), nine.bind(null, data.simulator), sealed(data.sealed), ranking.bind(null, data.ranking),
+        loop(data.simulator), fixes.bind(null, data.simulator), nine.bind(null, data.simulator), sealed(data.sealed), ranking.bind(null, data.ranking),
         variety.bind(null, data.variety), index.bind(null, data.index), engines.bind(null, data.engines)
       ];
       function drawAll() { charts.forEach(function (draw) { draw(); }); }
@@ -323,6 +406,9 @@
         clearTimeout(waiting);
         waiting = setTimeout(drawAll, 150);
       });
+      /* A chart in a closed box has no width to draw to, so it is drawn again when the box opens. */
+      document.querySelectorAll("details").forEach(function (box) { box.addEventListener("toggle", function () { if (box.open) { drawAll(); } }); });
+      guess(data.sealed.rows);
       drawAll();
     })
     .catch(function (error) {

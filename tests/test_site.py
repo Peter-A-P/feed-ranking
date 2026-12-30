@@ -32,7 +32,8 @@ def test_every_value_is_used_and_every_token_filled() -> None:
 def test_the_page_says_what_the_readme_says() -> None:
     v = values(REPO)
     readme = (REPO / "README.md").read_text(encoding="utf-8")
-    assert v["share_end"] == "14%" and "14 percent against 99" in readme
+    assert (v["share_end"], v["unseen"]) == ("14%", "86%")
+    assert "14 percent against 99" in readme
     assert (v["clicks_low"], v["clicks_high"]) == ("34", "47%") and "34 to 47 percent" in readme
     assert v["wrong_estimates"] == "3 of 4"
     assert v["collapsed"] == "one" and v["explore_wider"] == "none" and v["mmr_wider"] == "five"

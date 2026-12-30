@@ -212,7 +212,10 @@ pattern: the collapse curves per condition, with a slider through the rounds sho
 synthetic reader's feed narrowing or not; the price-of-variety frontier; the sealed-against-true
 chart. (Changed 2026-12-26: the slider shows the share of the day's stories the model still picks, as
 squares, and not one reader's feed. The runs kept each round's averages and no single reader's list, and
-the narrowing they found is across readers.) Nothing is modelled in the browser. MIND's licence does not allow redistribution, so the
+the narrowing they found is across readers. Changed again 2026-12-29: the page is written for
+readers with no background in ranking. It opens with the loop as a story, adds a made-up worked example and a
+"which would you launch?" question on the sealed estimates, and folds the estimators, the index and the
+reader settings under the technical notes, because the first version could be followed only by specialists.) Nothing is modelled in the browser. MIND's licence does not allow redistribution, so the
 site shows story categories and counts from the simulator, never MIND's titles or text.
 
 ### 2.9 Out of scope, on purpose
