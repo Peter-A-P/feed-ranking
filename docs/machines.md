@@ -37,6 +37,11 @@ day. A spot interruption also stops it, and a run resumes from its last checkpoi
 2026-12-26, just after the simulator finished and the machine was stopped. The last hours may not be
 billed yet (up to about US$3), and the figure includes the disk of one other project in the same region.
 
+**Deleted 2026-12-29.** With every result committed, `teardown.sh` removed the machine, its disk, the
+spot request, the security group, the key pair and the budget. The downloads can be fetched again
+against `manifests/checksums.json`, and the features and working files rebuilt from them. A new run
+starts from `provision.sh`.
+
 **Access.** SSH with the key `~/.ssh/lede_cpu` from the desktop's current address only; IMDSv2
 only; no instance role, so the machine holds no AWS credentials. The launching profile `lede` is
 an IAM user that can run instances in ca-central-1 and stop, start or terminate only instances
